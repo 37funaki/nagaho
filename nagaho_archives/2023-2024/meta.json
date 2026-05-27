@@ -1,0 +1,37 @@
+{
+  "slug": "2023-2024",
+  "title": "2023-2024シーズン　リーグ戦結果",
+  "url": "https://nagaho-akita.com/4804",
+  "date": "2024-10-01T15:06:53+00:00",
+  "eyecatch": "images/JPM2023-2024-1024x1024.gif",
+  "images": [
+    {
+      "file": "images/JPM2023-2024-1024x1024.gif",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2024/12/JPM2023-2024-1024x1024.gif"
+    },
+    {
+      "file": "images/ペンギンズ-1024x1024.gif",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2024/12/ペンギンズ-1024x1024.gif"
+    },
+    {
+      "file": "images/3-1024x1024.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2024/12/3-1024x1024.jpg"
+    },
+    {
+      "file": "images/4-1024x1024.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2024/12/4-1024x1024.jpg"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "pdfs/38th-8team-seiseki.20240303.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2024/03/38th-8team-seiseki.20240303.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2023-2024"
+}

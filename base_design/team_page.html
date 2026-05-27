@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams - 秋田県ながぐつアイスホッケー連盟</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* アニメーション用クラス */
+        .team-view {
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .team-view-enter {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .team-view-exit {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        .team-view-enter-from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-[#f8fafc] font-sans text-slate-900 selection:bg-cyan-200">
+
+    <!-- 簡易Navbar -->
+    <nav
+        class="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-slate-200/50 bg-white/80 px-4 backdrop-blur-md md:px-8">
+        <div class="flex items-center gap-3">
+            <div
+                class="flex h-8 w-8 items-center justify-center rounded bg-slate-900 text-white font-black leading-none">
+                N
+            </div>
+            <span class="text-[15px] font-black tracking-tight text-slate-900">
+                秋田県ながぐつホッケー連盟
+            </span>
+        </div>
+        <div class="hidden space-x-6 md:flex">
+            <span class="text-[13px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">ニュース</span>
+            <span class="text-[13px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">試合結果</span>
+            <span class="text-[13px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">順位表</span>
+            <span class="text-[13px] font-bold text-cyan-600 cursor-pointer">チーム</span>
+            <span class="text-[13px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">ながホとは</span>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-12">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-[32px] font-black tracking-[-0.04em] md:text-[48px]">
+                TEAMS
+                <span class="ml-4 text-[16px] font-bold tracking-normal text-slate-400 align-middle">
+                    参加チーム紹介
+                </span>
+            </h1>
+        </div>
+
+        <!-- チーム選択スライダー -->
+        <div class="mb-10">
+            <div class="flex gap-4 overflow-x-auto pb-4 pt-2 scrollbar-hide px-2 -mx-2" id="team-selector">
+                <!-- セレクターアイテムがJSで注入されます -->
+            </div>
+        </div>
+
+        <!-- 選択されたチームの詳細 -->
+        <div id="team-detail-wrapper" class="team-view team-view-enter space-y-8">
+            <!-- チーム詳細がJSで注入されます -->
+        </div>
+    </main>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- Mock Data ---
+        const MOCK_TEAMS = [
+            {
+                id: "t1", name: "にゃんこ☆スターズ", shortName: "NYA", color: "#0ea5e9", foundedYear: "2018", representative: "佐々木 遥",
+                description: "スピードと連携を武器にする若手中心のチーム。圧倒的な攻撃力でリーグを牽引します。常に笑顔で楽しくプレーすることをモットーにしています。",
+                socialLinks: { instagram: "#" },
+                sponsors: [
+                    { name: "スポンサーA", logo: "https://placehold.co/300x100/ffffff/0ea5e9?text=Sponsor+A" },
+                    { name: "スポンサーB", logo: "https://placehold.co/300x100/ffffff/0ea5e9?text=Sponsor+B" }
+                ],
+                photos: [
+                    "https://placehold.co/800x600/0ea5e9/ffffff?text=Team+Photo+1",
+                    "https://placehold.co/800x600/f1f5f9/94a3b8?text=Team+Photo+2"
+                ],
+                videos: [
+                    { title: "【第11節】vsゼイカーズ 怒涛のゴールラッシュ！", thumbnail: "https://placehold.co/640x360/0ea5e9/ffffff?text=Video+Thumbnail+1", duration: "4:25", date: "2025.02.09" },
+                    { title: "にゃんこ☆スターズ 2024-2025シーズン 前半戦ハイライト", thumbnail: "https://placehold.co/640x360/0ea5e9/ffffff?text=Video+Thumbnail+2", duration: "8:10", date: "2025.01.15" },
+                    { title: "キャプテン佐々木が語る！チームの強さの秘密", thumbnail: "https://placehold.co/640x360/0ea5e9/ffffff?text=Video+Thumbnail+3", duration: "5:30", date: "2024.12.20" }
+                ],
+                players: [
+                    { id: "p1", number: "7", name: "佐々木 遥", position: "C", role: "代表・キャプテン", stats: { currentGoals: 4, currentAssists: 2, currentPS: 1, totalGoals: 42, totalAssists: 18, goalDetails: [{ date: "1/12", opponent: "JPM" }, { date: "1/26", opponent: "SHT" }, { date: "2/9", opponent: "KZK" }, { date: "2/9", opponent: "ZEI" }], assistDetails: [{ date: "1/12", opponent: "ZEI" }, { date: "2/16", opponent: "XJP" }], psDetails: [{ date: "1/26", opponent: "SHT", isGoal: false }, { date: "2/9", opponent: "ZEI", isGoal: true }] } },
+                    { id: "p2", number: "9", name: "高橋", position: "FW", role: "", stats: { currentGoals: 2, currentAssists: 0, currentPS: 0, totalGoals: 12, totalAssists: 5, goalDetails: [{ date: "2/9", opponent: "XJP" }, { date: "2/9", opponent: "XJP" }], assistDetails: [], psDetails: [] } },
+                    { id: "p3", number: "21", name: "鈴木", position: "FW", role: "", stats: { currentGoals: 0, currentAssists: 3, currentPS: 0, totalGoals: 8, totalAssists: 22, goalDetails: [], assistDetails: [{ date: "1/12", opponent: "JPM" }, { date: "1/26", opponent: "SHT" }, { date: "2/16", opponent: "SHT" }], psDetails: [] } },
+                    { id: "p4", number: "14", name: "伊藤", position: "DF", role: "", stats: { currentGoals: 1, currentAssists: 1, currentPS: 0, totalGoals: 4, totalAssists: 8, goalDetails: [{ date: "2/2", opponent: "ZEI" }], assistDetails: [{ date: "1/26", opponent: "KZK" }], psDetails: [] } },
+                    { id: "p5", number: "5", name: "渡辺", position: "DF", role: "Aキャプテン", stats: { currentGoals: 0, currentAssists: 1, currentPS: 0, totalGoals: 2, totalAssists: 15, goalDetails: [], assistDetails: [{ date: "2/16", opponent: "XJP" }], psDetails: [] } },
+                    { id: "p6", number: "1", name: "佐藤", position: "GK", role: "", stats: { currentGoals: 0, currentAssists: 0, currentPS: 0, totalGoals: 0, totalAssists: 1, goalDetails: [], assistDetails: [], psDetails: [] } },
+                ]
+            },
+            {
+                id: "t2", name: "J.P.Montblanc", shortName: "JPM", color: "#eab308", foundedYear: "2015", representative: "J監督",
+                description: "年齢層は幅広く、初心者からベテランまで和気あいあいと活動中。全日本選手権でのジャイキリを目指し、日々練習に励んでいます。特に守備からのカウンターが得意です。",
+                socialLinks: { twitter: "#", instagram: "#", website: "#" },
+                sponsors: [
+                    { name: "株式会社モンブラン", logo: "https://placehold.co/300x100/ffffff/eab308?text=Montblanc+Inc." }
+                ],
+                photos: [
+                    "https://placehold.co/800x600/eab308/ffffff?text=Team+Photo+1",
+                    "https://placehold.co/800x600/f1f5f9/94a3b8?text=Team+Photo+2"
+                ],
+                videos: [
+                    { title: "全日本選手権への道〜J.P.Montblancの挑戦〜", thumbnail: "https://placehold.co/640x360/eab308/ffffff?text=Video+Thumbnail+1", duration: "12:05", date: "2024.11.30" },
+                    { title: "【大激戦】vs X.JP 意地の同点劇＆PS戦", thumbnail: "https://placehold.co/640x360/eab308/ffffff?text=Video+Thumbnail+2", duration: "6:15", date: "2025.02.09" },
+                    { title: "J監督による ながぐつホッケー戦術解説", thumbnail: "https://placehold.co/640x360/eab308/ffffff?text=Video+Thumbnail+3", duration: "8:45", date: "2024.10.10" }
+                ],
+                players: [
+                    { id: "p7", number: "1", name: "J監督", position: "FW", role: "代表", stats: { currentGoals: 2, currentAssists: 3, currentPS: 1, totalGoals: 55, totalAssists: 40, goalDetails: [{ date: "1/19", opponent: "NYA" }, { date: "2/2", opponent: "SHT" }], assistDetails: [{ date: "1/19", opponent: "NYA" }, { date: "2/9", opponent: "XJP" }, { date: "2/9", opponent: "XJP" }], psDetails: [{ date: "1/19", opponent: "NYA", isGoal: true }] } },
+                    { id: "p8", number: "2", name: "優作", position: "C", role: "キャプテン", stats: { currentGoals: 5, currentAssists: 1, currentPS: 0, totalGoals: 30, totalAssists: 12, goalDetails: [{ date: "1/12", opponent: "PEN" }, { date: "1/26", opponent: "ZEI" }, { date: "2/9", opponent: "XJP" }, { date: "2/9", opponent: "XJP" }, { date: "2/16", opponent: "KZK" }], assistDetails: [{ date: "1/19", opponent: "NYA" }], psDetails: [] } },
+                    { id: "p9", number: "33", name: "亮", position: "FW", role: "", stats: { currentGoals: 1, currentAssists: 0, currentPS: 0, totalGoals: 15, totalAssists: 6, goalDetails: [{ date: "2/2", opponent: "SHT" }], assistDetails: [], psDetails: [] } },
+                    { id: "p10", number: "10", name: "土井", position: "DF", role: "", stats: { currentGoals: 0, currentAssists: 2, currentPS: 0, totalGoals: 3, totalAssists: 18, goalDetails: [], assistDetails: [{ date: "1/26", opponent: "ZEI" }, { date: "2/16", opponent: "KZK" }], psDetails: [] } },
+                    { id: "p11", number: "88", name: "シノ", position: "DF", role: "", stats: { currentGoals: 0, currentAssists: 0, currentPS: 0, totalGoals: 1, totalAssists: 2, goalDetails: [], assistDetails: [], psDetails: [] } },
+                    { id: "p12", number: "39", name: "ともえ", position: "GK", role: "", stats: { currentGoals: 0, currentAssists: 1, currentPS: 0, totalGoals: 0, totalAssists: 4, goalDetails: [], assistDetails: [{ date: "1/19", opponent: "NYA" }], psDetails: [] } },
+                ]
+            },
+            {
+                id: "t3", name: "X.JP", shortName: "XJP", color: "#ef4444", foundedYear: "2010", representative: "船木 美菜",
+                description: "歴史あるチームの一つ。堅実な守備と、一瞬の隙を突く鋭い攻撃が持ち味です。上位進出を目指し、チーム一丸となって戦います。",
+                socialLinks: { twitter: "#", website: "#" },
+                sponsors: [],
+                photos: [
+                    "https://placehold.co/800x600/ef4444/ffffff?text=Team+Photo+1",
+                    "https://placehold.co/800x600/f1f5f9/94a3b8?text=Team+Photo+2"
+                ],
+                videos: [
+                    { title: "X.JP 得点シーン総まとめ集！", thumbnail: "https://placehold.co/640x360/ef4444/ffffff?text=Video+Thumbnail+1", duration: "5:50", date: "2025.01.20" },
+                    { title: "【密着】X.JPの早朝練習に潜入してみた", thumbnail: "https://placehold.co/640x360/ef4444/ffffff?text=Video+Thumbnail+2", duration: "9:20", date: "2024.12.05" },
+                    { title: "vs JPM 因縁の対決！激闘の記録", thumbnail: "https://placehold.co/640x360/ef4444/ffffff?text=Video+Thumbnail+3", duration: "7:10", date: "2025.02.10" }
+                ],
+                players: [
+                    { id: "p13", number: "8", name: "船木 美菜", position: "FW", role: "代表", stats: { currentGoals: 6, currentAssists: 2, currentPS: 2, totalGoals: 85, totalAssists: 30, goalDetails: [{ date: "1/12", opponent: "SHT" }, { date: "1/12", opponent: "SHT" }, { date: "1/26", opponent: "NYA" }, { date: "2/2", opponent: "ZEI" }, { date: "2/9", opponent: "JPM" }, { date: "2/16", opponent: "KZK" }], assistDetails: [{ date: "1/26", opponent: "NYA" }, { date: "2/2", opponent: "ZEI" }], psDetails: [{ date: "1/26", opponent: "NYA", isGoal: true }, { date: "2/2", opponent: "ZEI", isGoal: true }, { date: "2/9", opponent: "JPM", isGoal: false }] } },
+                    { id: "p14", number: "11", name: "山田", position: "FW", role: "", stats: { currentGoals: 2, currentAssists: 4, currentPS: 0, totalGoals: 22, totalAssists: 45, goalDetails: [{ date: "1/26", opponent: "NYA" }, { date: "2/9", opponent: "JPM" }], assistDetails: [{ date: "1/12", opponent: "SHT" }, { date: "1/12", opponent: "SHT" }, { date: "2/2", opponent: "ZEI" }, { date: "2/16", opponent: "KZK" }], psDetails: [] } },
+                    { id: "p15", number: "5", name: "鈴木", position: "C", role: "キャプテン", stats: { currentGoals: 1, currentAssists: 1, currentPS: 0, totalGoals: 10, totalAssists: 25, goalDetails: [{ date: "2/2", opponent: "ZEI" }], assistDetails: [{ date: "2/9", opponent: "JPM" }], psDetails: [] } },
+                    { id: "p16", number: "30", name: "田中", position: "GK", role: "", stats: { currentGoals: 0, currentAssists: 0, currentPS: 0, totalGoals: 0, totalAssists: 2, goalDetails: [], assistDetails: [], psDetails: [] } },
+                ]
+            },
+            {
+                id: "t4", name: "シャットアウト", shortName: "SHT", color: "#14b8a6", foundedYear: "2005", representative: "木村",
+                description: "鉄壁の守備力を誇る古豪チーム。ロースコアの展開に持ち込み、少ないチャンスを確実にモノにするプレースタイルが特徴です。",
+                socialLinks: {},
+                sponsors: [
+                    { name: "シャットアウト工業", logo: "https://placehold.co/300x100/ffffff/14b8a6?text=ShutOut+Co." },
+                    { name: "秋田防衛システム", logo: "https://placehold.co/300x100/ffffff/14b8a6?text=Defense+Sys" },
+                    { name: "サポータースクラブ", logo: "https://placehold.co/300x100/ffffff/14b8a6?text=Supporters" }
+                ],
+                photos: [
+                    "https://placehold.co/800x600/14b8a6/ffffff?text=Team+Photo+1",
+                    "https://placehold.co/800x600/f1f5f9/94a3b8?text=Team+Photo+2"
+                ],
+                videos: [
+                    { title: "これぞ鉄壁！シャットアウトの神セーブ集", thumbnail: "https://placehold.co/640x360/14b8a6/ffffff?text=Video+Thumbnail+1", duration: "3:45", date: "2024.11.15" },
+                    { title: "【第11節】vsトライ＆エラーズ 虎の子の1点を守り切る", thumbnail: "https://placehold.co/640x360/14b8a6/ffffff?text=Video+Thumbnail+2", duration: "4:10", date: "2025.02.12" }
+                ],
+                players: [
+                    { id: "p17", number: "99", name: "木村", position: "C", role: "代表", stats: { currentGoals: 0, currentAssists: 1, currentPS: 0, totalGoals: 5, totalAssists: 35, goalDetails: [], assistDetails: [{ date: "1/12", opponent: "XJP" }], psDetails: [{ date: "1/26", opponent: "NYA", isGoal: false }] } },
+                    { id: "p18", number: "10", name: "佐藤", position: "FW", role: "", stats: { currentGoals: 1, currentAssists: 0, currentPS: 0, totalGoals: 18, totalAssists: 10, goalDetails: [{ date: "1/26", opponent: "NYA" }], assistDetails: [], psDetails: [] } },
+                    { id: "p19", number: "33", name: "高橋", position: "GK", role: "", stats: { currentGoals: 0, currentAssists: 0, currentPS: 0, totalGoals: 0, totalAssists: 1, goalDetails: [], assistDetails: [], psDetails: [] } },
+                ]
+            }
+        ];
+
+        // --- SVGs ---
+        const svgs = {
+            twitter: `<svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.004 3.916H5.078z" /></svg>`,
+            instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" /></svg>`,
+            link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>`,
+            calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-slate-400 mt-0.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>`,
+            user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-slate-400 mt-0.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>`,
+            users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-slate-400 mt-0.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>`,
+            photo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-slate-400"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>`,
+            video: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-slate-400"><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" /></svg>`,
+            playCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 ml-1"><circle cx="12" cy="12" r="10" /><polygon points="10 8 16 12 10 16 10 8" /></svg>`
+        };
+
+        // --- State Management ---
+        let selectedTeam = MOCK_TEAMS[0];
+
+        // --- Components / Render Helpers ---
+        const renderPlayerCard = (player, teamColor) => {
+            return `
+        <div class="flex flex-col rounded-[16px] border border-slate-100 bg-white p-3 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md md:p-4 h-full">
+            <!-- 上部：基本情報 -->
+            <div class="flex items-center gap-3 md:gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[18px] font-black text-white shadow-inner md:h-12 md:w-12 md:text-[20px]" style="background-color: ${teamColor}">
+                    ${player.number}
+                </div>
+                <div class="flex-1">
+                    <div class="text-[14px] font-bold text-slate-800 md:text-[15px]">${player.name}</div>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] font-bold tracking-wider text-slate-400 md:text-[11px]">${player.position}</span>
+                        ${player.role ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-600 border border-slate-200 md:text-[10px]">${player.role}</span>` : ''}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下部：シーズン・通算スタッツ -->
+            ${player.stats ? `
+            <div class="mt-3 flex flex-1 flex-col gap-1.5 rounded-xl bg-slate-50 p-2.5 border border-slate-100/50">
+                <div class="flex items-center justify-between px-0.5">
+                    <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Season Stats</span>
+                    <span class="text-[9px] font-bold tracking-wide text-slate-500">
+                        通算 <span class="text-slate-700">G: ${player.stats.totalGoals}</span> / <span class="text-slate-700">A: ${player.stats.totalAssists}</span>
+                    </span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 flex-1">
+                    <!-- ゴール -->
+                    <div class="flex flex-col rounded-lg bg-white p-2 border border-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        <div class="flex items-baseline justify-between mb-1.5 border-b border-slate-50 pb-1">
+                            <span class="text-[9px] font-bold text-slate-400">GOALS</span>
+                            <span class="text-[14px] font-black leading-none ${player.stats.currentGoals > 0 ? 'text-slate-700' : 'text-slate-300'}">${player.stats.currentGoals}</span>
+                        </div>
+                        <div class="flex-1">
+                            ${player.stats.goalDetails && player.stats.goalDetails.length > 0 ? `
+                            <ul class="space-y-1">
+                                ${player.stats.goalDetails.map(g => `<li class="flex items-center justify-between text-[9px] leading-tight"><span class="text-slate-400 font-medium">${g.date}</span><span class="font-bold text-slate-600 truncate ml-1">${g.opponent}</span></li>`).join('')}
+                            </ul>
+                            ` : `<div class="flex h-full items-center justify-center text-[10px] text-slate-300">-</div>`}
+                        </div>
+                    </div>
+
+                    <!-- アシスト -->
+                    <div class="flex flex-col rounded-lg bg-white p-2 border border-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        <div class="flex items-baseline justify-between mb-1.5 border-b border-slate-50 pb-1">
+                            <span class="text-[9px] font-bold text-slate-400">ASSISTS</span>
+                            <span class="text-[14px] font-black leading-none ${player.stats.currentAssists > 0 ? 'text-slate-700' : 'text-slate-300'}">${player.stats.currentAssists}</span>
+                        </div>
+                        <div class="flex-1">
+                            ${player.stats.assistDetails && player.stats.assistDetails.length > 0 ? `
+                            <ul class="space-y-1">
+                                ${player.stats.assistDetails.map(a => `<li class="flex items-center justify-between text-[9px] leading-tight"><span class="text-slate-400 font-medium">${a.date}</span><span class="font-bold text-slate-600 truncate ml-1">${a.opponent}</span></li>`).join('')}
+                            </ul>
+                            ` : `<div class="flex h-full items-center justify-center text-[10px] text-slate-300">-</div>`}
+                        </div>
+                    </div>
+
+                    <!-- PS -->
+                    <div class="flex flex-col rounded-lg bg-white p-2 border border-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                        <div class="flex items-baseline justify-between mb-1.5 border-b border-slate-50 pb-1">
+                            <span class="text-[9px] font-bold text-slate-400">PS</span>
+                            <span class="text-[14px] font-black leading-none ${(player.stats.psDetails?.length || 0) > 0 ? 'text-slate-700' : 'text-slate-300'}">
+                                ${(player.stats.psDetails?.length || 0) > 0 ? `${player.stats.psDetails.filter(p => p.isGoal).length}/${player.stats.psDetails.length}` : '0'}
+                            </span>
+                        </div>
+                        <div class="flex-1">
+                            ${player.stats.psDetails && player.stats.psDetails.length > 0 ? `
+                            <ul class="space-y-1">
+                                ${player.stats.psDetails.map(p => `
+                                    <li class="flex items-center justify-between text-[9px] leading-tight">
+                                        <div class="flex items-center">
+                                            <span class="text-slate-400 font-medium">${p.date}</span>
+                                            <span class="font-bold text-slate-600 truncate ml-1">${p.opponent}</span>
+                                        </div>
+                                        ${p.isGoal ? `<span class="flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[7px] font-black text-emerald-600">◯</span>` : `<span class="flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[7px] font-black text-slate-500">✕</span>`}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                            ` : `<div class="flex h-full items-center justify-center text-[10px] text-slate-300">-</div>`}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+        </div>
+        `;
+        };
+
+        function renderTeamSelector() {
+            const container = document.getElementById('team-selector');
+            container.innerHTML = MOCK_TEAMS.map(team => {
+                const isSelected = selectedTeam.id === team.id;
+                return `
+                <button
+                    onclick="handleTeamSelect('${team.id}')"
+                    class="group flex flex-col items-center gap-3 focus:outline-none"
+                >
+                    <div class="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white transition-all duration-200 ease-in-out md:h-20 md:w-20 active:scale-95 group-hover:scale-105 ${isSelected ? 'shadow-md' : 'border border-slate-200 opacity-70 hover:opacity-100'}"
+                         style="${isSelected ? `box-shadow: 0 0 0 2px ${team.color}, 0 0 0 4px #f8fafc; border-color: ${team.color};` : ''}">
+                        <span class="text-[18px] font-black tracking-tighter md:text-[22px]" style="color: ${team.color}">
+                            ${team.shortName}
+                        </span>
+                    </div>
+                    <span class="text-[11px] font-bold max-w-[80px] text-center leading-tight ${isSelected ? 'text-slate-900' : 'text-slate-400'}">
+                        ${team.name}
+                    </span>
+                </button>
+            `;
+            }).join('');
+        }
+
+        function renderTeamDetail(team) {
+            const groupedPlayers = {
+                C: team.players.filter(p => p.position === "C"),
+                FW: team.players.filter(p => p.position === "FW"),
+                DF: team.players.filter(p => p.position === "DF"),
+                GK: team.players.filter(p => p.position === "GK")
+            };
+
+            const container = document.getElementById('team-detail-wrapper');
+
+            container.innerHTML = `
+            <!-- チームヘッダー＆概要情報 -->
+            <div class="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+                <!-- カラーバナー -->
+                <div class="h-24 md:h-32 w-full opacity-80" style="background: linear-gradient(135deg, ${team.color} 0%, rgba(255,255,255,0) 100%)"></div>
+
+                <div class="relative px-6 pb-8 md:px-10">
+                    <!-- チーム名エリア -->
+                    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between -mt-10 md:-mt-12 mb-8">
+                        <div class="flex items-end gap-5">
+                            <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white shadow-md border-2 md:h-24 md:w-24" style="border-color: ${team.color}">
+                                <span class="text-[24px] font-black md:text-[32px]" style="color: ${team.color}">${team.shortName}</span>
+                            </div>
+                            <div class="pb-1">
+                                <h2 class="text-[24px] font-black tracking-tight text-slate-900 md:text-[32px] leading-tight">
+                                    ${team.name}
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- SNSリンク -->
+                        ${Object.keys(team.socialLinks).length > 0 ? `
+                        <div class="flex items-center gap-3 pb-2">
+                            ${team.socialLinks.twitter ? `<a href="${team.socialLinks.twitter}" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-[#1DA1F2] hover:text-white">${svgs.twitter}</a>` : ''}
+                            ${team.socialLinks.instagram ? `<a href="${team.socialLinks.instagram}" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-[#E1306C] hover:text-white">${svgs.instagram}</a>` : ''}
+                            ${team.socialLinks.website ? `<a href="${team.socialLinks.website}" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white">${svgs.link}</a>` : ''}
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- チーム情報グリッド -->
+                    <div class="grid gap-8 md:grid-cols-[1fr_300px]">
+                        <div>
+                            <h3 class="mb-3 text-[12px] font-bold uppercase tracking-widest text-slate-400">About Team</h3>
+                            <p class="text-[14px] leading-relaxed text-slate-700 md:text-[15px]">${team.description}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-100 bg-slate-50 p-5 space-y-4">
+                            <div class="flex items-start gap-3">
+                                ${svgs.calendar}
+                                <div><div class="text-[11px] font-bold text-slate-400">結成年</div><div class="text-[13px] font-bold text-slate-800">${team.foundedYear} 年</div></div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                ${svgs.user}
+                                <div><div class="text-[11px] font-bold text-slate-400">代表者</div><div class="text-[13px] font-bold text-slate-800">${team.representative}</div></div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                ${svgs.users}
+                                <div><div class="text-[11px] font-bold text-slate-400">所属人数</div><div class="text-[13px] font-bold text-slate-800">${team.players.length} 名</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sponsor Banners -->
+                    ${team.sponsors && team.sponsors.length > 0 ? `
+                    <div class="mt-8 border-t border-slate-100 pt-6">
+                        <h3 class="mb-4 text-[11px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                            <span class="h-px flex-1 bg-slate-100"></span>Official Sponsors<span class="h-px flex-1 bg-slate-100"></span>
+                        </h3>
+                        <div class="flex flex-wrap items-center justify-center gap-4">
+                            ${team.sponsors.map(sponsor => `
+                                <a href="#" class="group flex h-14 w-32 items-center justify-center rounded-lg border border-slate-200 bg-white p-2 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md md:h-16 md:w-36">
+                                    <img src="${sponsor.logo}" alt="${sponsor.name}" class="max-h-full max-w-full object-contain opacity-80 mix-blend-multiply transition-opacity group-hover:opacity-100" />
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+
+            <!-- Gallery -->
+            ${team.photos && team.photos.length > 0 ? `
+            <div class="pt-2 pb-4">
+                <h3 class="mb-6 flex items-center gap-3 text-[20px] font-black tracking-tight text-slate-800 md:text-[24px]">
+                    ${svgs.photo} GALLERY
+                </h3>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    ${team.photos.slice(0, 2).map((photo, idx) => `
+                        <div class="group relative aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-slate-200 bg-slate-100 shadow-sm">
+                            <img src="${photo}" alt="gallery ${idx + 1}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                            <div class="absolute inset-0 bg-slate-900/0 transition-colors duration-300 group-hover:bg-slate-900/10"></div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            ` : ''}
+
+            <!-- Roster -->
+            <div class="pt-4">
+                <div class="mb-6 flex flex-col items-start gap-2 md:flex-row md:items-baseline md:gap-4">
+                    <h3 class="flex items-center gap-3 text-[20px] font-black tracking-tight text-slate-800 md:text-[24px]">
+                        ROSTER
+                        <span class="rounded-full bg-slate-200 px-3 py-1 text-[12px] font-bold text-slate-600">${team.players.length} Players</span>
+                    </h3>
+                    <p class="text-[11px] font-bold text-slate-400">※ポジションや番号はあくまで想定です。実際の試合では変更になる場合があります。</p>
+                </div>
+
+                <div class="space-y-8">
+                    ${groupedPlayers.C.length > 0 ? `
+                        <section>
+                            <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Captain (C)</h4>
+                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                ${groupedPlayers.C.map(player => renderPlayerCard(player, team.color)).join('')}
+                            </div>
+                        </section>
+                    ` : ''}
+                    
+                    ${groupedPlayers.FW.length > 0 ? `
+                        <section>
+                            <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Forwards (FW)</h4>
+                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                ${groupedPlayers.FW.map(player => renderPlayerCard(player, team.color)).join('')}
+                            </div>
+                        </section>
+                    ` : ''}
+                    
+                    ${groupedPlayers.DF.length > 0 ? `
+                        <section>
+                            <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Defense (DF)</h4>
+                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                ${groupedPlayers.DF.map(player => renderPlayerCard(player, team.color)).join('')}
+                            </div>
+                        </section>
+                    ` : ''}
+                    
+                    ${groupedPlayers.GK.length > 0 ? `
+                        <section>
+                            <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">GoalKeepers (GK)</h4>
+                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                ${groupedPlayers.GK.map(player => renderPlayerCard(player, team.color)).join('')}
+                            </div>
+                        </section>
+                    ` : ''}
+                </div>
+            </div>
+
+            <!-- Recommended Videos -->
+            ${team.videos && team.videos.length > 0 ? `
+            <div class="pt-8 mt-4 border-t border-slate-200/60 pb-8">
+                <div class="mb-6 flex flex-col items-start gap-2 md:flex-row md:items-baseline md:gap-4">
+                    <h3 class="flex items-center gap-3 text-[20px] font-black tracking-tight text-slate-800 md:text-[24px]">
+                        ${svgs.video} RECOMMENDED VIDEOS
+                    </h3>
+                    <p class="text-[11px] font-bold text-slate-400">チームのハイライトやおすすめ動画</p>
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    ${team.videos.slice(0, 3).map((video) => `
+                        <a href="#" class="group flex flex-col gap-2.5 focus:outline-none">
+                            <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm">
+                                <img src="${video.thumbnail}" alt="${video.title}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                <div class="absolute inset-0 flex items-center justify-center bg-slate-900/10 transition-colors duration-300 group-hover:bg-slate-900/30">
+                                    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-lg backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
+                                        ${svgs.playCircle}
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-2 right-2 rounded bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+                                    ${video.duration}
+                                </div>
+                            </div>
+                            <div class="px-1">
+                                <h4 class="text-[13px] font-bold leading-tight text-slate-800 line-clamp-2 group-hover:text-cyan-600 transition-colors">${video.title}</h4>
+                                <div class="mt-1.5 text-[11px] font-medium text-slate-400">${video.date} 投稿</div>
+                            </div>
+                        </a>
+                    `).join('')}
+                </div>
+            </div>
+            ` : ''}
+        `;
+        }
+
+        // --- Actions ---
+        window.handleTeamSelect = function (teamId) {
+            if (selectedTeam.id === teamId) return; // 同じチームなら何もしない
+
+            selectedTeam = MOCK_TEAMS.find(t => t.id === teamId);
+            renderTeamSelector(); // セレクターの枠線などを更新
+
+            const wrapper = document.getElementById('team-detail-wrapper');
+
+            // 1. フェードアウト
+            wrapper.classList.remove('team-view-enter');
+            wrapper.classList.add('team-view-exit');
+
+            // 2. DOM更新とフェードイン（トランジション完了の目安で実行）
+            setTimeout(() => {
+                renderTeamDetail(selectedTeam);
+
+                // 下から登場するための初期位置をセット
+                wrapper.classList.remove('team-view-exit');
+                wrapper.classList.add('team-view-enter-from');
+
+                // 強制的にリフロー（ブラウザに現在の状態を認識させる）
+                void wrapper.offsetWidth;
+
+                // トランジションを開始してフェードイン
+                wrapper.classList.remove('team-view-enter-from');
+                wrapper.classList.add('team-view-enter');
+            }, 300); // .team-view の duration に合わせる
+        };
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTeamSelector();
+            renderTeamDetail(selectedTeam);
+        });
+
+    </script>
+</body>
+
+</html>

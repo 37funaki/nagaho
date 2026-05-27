@@ -1,0 +1,47 @@
+{
+  "slug": "2017-2018",
+  "title": "2017-2018シーズン　試合結果",
+  "url": "https://nagaho-akita.com/2009",
+  "date": "2018-03-15T17:00:13+00:00",
+  "eyecatch": "images/champ2018-150x150.jpg",
+  "images": [
+    {
+      "file": "images/champ2018-150x150.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2018/11/champ2018-150x150.jpg"
+    },
+    {
+      "file": "images/second-150x150.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2013/12/second-150x150.jpg"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "pdfs/32th-11team-seiseki-4.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2018/03/32th-11team-seiseki-4.pdf"
+    },
+    {
+      "file": "pdfs/32th-002goal.pdf",
+      "label": "得点ランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2018/03/32th-002goal.pdf"
+    },
+    {
+      "file": "pdfs/32th-003assist-1.pdf",
+      "label": "アシストランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2018/03/32th-003assist-1.pdf"
+    },
+    {
+      "file": "pdfs/32th-004psshot.pdf",
+      "label": "PSランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2018/03/32th-004psshot.pdf"
+    },
+    {
+      "file": "pdfs/32th-005fair-p.pdf",
+      "label": "フェアプレーランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2018/03/32th-005fair-p.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2017-2018"
+}

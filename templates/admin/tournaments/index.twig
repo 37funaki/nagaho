@@ -1,0 +1,86 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}大会情報管理{% endblock %}
+{% block content %}
+
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-black text-slate-950">大会情報管理</h1>
+  <a href="{{ admin_base }}/tournaments/create"
+    class="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold px-4 py-2.5 rounded-[8px] transition">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    新規作成
+  </a>
+</div>
+
+{% if flash.success %}
+<div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 text-green-700 text-sm rounded-[8px]">{{ flash.success }}</div>
+{% endif %}
+{% if flash.error %}
+<div class="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-[8px]">{{ flash.error }}</div>
+{% endif %}
+
+<div class="bg-white border border-slate-200 rounded-[10px] shadow-sm overflow-hidden">
+  {% if tournaments %}
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-slate-400 text-[11px] bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+        <th class="px-5 py-3 text-left">大会名</th>
+        <th class="px-4 py-3 text-left w-40">開催日</th>
+        <th class="px-4 py-3 text-center w-24">状態</th>
+        <th class="px-4 py-3 text-right w-36">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tournaments %}
+      <tr class="border-t border-slate-100 hover:bg-slate-50 transition">
+        <td class="px-5 py-3">
+          <div class="font-semibold text-slate-950">{{ t.title }}</div>
+          {% if t.venue_name %}<div class="text-slate-400 text-xs mt-0.5">{{ t.venue_name }}</div>{% endif %}
+        </td>
+        <td class="px-4 py-3 text-slate-600">
+          {{ t.held_on_start|date('Y/m/d') }}
+          {% if t.held_on_end and t.held_on_end != t.held_on_start %}〜{{ t.held_on_end|date('m/d') }}{% endif %}
+        </td>
+        <td class="px-4 py-3 text-center">
+          <div class="space-y-1">
+            {% if t.status == 'published' %}
+            <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-green-100 text-green-700">公開</span>
+            {% else %}
+            <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-500">下書き</span>
+            {% endif %}
+            {% if t.status == 'published' %}
+              {% if t.tournament_status == 'ended' %}
+              <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-600">終了</span>
+              {% elseif t.tournament_status == 'entry_open' %}
+              <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-pink-100 text-pink-600">受付中</span>
+              {% else %}
+              <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-100 text-cyan-700">開催予定</span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </td>
+        <td class="px-4 py-3 text-right">
+          <div class="flex items-center justify-end gap-2">
+            <a href="{{ admin_base }}/tournaments/{{ t.id }}/edit"
+              class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-[6px] transition">編集</a>
+            <form method="POST" action="{{ admin_base }}/tournaments/{{ t.id }}"
+              onsubmit="return confirm('削除しますか？')">
+              {{ csrf_field()|raw }}
+              <input type="hidden" name="_method" value="DELETE">
+              <button type="submit"
+                class="px-3 py-1.5 text-xs font-medium bg-red-50 hover:bg-red-100 text-red-600 rounded-[6px] transition">削除</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="py-16 text-center text-slate-400">
+    <svg class="w-10 h-10 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+    大会情報がありません。
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

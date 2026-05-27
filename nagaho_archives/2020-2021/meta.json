@@ -1,0 +1,32 @@
+{
+  "slug": "2020-2021",
+  "title": "2020-2021シーズン　試合結果",
+  "url": "https://nagaho-akita.com/3697",
+  "date": "2021-03-15T21:53:23+00:00",
+  "eyecatch": "images/JPM2021.jpg",
+  "images": [
+    {
+      "file": "images/JPM2021.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2021/03/JPM2021.jpg"
+    },
+    {
+      "file": "images/2kan-e1615465630873.png",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2021/03/2kan-e1615465630873.png"
+    },
+    {
+      "file": "images/zei2021.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2021/03/zei2021.jpg"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "pdfs/35th-11team-seiseki.20210307.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2021/03/35th-11team-seiseki.20210307.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2020-2021"
+}

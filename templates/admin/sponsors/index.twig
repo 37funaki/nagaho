@@ -1,0 +1,255 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}スポンサー管理{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl">
+
+  <div class="mb-8 flex items-start justify-between gap-4 flex-wrap">
+    <div>
+      <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-600 mb-1">Sponsors</div>
+      <h1 class="text-2xl font-black text-slate-950 mt-1">スポンサー管理</h1>
+      <p class="text-slate-400 text-sm mt-1.5">公式サイトのフッター上部に表示されるスポンサー一覧を管理します。</p>
+    </div>
+  </div>
+
+  {% if flash.success %}
+  <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.success }}</div>
+  {% endif %}
+  {% if flash.error %}
+  <div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.error }}</div>
+  {% endif %}
+
+  {# ===== 各ティアのセクション ===== #}
+  {% for tier in tiers %}
+  {% set tier_sponsors = byTier[tier.id] ?? [] %}
+
+  <div class="mb-10" x-data="sponsorSection({{ tier.id }})">
+
+    {# ティアヘッダー #}
+    <div class="flex items-center gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        {% if tier.tier_level == 1 %}
+        <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+        <span class="text-xs font-bold text-amber-600 uppercase tracking-[0.15em]">TIER 1 — 大</span>
+        {% elseif tier.tier_level == 2 %}
+        <span class="w-3 h-3 rounded-full bg-slate-400 inline-block"></span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-[0.15em]">TIER 2 — 中</span>
+        {% else %}
+        <span class="w-3 h-3 rounded-full bg-orange-300 inline-block"></span>
+        <span class="text-xs font-bold text-orange-500 uppercase tracking-[0.15em]">TIER 3 — 小</span>
+        {% endif %}
+      </div>
+      <div class="h-px flex-1 bg-slate-200"></div>
+      {# ティア名編集ボタン #}
+      <button @click="editingTierName = !editingTierName"
+        class="text-xs text-slate-400 hover:text-slate-700 flex items-center gap-1 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        ティア名を編集
+      </button>
+    </div>
+
+    {# ティア名 #}
+    <div class="mb-4">
+      <h2 class="text-lg font-black text-slate-950">{{ tier.name }}</h2>
+    </div>
+
+    {# ティア名編集フォーム #}
+    <div x-show="editingTierName" x-cloak class="bg-slate-50 border border-slate-200 rounded-[10px] p-4 mb-4">
+      <form method="POST" action="{{ admin_base }}/sponsors/tiers/{{ tier.id }}" class="flex items-center gap-3">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <label class="text-sm font-bold text-slate-700 shrink-0">ティア名</label>
+        <input type="text" name="name" value="{{ tier.name }}" required
+          class="flex-1 bg-white border border-slate-300 text-slate-800 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+        <button type="submit"
+          class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition">
+          保存
+        </button>
+        <button type="button" @click="editingTierName = false" class="text-slate-400 hover:text-slate-700 text-sm transition">キャンセル</button>
+      </form>
+    </div>
+
+    {# スポンサー一覧 #}
+    <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-sm mb-4">
+      {% if tier_sponsors %}
+      <div id="sortable-tier-{{ tier.id }}" class="divide-y divide-slate-100">
+        {% for s in tier_sponsors %}
+        <div class="flex items-center gap-4 px-4 py-3 hover:bg-slate-50 transition group" data-id="{{ s.id }}">
+          {# ドラッグハンドル #}
+          <div class="cursor-grab text-slate-300 hover:text-slate-400 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16"/></svg>
+          </div>
+
+          {# ロゴ #}
+          <div class="w-20 h-12 bg-slate-100 rounded-[6px] flex items-center justify-center shrink-0 overflow-hidden">
+            {% if s.logo_path %}
+            <img src="{{ url(s.logo_path) }}" alt="{{ s.name }}" class="w-full h-full object-contain p-1">
+            {% else %}
+            <span class="text-slate-300 text-[10px]">NO LOGO</span>
+            {% endif %}
+          </div>
+
+          {# 名前・リンク #}
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-slate-900 text-sm truncate">{{ s.name ?: '(名前なし)' }}</div>
+            {% if s.link_url %}<div class="text-xs text-slate-400 truncate">{{ s.link_url }}</div>{% endif %}
+          </div>
+
+          {# 状態バッジ #}
+          <div class="shrink-0">
+            {% if s.is_active %}
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">表示</span>
+            {% else %}
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">非表示</span>
+            {% endif %}
+          </div>
+
+          {# 編集・削除ボタン #}
+          <div class="flex items-center gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition">
+            <button @click="openEdit({{ s|json_encode }})"
+              class="text-xs text-slate-500 hover:text-cyan-700 px-2.5 py-1.5 rounded-[6px] hover:bg-cyan-50 transition font-medium border border-slate-200">
+              編集
+            </button>
+            <form method="POST" action="{{ admin_base }}/sponsors/{{ s.id }}"
+              onsubmit="return confirm('削除しますか？')" class="inline">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="_method" value="DELETE">
+              <button type="submit"
+                class="text-xs text-red-500 hover:text-red-700 px-2.5 py-1.5 rounded-[6px] hover:bg-red-50 transition font-medium border border-slate-200">
+                削除
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="px-5 py-8 text-center text-slate-400 text-sm">スポンサーがまだ登録されていません</div>
+      {% endif %}
+    </div>
+
+    {# スポンサー追加フォーム #}
+    <div x-show="addingNew" x-cloak class="bg-white border border-slate-200 rounded-[10px] p-5 mb-3">
+      <div class="font-bold text-slate-800 text-sm mb-4">新しいスポンサーを追加</div>
+      <form method="POST" action="{{ admin_base }}/sponsors" enctype="multipart/form-data" class="space-y-3">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="tier_id" value="{{ tier.id }}">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">スポンサー名</label>
+            <input type="text" name="name" placeholder="例: 株式会社○○"
+              class="w-full bg-white border border-slate-300 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">リンクURL</label>
+            <input type="url" name="link_url" placeholder="https://example.com"
+              class="w-full bg-white border border-slate-300 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ロゴ画像 <span class="text-slate-400 font-normal">(PNG/JPG/SVG, 2MB以内)</span></label>
+          <input type="file" name="logo" accept="image/*"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition file:mr-3 file:py-1 file:px-3 file:rounded-[6px] file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-cyan-700">
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded-[8px] text-sm transition">
+            追加する
+          </button>
+          <button type="button" @click="addingNew = false" class="text-slate-400 hover:text-slate-700 text-sm transition">キャンセル</button>
+        </div>
+      </form>
+    </div>
+
+    <button @click="addingNew = true" x-show="!addingNew"
+      class="flex items-center gap-2 text-sm text-cyan-700 hover:text-cyan-600 font-bold px-3 py-2 rounded-[8px] hover:bg-cyan-50 transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      このティアにスポンサーを追加
+    </button>
+
+    {# 編集モーダル #}
+    <div x-show="editing" x-cloak
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm"
+      @click.self="editing = false">
+      <div class="bg-white rounded-[14px] shadow-2xl w-full max-w-lg" @click.stop>
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+          <div class="font-black text-slate-950">スポンサーを編集</div>
+          <button @click="editing = false" class="text-slate-400 hover:text-slate-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form method="POST" :action="'{{ admin_base }}/sponsors/' + current.id" enctype="multipart/form-data" class="p-6 space-y-4">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="tier_id" value="{{ tier.id }}">
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">スポンサー名</label>
+            <input type="text" name="name" :value="current.name"
+              class="w-full bg-white border border-slate-300 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">リンクURL</label>
+            <input type="url" name="link_url" :value="current.link_url"
+              class="w-full bg-white border border-slate-300 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">ロゴ画像（変更する場合のみ）</label>
+            <template x-if="current.logo_path">
+              <img :src="'{{ url('/') }}'.replace(/\/$/, '') + current.logo_path" alt="現在のロゴ" class="h-12 object-contain mb-2 border border-slate-200 rounded-[6px] p-1">
+            </template>
+            <input type="file" name="logo" accept="image/*"
+              class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition file:mr-3 file:py-1 file:px-3 file:rounded-[6px] file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-cyan-700">
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="checkbox" name="is_active" id="edit-active-{{ tier.id }}" value="1"
+              :checked="current.is_active == 1"
+              class="w-4 h-4 text-cyan-600 rounded border-slate-300 focus:ring-cyan-400">
+            <label :for="'edit-active-{{ tier.id }}'" class="text-sm font-medium text-slate-700">サイトに表示する</label>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">
+              保存する
+            </button>
+            <button type="button" @click="editing = false" class="text-slate-400 hover:text-slate-700 text-sm transition">キャンセル</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>{# end x-data #}
+  {% endfor %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+function sponsorSection(tierId) {
+  return {
+    editingTierName: false,
+    addingNew: false,
+    editing: false,
+    current: {},
+    openEdit(s) {
+      this.current = s;
+      this.editing = true;
+    },
+    init() {
+      const el = document.getElementById('sortable-tier-' + tierId);
+      if (!el) return;
+      Sortable.create(el, {
+        animation: 150,
+        handle: '.cursor-grab',
+        onEnd: () => {
+          const order = [...el.querySelectorAll('[data-id]')].map(e => e.dataset.id);
+          const fd = new FormData();
+          fd.append('_csrf_token', '{{ csrf_token() }}');
+          order.forEach(id => fd.append('order[]', id));
+          fetch('{{ admin_base }}/sponsors/reorder', { method: 'POST', body: fd });
+        }
+      });
+    }
+  }
+}
+</script>
+{% endblock %}

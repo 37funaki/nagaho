@@ -1,0 +1,313 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}おすすめコンテンツ管理{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl"
+  x-data="{
+    slot: {{ active_slot }},
+    patterns: {
+      1: '{{ slots[1].pattern }}',
+      2: '{{ slots[2].pattern }}',
+      3: '{{ slots[3].pattern }}',
+      4: '{{ slots[4].pattern }}'
+    }
+  }">
+
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-600 mb-1">Top Page</div>
+    <h1 class="text-2xl font-black text-slate-950 mt-1">おすすめコンテンツ管理</h1>
+    <p class="text-slate-400 text-sm mt-1.5">トップページに表示される4枚のバナーを管理します。</p>
+  </div>
+
+  {% if flash.success %}
+  <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.success }}</div>
+  {% endif %}
+  {% if flash.error %}
+  <div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.error }}</div>
+  {% endif %}
+
+  {# レイアウト説明 #}
+  <div class="mb-6 bg-slate-50 border border-slate-200 rounded-[10px] p-4">
+    <div class="text-xs font-bold text-slate-500 mb-2">レイアウト</div>
+    <div class="grid gap-1.5">
+      <div class="bg-slate-200 rounded-[6px] h-8 flex items-center justify-center text-xs font-bold text-slate-600">スロット 1（メイン・大）</div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <div class="bg-slate-200 rounded-[6px] h-6 flex items-center justify-center text-[10px] font-bold text-slate-600">スロット 2</div>
+        <div class="bg-slate-200 rounded-[6px] h-6 flex items-center justify-center text-[10px] font-bold text-slate-600">スロット 3</div>
+        <div class="bg-slate-200 rounded-[6px] h-6 flex items-center justify-center text-[10px] font-bold text-slate-600">スロット 4</div>
+      </div>
+    </div>
+  </div>
+
+  {# スロットタブ #}
+  <div class="flex gap-2 mb-6 flex-wrap">
+    <button type="button" @click="slot = 1"
+      :class="slot === 1 ? 'bg-slate-950 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
+      class="px-4 py-2 rounded-[8px] text-sm font-bold transition">
+      スロット 1 <span class="ml-1 text-[10px] opacity-60">メイン</span>
+    </button>
+    {% for i in [2, 3, 4] %}
+    <button type="button" @click="slot = {{ i }}"
+      :class="slot === {{ i }} ? 'bg-slate-950 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
+      class="px-4 py-2 rounded-[8px] text-sm font-bold transition">
+      スロット {{ i }} <span class="ml-1 text-[10px] opacity-60">サブ{{ i - 1 }}</span>
+    </button>
+    {% endfor %}
+  </div>
+
+  {# ===== スロット 1 ===== #}
+  <div x-show="slot === 1" x-cloak>
+    {% set s = slots[1] %}
+    <form method="POST" action="{{ admin_base }}/top-banners/slot/1" enctype="multipart/form-data"
+      class="bg-white border border-slate-200 rounded-[10px] shadow-sm overflow-hidden">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+        <div class="font-black text-slate-950">スロット 1 — メインバナー（大）</div>
+        <label class="flex items-center gap-2 cursor-pointer text-sm">
+          <input type="checkbox" name="is_active" value="1" {% if s.is_active %}checked{% endif %}
+            class="w-4 h-4 rounded text-cyan-600 border-slate-300">
+          <span class="font-medium text-slate-700">表示する</span>
+        </label>
+      </div>
+
+      <div class="p-6 space-y-5">
+
+        {# パターン選択 #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">表示パターン</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="relative cursor-pointer">
+              <input type="radio" name="pattern" value="hero" x-model="patterns[1]"
+                {% if s.pattern == 'hero' %}checked{% endif %}
+                class="peer sr-only">
+              <div class="border-2 rounded-[10px] p-3 transition peer-checked:border-cyan-500 peer-checked:bg-cyan-50 border-slate-200 hover:border-slate-300">
+                <div class="font-bold text-sm text-slate-800 mb-1">背景＋テキスト</div>
+                <div class="text-[11px] text-slate-400">背景画像・タイトル・サブタイトル・補足文＋リンク</div>
+              </div>
+            </label>
+            <label class="relative cursor-pointer">
+              <input type="radio" name="pattern" value="title" x-model="patterns[1]"
+                {% if s.pattern == 'title' %}checked{% endif %}
+                class="peer sr-only">
+              <div class="border-2 rounded-[10px] p-3 transition peer-checked:border-cyan-500 peer-checked:bg-cyan-50 border-slate-200 hover:border-slate-300">
+                <div class="font-bold text-sm text-slate-800 mb-1">背景＋タイトル</div>
+                <div class="text-[11px] text-slate-400">背景画像とタイトルのみ＋リンク</div>
+              </div>
+            </label>
+            <label class="relative cursor-pointer">
+              <input type="radio" name="pattern" value="image" x-model="patterns[1]"
+                {% if s.pattern == 'image' %}checked{% endif %}
+                class="peer sr-only">
+              <div class="border-2 rounded-[10px] p-3 transition peer-checked:border-cyan-500 peer-checked:bg-cyan-50 border-slate-200 hover:border-slate-300">
+                <div class="font-bold text-sm text-slate-800 mb-1">バナー画像のみ</div>
+                <div class="text-[11px] text-slate-400">画像をそのまま表示＋リンク</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        {# 背景画像 #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">背景画像 / バナー画像</label>
+          {% if s.bg_path %}
+          <div class="mb-3 relative inline-block">
+            {% if s.bg_path starts with 'http' %}
+            <img src="{{ s.bg_path }}" class="h-24 rounded-[8px] object-cover border border-slate-200" alt="">
+            {% else %}
+            <img src="{{ url(s.bg_path) }}" class="h-24 rounded-[8px] object-cover border border-slate-200" alt="">
+            {% endif %}
+            <label class="flex items-center gap-1.5 mt-1.5 text-xs text-slate-400 cursor-pointer">
+              <input type="checkbox" name="_clear_bg" value="1" class="w-3.5 h-3.5 rounded">
+              <span>この画像を削除</span>
+            </label>
+          </div>
+          {% endif %}
+          <input type="file" name="bg_image" accept="image/*"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition file:mr-3 file:py-1 file:px-3 file:rounded-[6px] file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-cyan-700 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 shrink-0">または URL:</span>
+            <input type="url" name="bg_url" value="{{ (s.bg_path and s.bg_path starts with 'http') ? s.bg_path : '' }}"
+              class="flex-1 bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-1.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+              placeholder="https://...">
+          </div>
+        </div>
+
+        {# リンク URL #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">リンク先 URL</label>
+          <input type="text" name="link_url" value="{{ s.link_url ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="/teams または https://...">
+        </div>
+
+        {# タイトル（hero・title共通） #}
+        <div x-show="patterns[1] === 'hero' || patterns[1] === 'title'">
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">タイトル</label>
+          <input type="text" name="title" value="{{ s.title ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="例：NAGAHO">
+        </div>
+
+        {# hero専用フィールド #}
+        <template x-if="patterns[1] === 'hero'">
+          <div class="space-y-4 border-t border-slate-100 pt-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">サブタイトル <span class="font-normal text-slate-400">（タイトル上に小さく表示）</span></label>
+              <input type="text" name="subtitle" value="{{ s.subtitle ?? '' }}"
+                class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+                placeholder="例：はじめての">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">補足文章</label>
+              <input type="text" name="description" value="{{ s.description ?? '' }}"
+                class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+                placeholder="例：観戦・参加・ルールまでまずはここから">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">ラベル <span class="font-normal text-slate-400">（バッジ文字、空白でも可）</span></label>
+              <input type="text" name="label" value="{{ s.label ?? '' }}"
+                class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+                placeholder="例：PICK UP CONTENT">
+            </div>
+          </div>
+        </template>
+
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50">
+        <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">保存</button>
+      </div>
+    </form>
+  </div>
+
+  {# ===== スロット 2〜4 ===== #}
+  {% for i in [2, 3, 4] %}
+  {% set s = slots[i] %}
+  <div x-show="slot === {{ i }}" x-cloak>
+    <form method="POST" action="{{ admin_base }}/top-banners/slot/{{ i }}" enctype="multipart/form-data"
+      class="bg-white border border-slate-200 rounded-[10px] shadow-sm overflow-hidden">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+        <div class="font-black text-slate-950">スロット {{ i }} — サブバナー {{ i - 1 }}</div>
+        <label class="flex items-center gap-2 cursor-pointer text-sm">
+          <input type="checkbox" name="is_active" value="1" {% if s.is_active %}checked{% endif %}
+            class="w-4 h-4 rounded text-cyan-600 border-slate-300">
+          <span class="font-medium text-slate-700">表示する</span>
+        </label>
+      </div>
+
+      <div class="p-6 space-y-5">
+
+        {# パターン選択 #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">表示パターン</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="relative cursor-pointer">
+              <input type="radio" name="pattern" value="hero" x-model="patterns[{{ i }}]"
+                {% if s.pattern == 'hero' %}checked{% endif %}
+                class="peer sr-only">
+              <div class="border-2 rounded-[10px] p-3 transition peer-checked:border-cyan-500 peer-checked:bg-cyan-50 border-slate-200 hover:border-slate-300">
+                <div class="font-bold text-sm text-slate-800 mb-1">背景＋テキスト</div>
+                <div class="text-[11px] text-slate-400">背景画像・タイトル・サブタイトル・補足文＋リンク</div>
+              </div>
+            </label>
+            <label class="relative cursor-pointer">
+              <input type="radio" name="pattern" value="title" x-model="patterns[{{ i }}]"
+                {% if s.pattern == 'title' %}checked{% endif %}
+                class="peer sr-only">
+              <div class="border-2 rounded-[10px] p-3 transition peer-checked:border-cyan-500 peer-checked:bg-cyan-50 border-slate-200 hover:border-slate-300">
+                <div class="font-bold text-sm text-slate-800 mb-1">背景＋タイトル</div>
+                <div class="text-[11px] text-slate-400">背景画像とタイトルのみ＋リンク</div>
+              </div>
+            </label>
+            <label class="relative cursor-pointer">
+              <input type="radio" name="pattern" value="image" x-model="patterns[{{ i }}]"
+                {% if s.pattern == 'image' %}checked{% endif %}
+                class="peer sr-only">
+              <div class="border-2 rounded-[10px] p-3 transition peer-checked:border-cyan-500 peer-checked:bg-cyan-50 border-slate-200 hover:border-slate-300">
+                <div class="font-bold text-sm text-slate-800 mb-1">バナー画像のみ</div>
+                <div class="text-[11px] text-slate-400">画像をそのまま表示＋リンク</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        {# 背景画像 #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">背景画像 / バナー画像</label>
+          {% if s.bg_path %}
+          <div class="mb-3 relative inline-block">
+            {% if s.bg_path starts with 'http' %}
+            <img src="{{ s.bg_path }}" class="h-24 rounded-[8px] object-cover border border-slate-200" alt="">
+            {% else %}
+            <img src="{{ url(s.bg_path) }}" class="h-24 rounded-[8px] object-cover border border-slate-200" alt="">
+            {% endif %}
+            <label class="flex items-center gap-1.5 mt-1.5 text-xs text-slate-400 cursor-pointer">
+              <input type="checkbox" name="_clear_bg" value="1" class="w-3.5 h-3.5 rounded">
+              <span>この画像を削除</span>
+            </label>
+          </div>
+          {% endif %}
+          <input type="file" name="bg_image" accept="image/*"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition file:mr-3 file:py-1 file:px-3 file:rounded-[6px] file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-cyan-700 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 shrink-0">または URL:</span>
+            <input type="url" name="bg_url" value="{{ (s.bg_path and s.bg_path starts with 'http') ? s.bg_path : '' }}"
+              class="flex-1 bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-1.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+              placeholder="https://...">
+          </div>
+        </div>
+
+        {# リンク URL #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">リンク先 URL</label>
+          <input type="text" name="link_url" value="{{ s.link_url ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="/standings または https://...">
+        </div>
+
+        {# タイトル（hero・title共通） #}
+        <div x-show="patterns[{{ i }}] === 'hero' || patterns[{{ i }}] === 'title'">
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">タイトル</label>
+          <input type="text" name="title" value="{{ s.title ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="例：観戦の楽しみ方">
+        </div>
+
+        {# hero専用フィールド #}
+        <template x-if="patterns[{{ i }}] === 'hero'">
+          <div class="space-y-4 border-t border-slate-100 pt-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">サブタイトル</label>
+              <input type="text" name="subtitle" value="{{ s.subtitle ?? '' }}"
+                class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+                placeholder="例：はじめての">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">補足文章</label>
+              <input type="text" name="description" value="{{ s.description ?? '' }}"
+                class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+                placeholder="例：観戦・参加・ルールまでまずはここから">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">ラベル</label>
+              <input type="text" name="label" value="{{ s.label ?? '' }}"
+                class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+                placeholder="例：PICK UP CONTENT">
+            </div>
+          </div>
+        </template>
+
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50">
+        <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">保存</button>
+      </div>
+    </form>
+  </div>
+  {% endfor %}
+
+</div>
+{% endblock %}

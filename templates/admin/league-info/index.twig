@@ -1,0 +1,149 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}リーグ情報設定{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <h1 class="text-2xl font-black text-slate-950">リーグ情報設定</h1>
+  <p class="text-slate-500 text-sm mt-1">トップページの「League Guide / リーグ情報」セクションを管理します。</p>
+</div>
+
+{% if flash.success %}
+<div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.success }}</div>
+{% endif %}
+{% if flash.error %}
+<div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.error }}</div>
+{% endif %}
+
+<form method="POST" action="{{ admin_base }}/league-info"
+  enctype="multipart/form-data"
+  class="max-w-2xl space-y-8">
+  {{ csrf_field()|raw }}
+
+  {# ===== 本文 ===== #}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm">
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] mb-5 flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>紹介文<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+    <textarea name="league_info_body" rows="4"
+      class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition resize-y"
+      placeholder="現在、10チーム・約180人が楽しくプレーしています。">{{ settings.league_info_body ?? '' }}</textarea>
+  </div>
+
+  {# ===== 統計3ブロック ===== #}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm">
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] mb-5 flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>統計ブロック（3列）<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+    <div class="space-y-6">
+      {% for i in [1, 2, 3] %}
+      <div class="border border-slate-100 rounded-[8px] p-4 bg-slate-50">
+        <p class="text-xs font-bold text-slate-500 mb-3">ブロック {{ i }}</p>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-slate-600 text-xs font-medium mb-1">ラベル <span class="text-slate-400">（小さい上段テキスト）</span></label>
+            <input type="text" name="league_info_stat{{ i }}_label"
+              value="{{ attribute(settings, 'league_info_stat' ~ i ~ '_label') ?? '' }}"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+              placeholder="試合日程">
+          </div>
+          <div>
+            <label class="block text-slate-600 text-xs font-medium mb-1">値 <span class="text-slate-400">（大きい数字・テキスト）</span></label>
+            <input type="text" name="league_info_stat{{ i }}_value"
+              value="{{ attribute(settings, 'league_info_stat' ~ i ~ '_value') ?? '' }}"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm font-bold focus:outline-none focus:border-cyan-400 transition"
+              placeholder="11月 - 3月">
+          </div>
+          <div>
+            <label class="block text-slate-600 text-xs font-medium mb-1">説明文</label>
+            <input type="text" name="league_info_stat{{ i }}_desc"
+              value="{{ attribute(settings, 'league_info_stat' ~ i ~ '_desc') ?? '' }}"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+              placeholder="毎週日曜日の午前8時から10時まで開催。">
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ===== ボタン ===== #}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm">
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] mb-1 flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>ボタン（3つ）<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+    <p class="text-slate-400 text-xs mb-5">空欄のままにするとデフォルト値が使用されます。URLは <code class="bg-slate-100 px-1 rounded">/results</code> のような相対パス、または <code class="bg-slate-100 px-1 rounded">https://...</code> の絶対URLが使えます。</p>
+    {% set btnDefaults = [
+      { label: '▶︎ 試合結果を見る',    url: '/results',   note: 'ピンク（メイン）' },
+      { label: '▶︎ 順位表を見る',      url: '/standings', note: 'ホワイト' },
+      { label: '▶︎ 個人成績ランキング', url: '/ranking',   note: 'ホワイト' },
+    ] %}
+    <div class="space-y-4">
+      {% for i in [1, 2, 3] %}
+      {% set def = btnDefaults[i - 1] %}
+      <div class="border border-slate-100 rounded-[8px] p-4 bg-slate-50">
+        <p class="text-xs font-bold text-slate-500 mb-3">ボタン {{ i }} <span class="font-normal text-slate-400">— {{ def.note }}</span></p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 text-xs font-medium mb-1">テキスト</label>
+            <input type="text" name="league_btn{{ i }}_label"
+              value="{{ attribute(settings, 'league_btn' ~ i ~ '_label') ?? '' }}"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+              placeholder="{{ def.label }}">
+          </div>
+          <div>
+            <label class="block text-slate-600 text-xs font-medium mb-1">URL</label>
+            <input type="text" name="league_btn{{ i }}_url"
+              value="{{ attribute(settings, 'league_btn' ~ i ~ '_url') ?? '' }}"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm font-mono focus:outline-none focus:border-cyan-400 transition"
+              placeholder="{{ def.url }}">
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ===== ルールブックPDF ===== #}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm">
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] mb-5 flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>ルールブック PDF<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+
+    {% set currentPdf = settings.rulebook_pdf_path ?? '' %}
+    {% if currentPdf %}
+    <div class="flex items-center gap-3 mb-4 p-3 bg-cyan-50 border border-cyan-200 rounded-[8px]">
+      <svg class="w-8 h-8 text-cyan-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+      </svg>
+      <div class="flex-1 min-w-0">
+        <p class="text-cyan-800 text-sm font-bold">現在のルールブック</p>
+        <a href="{{ url(currentPdf) }}" target="_blank"
+          class="text-cyan-600 text-xs hover:underline truncate block">{{ currentPdf }}</a>
+      </div>
+      <label class="flex items-center gap-1.5 cursor-pointer text-sm text-red-500 hover:text-red-600">
+        <input type="checkbox" name="delete_rulebook" value="1"
+          class="w-4 h-4 rounded border-red-300 text-red-500">
+        削除する
+      </label>
+    </div>
+    {% endif %}
+
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">
+        {% if currentPdf %}PDFを差し替える{% else %}PDFをアップロード{% endif %}
+      </label>
+      <input type="file" name="rulebook_pdf" accept="application/pdf"
+        class="block text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-[8px] file:border-0 file:text-sm file:font-medium file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100 transition cursor-pointer">
+      <p class="text-slate-400 text-xs mt-1">PDFのみ・最大20MB。アップロードすると既存ファイルは自動的に置き換わります。</p>
+    </div>
+  </div>
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit"
+      class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">
+      保存する
+    </button>
+  </div>
+</form>
+
+{% endblock %}

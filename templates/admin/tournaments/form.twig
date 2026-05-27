@@ -1,0 +1,503 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}{% if tournament and tournament.id %}大会編集{% else %}大会追加{% endif %} | 大会情報{% endblock %}
+{% block content %}
+
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<style>
+  .ql-toolbar.ql-snow { background:#f8fafc;border-color:#cbd5e1;border-radius:8px 8px 0 0;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(15,23,42,.06); }
+  .ql-container.ql-snow { background:#fff;border-color:#cbd5e1;border-radius:0 0 8px 8px;min-height:200px; }
+  .ql-editor { color:#0f172a;font-size:14px;min-height:200px; }
+  .ql-editor.ql-blank::before { color:#94a3b8;font-style:normal; }
+  .ql-snow .ql-stroke { stroke:#64748b; }
+  .ql-snow .ql-fill,.ql-snow .ql-stroke.ql-fill { fill:#64748b; }
+  .ql-snow .ql-picker { color:#64748b; }
+  .ql-snow .ql-picker-options { background:#fff;border-color:#e2e8f0; }
+  .ql-snow .ql-picker-item:hover,.ql-snow .ql-picker-item.ql-selected { color:#0891b2; }
+  .ql-snow .ql-tooltip { background:#fff;border-color:#e2e8f0;color:#0f172a;box-shadow:0 4px 16px rgba(15,23,42,.1); }
+  .ql-snow .ql-tooltip input[type=text] { background:#f8fafc;border-color:#cbd5e1;color:#0f172a; }
+  .ql-snow .ql-active .ql-stroke { stroke:#0891b2; }
+  .ql-snow .ql-active .ql-fill { fill:#0891b2; }
+  .ql-snow button:hover .ql-stroke,.ql-snow .ql-picker-label:hover .ql-stroke { stroke:#0891b2; }
+  [x-cloak]{display:none!important}
+  .sortable-ghost { opacity:.4; }
+</style>
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <a href="{{ admin_base }}/tournaments" class="text-cyan-700 text-sm hover:underline">← 大会一覧</a>
+    <h1 class="text-2xl font-black text-slate-950 mt-2">{% if tournament and tournament.id %}大会編集{% else %}大会追加{% endif %}</h1>
+  </div>
+</div>
+
+<form method="POST"
+  action="{{ tournament and tournament.id ? admin_base ~ '/tournaments/' ~ tournament.id : admin_base ~ '/tournaments' }}"
+  enctype="multipart/form-data"
+  id="tournament-form"
+  x-data="{
+    tab: 'basic',
+    docs: {{ documents|json_encode }},
+    photos: {{ photos|json_encode }},
+    pickerOpen: false,
+    pickerLoading: false,
+    pickerUploading: false,
+    pickerItems: [],
+    pickerTarget: null,
+    pickerFetchedType: null,
+
+    addDoc() {
+      this.docs.push({ label: '', url: '' });
+    },
+    removeDoc(i) {
+      this.docs.splice(i, 1);
+    },
+
+    async openPicker(target) {
+      const newType = (typeof target === 'string' && target.startsWith('docurl_')) ? 'all' : 'image';
+      this.pickerTarget = target;
+      this.pickerOpen = true;
+      if (this.pickerFetchedType !== newType || !this.pickerItems.length) {
+        this.pickerFetchedType = newType;
+        this.pickerItems = [];
+        this.pickerLoading = true;
+        try {
+          const url = '{{ admin_base }}/media/api' + (newType === 'all' ? '' : '?type=image');
+          const res = await fetch(url);
+          const data = await res.json();
+          this.pickerItems = data.items || [];
+        } catch(e) { console.error(e); }
+        finally { this.pickerLoading = false; }
+      }
+    },
+
+    async uploadInPicker(files) {
+      if (!files || files.length === 0) return;
+      this.pickerUploading = true;
+      const formData = new FormData();
+      formData.append('_csrf_token', '{{ csrf_token() }}');
+      for (const f of files) formData.append('files[]', f);
+      try {
+        const res  = await fetch('{{ admin_base }}/media/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        const added = (data.results || []).filter(r => r.success).map(r => ({
+          id: r.id, original_filename: r.original_filename,
+          public_url: r.public_url, thumb_url: r.thumb_url, mime_type: r.mime_type,
+        }));
+        this.pickerItems = [...added, ...this.pickerItems];
+      } catch(e) { console.error(e); }
+      finally { this.pickerUploading = false; }
+    },
+
+    selectMedia(item) {
+      if (this.pickerTarget === 'eyecatch') {
+        document.getElementById('eyecatch-url-input').value = item.public_url;
+        document.getElementById('eyecatch-preview').src = item.public_url;
+        document.getElementById('eyecatch-preview').style.display = 'block';
+      } else if (this.pickerTarget === 'photo') {
+        this.photos.push({ media_id: item.id, public_url: item.public_url, caption: '' });
+        this.$nextTick(() => this.initSortable());
+      } else if (this.pickerTarget === 'docurl') {
+        // handled via docPickerIndex
+      }
+      this.pickerOpen = false;
+    },
+
+    selectDocMedia(item, i) {
+      this.docs[i].url = item.public_url;
+      this.pickerOpen = false;
+    },
+
+    removePhoto(i) {
+      this.photos.splice(i, 1);
+    },
+
+    initSortable() {
+      const el = document.getElementById('photo-grid');
+      if (!el || el._sortable) return;
+      el._sortable = Sortable.create(el, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        handle: '.drag-handle',
+        onEnd: () => {
+          const items = [...el.querySelectorAll('[data-idx]')];
+          const newPhotos = items.map(el => this.photos[parseInt(el.dataset.idx)]);
+          this.photos = newPhotos;
+        }
+      });
+    }
+  }"
+>
+  {{ csrf_field()|raw }}
+
+  {# タブナビ #}
+  <div class="flex gap-1 mb-6 border-b border-slate-200">
+    <button type="button" @click="tab='basic'"
+      :class="tab==='basic' ? 'border-b-2 border-cyan-500 text-cyan-700 font-semibold' : 'text-slate-500 hover:text-slate-700'"
+      class="px-4 py-2.5 text-sm transition -mb-px">基本情報</button>
+    <button type="button" @click="tab='docs'"
+      :class="tab==='docs' ? 'border-b-2 border-cyan-500 text-cyan-700 font-semibold' : 'text-slate-500 hover:text-slate-700'"
+      class="px-4 py-2.5 text-sm transition -mb-px">資料リンク</button>
+    <button type="button" @click="tab='photos'; $nextTick(() => initSortable())"
+      :class="tab==='photos' ? 'border-b-2 border-cyan-500 text-cyan-700 font-semibold' : 'text-slate-500 hover:text-slate-700'"
+      class="px-4 py-2.5 text-sm transition -mb-px">写真ギャラリー</button>
+  </div>
+
+  {# ===== タブ1: 基本情報 ===== #}
+  <div x-show="tab==='basic'" class="space-y-5 max-w-2xl">
+
+    {% if errors %}
+    <div class="px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-[8px]">
+      {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="bg-white border border-slate-200 rounded-[10px] p-6 space-y-5 shadow-sm">
+
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">大会名 <span class="text-red-500">*</span></label>
+        <input type="text" name="title" value="{{ tournament.title ?? '' }}" required
+          class="w-full bg-white border {% if errors.title %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">開催日 <span class="text-red-500">*</span></label>
+          <input type="date" name="held_on_start" value="{{ tournament.held_on_start ?? '' }}" required
+            class="w-full bg-white border {% if errors.held_on_start %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">終了日 <span class="text-slate-400 font-normal">（2日大会）</span></label>
+          <input type="date" name="held_on_end" value="{{ tournament.held_on_end ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">エントリー締め切り日</label>
+        <input type="date" name="entry_deadline" value="{{ tournament.entry_deadline ?? '' }}"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        <p class="text-xs text-slate-400 mt-1.5">設定するとこの日まで「エントリー受付中」バッジが表示されます。開催日を過ぎると自動で「終了」になります。</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">会場名</label>
+          <input type="text" name="venue_name" value="{{ tournament.venue_name ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">会場住所</label>
+          <input type="text" name="venue_address" value="{{ tournament.venue_address ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">競技方式</label>
+        <input type="text" name="format_note" value="{{ tournament.format_note ?? '' }}" placeholder="例: 総当たりリーグ + 決勝トーナメント"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+      </div>
+
+    </div>
+
+    {# アイキャッチ #}
+    <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm">
+      <label class="block text-slate-700 text-sm font-medium mb-3">アイキャッチ画像</label>
+      <input type="hidden" name="eyecatch_url" id="eyecatch-url-input" value="{{ tournament.eyecatch_url ?? '' }}">
+      {% if tournament.eyecatch_url %}
+      <img id="eyecatch-preview" src="{{ tournament.eyecatch_url }}" alt="" class="w-full max-h-48 object-cover rounded-[8px] mb-3 border border-slate-200">
+      {% else %}
+      <img id="eyecatch-preview" src="" alt="" class="w-full max-h-48 object-cover rounded-[8px] mb-3 border border-slate-200" style="display:none">
+      {% endif %}
+      <button type="button" @click="openPicker('eyecatch')"
+        class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-[8px] transition">
+        メディアライブラリから選択
+      </button>
+    </div>
+
+    {# 大会概要 #}
+    <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm">
+      <label class="block text-slate-700 text-sm font-medium mb-3">大会概要</label>
+      <div id="tournament-editor"></div>
+      <input type="hidden" name="description" id="tournament-desc-hidden" value="{{ tournament.description ?? '' }}">
+      <input type="hidden" name="description_delta" id="tournament-delta-hidden" value="{{ tournament.description_delta ?? '' }}">
+    </div>
+
+    {# 大会結果 #}
+    <div class="bg-white border border-slate-200 rounded-[10px] p-6 space-y-4 shadow-sm">
+      <div class="text-slate-700 text-sm font-semibold mb-1">大会結果</div>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label class="block text-slate-500 text-xs font-medium mb-1.5">🥇 優勝</label>
+          <input type="text" name="rank1" value="{{ tournament.rank1 ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+        <div>
+          <label class="block text-slate-500 text-xs font-medium mb-1.5">🥈 準優勝</label>
+          <input type="text" name="rank2" value="{{ tournament.rank2 ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+        <div>
+          <label class="block text-slate-500 text-xs font-medium mb-1.5">🥉 3位</label>
+          <input type="text" name="rank3" value="{{ tournament.rank3 ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {# ===== タブ2: 資料リンク ===== #}
+  <div x-show="tab==='docs'" x-cloak class="max-w-2xl">
+    <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm space-y-3">
+      <div class="text-slate-700 text-sm font-semibold mb-2">資料リンク</div>
+      <p class="text-slate-400 text-xs mb-4">URLが空の行は保存時に除外されます。</p>
+
+      <template x-for="(doc, i) in docs" :key="i">
+        <div class="flex items-center gap-2">
+          <input type="text" :name="'doc_labels[]'" x-model="doc.label" placeholder="ラベル"
+            class="w-36 bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+          <input type="text" :name="'doc_urls[]'" x-model="doc.url" placeholder="https://... またはメディアURL"
+            class="flex-1 bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition">
+          <button type="button" @click="pickerTarget = 'docurl'; openPicker('docurl_' + i)"
+            class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs rounded-[6px] transition whitespace-nowrap">
+            選択
+          </button>
+          <button type="button" @click="removeDoc(i)"
+            class="w-8 h-8 flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 rounded-[6px] transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </template>
+
+      {# doc picker 用 hidden input 兼用 - pickerTarget で判別 #}
+      <div x-show="false">
+        <template x-for="(doc, i) in docs" :key="'ph_' + i">
+          <input type="hidden" :name="'doc_urls_hidden[]'" x-model="doc.url">
+        </template>
+      </div>
+
+      <button type="button" @click="addDoc()"
+        class="mt-2 flex items-center gap-1.5 text-cyan-700 text-sm hover:text-cyan-800 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        ボタンを追加
+      </button>
+    </div>
+
+    {# Doc picker modal #}
+    <div x-show="pickerOpen && pickerTarget && pickerTarget.startsWith('docurl_')" x-cloak
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4"
+      @click.self="pickerOpen = false">
+      <div class="bg-white rounded-[16px] shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col" @click.stop>
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 flex-shrink-0">
+          <span class="font-bold text-slate-950">ファイルを選択</span>
+          <button type="button" @click="pickerOpen=false" class="text-slate-400 hover:text-slate-700">✕</button>
+        </div>
+
+        {# アップロードゾーン #}
+        <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex-shrink-0">
+          <label
+            @dragover.prevent="$el.classList.add('border-cyan-400','bg-cyan-50')"
+            @dragleave.prevent="$el.classList.remove('border-cyan-400','bg-cyan-50')"
+            @drop.prevent="$el.classList.remove('border-cyan-400','bg-cyan-50'); uploadInPicker($event.dataTransfer.files)"
+            class="flex items-center gap-3 border-2 border-dashed border-slate-200 rounded-[8px] px-4 py-2.5 cursor-pointer hover:border-cyan-300 hover:bg-slate-50 transition select-none">
+            <input type="file" class="hidden" multiple
+              accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip"
+              @change="uploadInPicker($event.target.files); $event.target.value=''">
+            <svg x-show="!pickerUploading" class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+            </svg>
+            <svg x-show="pickerUploading" class="w-5 h-5 text-cyan-600 flex-shrink-0 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+            </svg>
+            <span class="text-sm text-slate-500" x-text="pickerUploading ? 'アップロード中…' : 'クリックまたはドロップでファイルをアップロード（PDF・画像等）'"></span>
+          </label>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4">
+          <div x-show="pickerLoading" class="text-center py-8 text-slate-400">読み込み中…</div>
+          <div x-show="!pickerLoading" class="grid grid-cols-4 gap-3">
+            <template x-for="item in pickerItems" :key="item.id">
+              <button type="button" @click="docs[parseInt(pickerTarget.split('_')[1])].url = item.public_url; pickerOpen = false"
+                class="rounded-[8px] overflow-hidden border-2 border-transparent hover:border-cyan-400 transition bg-slate-100 p-0">
+                <template x-if="item.mime_type && item.mime_type.startsWith('image/')">
+                  <img :src="item.thumb_url || item.public_url" :alt="item.original_filename" class="w-full aspect-square object-cover">
+                </template>
+                <template x-if="item.mime_type && !item.mime_type.startsWith('image/')">
+                  <div class="aspect-square flex flex-col items-center justify-center gap-1 p-2">
+                    <span class="text-2xl" x-text="item.mime_type === 'application/pdf' ? '📄' : '📦'"></span>
+                    <span class="text-[10px] text-slate-500 text-center truncate w-full px-1" x-text="item.original_filename"></span>
+                  </div>
+                </template>
+              </button>
+            </template>
+          </div>
+          <div x-show="!pickerLoading && !pickerItems.length" class="text-center py-8 text-slate-400 text-sm">
+            ファイルがありません。上のエリアからアップロードしてください。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ===== タブ3: 写真ギャラリー ===== #}
+  <div x-show="tab==='photos'" x-cloak class="max-w-3xl">
+    <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div class="text-slate-700 text-sm font-semibold">写真ギャラリー</div>
+        <button type="button" @click="openPicker('photo')"
+          class="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-medium rounded-[8px] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          メディアから追加
+        </button>
+      </div>
+      <p class="text-slate-400 text-xs mb-4">ドラッグで並び順を変更できます。</p>
+
+      {# hidden inputs for photo data #}
+      <template x-for="(ph, i) in photos" :key="i">
+        <div>
+          <input type="hidden" :name="'photo_media_ids[]'" :value="ph.media_id">
+          <input type="hidden" :name="'photo_captions[]'" :value="ph.caption">
+        </div>
+      </template>
+
+      <div id="photo-grid" class="grid grid-cols-3 gap-3">
+        <template x-for="(ph, i) in photos" :key="i">
+          <div :data-idx="i" class="relative group rounded-[8px] overflow-hidden border border-slate-200 bg-slate-50">
+            <img :src="ph.public_url" :alt="ph.caption || ''" class="w-full aspect-square object-cover">
+            <div class="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+              <div class="drag-handle cursor-grab text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </div>
+              <button type="button" @click="removePhoto(i)" class="text-red-300 hover:text-red-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="p-1.5">
+              <input type="text" x-model="ph.caption" placeholder="キャプション（任意）"
+                class="w-full text-[11px] bg-white border border-slate-200 rounded px-2 py-1 text-slate-700 focus:outline-none focus:border-cyan-400">
+            </div>
+          </div>
+        </template>
+      </div>
+      <div x-show="!photos.length" class="py-12 text-center text-slate-400 text-sm">
+        写真がまだ追加されていません。
+      </div>
+    </div>
+  </div>
+
+  {# ===== メディアピッカーモーダル（eyecatch / photo 共用） ===== #}
+  <div x-show="pickerOpen && (pickerTarget === 'eyecatch' || pickerTarget === 'photo')" x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4"
+    @click.self="pickerOpen = false">
+    <div class="bg-white rounded-[16px] shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col" @click.stop>
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 flex-shrink-0">
+        <span class="font-bold text-slate-950">メディアを選択</span>
+        <button type="button" @click="pickerOpen=false" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      {# アップロードゾーン #}
+      <div class="px-4 pt-3 pb-2 border-b border-slate-100 flex-shrink-0">
+        <label
+          @dragover.prevent="$el.classList.add('border-cyan-400','bg-cyan-50')"
+          @dragleave.prevent="$el.classList.remove('border-cyan-400','bg-cyan-50')"
+          @drop.prevent="$el.classList.remove('border-cyan-400','bg-cyan-50'); uploadInPicker($event.dataTransfer.files)"
+          class="flex items-center gap-3 border-2 border-dashed border-slate-200 rounded-[8px] px-4 py-2.5 cursor-pointer hover:border-cyan-300 hover:bg-slate-50 transition select-none">
+          <input type="file" class="hidden" multiple
+            accept=".jpg,.jpeg,.png,.gif,.webp"
+            @change="uploadInPicker($event.target.files); $event.target.value=''">
+          <svg x-show="!pickerUploading" class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+          </svg>
+          <svg x-show="pickerUploading" class="w-5 h-5 text-cyan-600 flex-shrink-0 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+          </svg>
+          <span class="text-sm text-slate-500" x-text="pickerUploading ? 'アップロード中…' : 'クリックまたはドロップで画像をアップロード'"></span>
+        </label>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4">
+        <div x-show="pickerLoading" class="text-center py-8 text-slate-400">読み込み中…</div>
+        <div x-show="!pickerLoading" class="grid grid-cols-4 gap-3">
+          <template x-for="item in pickerItems" :key="item.id">
+            <button type="button" @click="selectMedia(item)"
+              class="aspect-square rounded-[8px] overflow-hidden border-2 border-transparent hover:border-cyan-400 transition bg-slate-100">
+              <img :src="item.thumb_url || item.public_url" :alt="item.original_filename" class="w-full h-full object-cover">
+            </button>
+          </template>
+        </div>
+        <div x-show="!pickerLoading && !pickerItems.length" class="text-center py-8 text-slate-400 text-sm">
+          画像がありません。上のエリアからアップロードしてください。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ===== お知らせ表示フラグ ===== #}
+  <div class="mt-6 bg-amber-50 border border-amber-200 rounded-[10px] px-5 py-4">
+    <label class="flex items-start gap-3 cursor-pointer">
+      <input type="checkbox" name="show_on_news" value="1"
+        {% if tournament.show_on_news ?? false %}checked{% endif %}
+        class="mt-0.5 w-4 h-4 rounded text-amber-500 border-amber-300 focus:ring-amber-400">
+      <div>
+        <span class="font-bold text-slate-800 text-sm">トップページのお知らせに表示する</span>
+        <p class="text-slate-500 text-xs mt-0.5">チェックをつけると、公開中のこの大会情報がトップページの「お知らせ」セクションに「大会情報」バッジ付きで表示されます。</p>
+      </div>
+    </label>
+  </div>
+
+  {# ===== 保存ボタン ===== #}
+  <input type="hidden" name="status" id="tournament-status-hidden" value="{{ tournament.status ?? 'draft' }}">
+  <div class="mt-8 flex items-center gap-3">
+    <button type="button"
+      @click="
+        document.getElementById('tournament-status-hidden').value = 'draft';
+        if (window.quillInst) {
+          document.getElementById('tournament-desc-hidden').value = quillInst.root.innerHTML;
+          document.getElementById('tournament-delta-hidden').value = JSON.stringify(quillInst.getContents());
+        }
+        document.getElementById('tournament-form').submit();
+      "
+      class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-[8px] transition">
+      下書き保存
+    </button>
+    <button type="button"
+      @click="
+        document.getElementById('tournament-status-hidden').value = 'published';
+        if (window.quillInst) {
+          document.getElementById('tournament-desc-hidden').value = quillInst.root.innerHTML;
+          document.getElementById('tournament-delta-hidden').value = JSON.stringify(quillInst.getContents());
+        }
+        document.getElementById('tournament-form').submit();
+      "
+      class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-[8px] transition">
+      公開する
+    </button>
+    <a href="{{ admin_base }}/tournaments" class="text-slate-400 text-sm hover:underline ml-2">キャンセル</a>
+  </div>
+
+</form>
+
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="{{ asset('js/quill-editor.js') }}"></script>
+<script src="{{ asset('js/quill-image-tools.js') }}"></script>
+<script>
+var quillInst;
+(function () {
+  quillInst = initQuillEditor({
+    editorId:      'tournament-editor',
+    formId:        null,
+    hiddenBodyId:  'tournament-desc-hidden',
+    hiddenDeltaId: 'tournament-delta-hidden',
+    adminBase:     '{{ admin_base }}',
+    initialDelta:  {{ tournament.description_delta ? tournament.description_delta|json_encode|raw : 'null' }},
+    initialBody:   {{ tournament.description ? tournament.description|json_encode|raw : 'null' }},
+    placeholder:   '大会概要を入力…',
+  });
+  initQuillImageTools(quillInst);
+})();
+</script>
+
+{% endblock %}

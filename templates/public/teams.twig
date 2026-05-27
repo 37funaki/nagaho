@@ -1,0 +1,665 @@
+{% extends 'public/layout.twig' %}
+{% block title %}TEAMS | {{ site_title }}{% endblock %}
+
+{% block head %}
+<style>
+.scrollbar-hide { -ms-overflow-style:none; scrollbar-width:none; }
+.scrollbar-hide::-webkit-scrollbar { display:none; }
+.team-view { transition: opacity .25s ease, transform .25s ease; }
+.drag-scroll { cursor: grab; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+.drag-scroll.is-dragging { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+.drag-scroll.is-dragging * { pointer-events: none; }
+
+/* ── About Team 本文見出しスタイル ── */
+.about-team-body h1,
+.about-team-body h2,
+.about-team-body h3,
+.about-team-body h4,
+.about-team-body h5 {
+  line-height: 1.2;
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+}
+.about-team-body > :first-child { margin-top: 0; }
+
+/* h1 ── グラデーション大見出し */
+.about-team-body h1 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  background: linear-gradient(100deg, #0891b2 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  padding-bottom: 0.35em;
+  border-bottom: 2px solid;
+  border-image: linear-gradient(90deg, #22d3ee, #3b82f6, transparent) 1;
+}
+
+/* h2 ── 左ボーダー＋スラント */
+.about-team-body h2 {
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  padding-left: 0.8em;
+  border-left: 3px solid;
+  border-image: linear-gradient(180deg, #22d3ee 0%, #3b82f6 100%) 1;
+  position: relative;
+}
+.about-team-body h2::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, #22d3ee, #3b82f6);
+  border-radius: 2px;
+}
+
+/* h3 ── アンダーライン装飾 */
+.about-team-body h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.about-team-body h3::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  flex-shrink: 0;
+}
+.about-team-body h3::after {
+  content: '';
+  display: block;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #e2e8f0, transparent);
+}
+
+/* h4 ── ラベル風・大文字 */
+.about-team-body h4 {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #0891b2;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.about-team-body h4::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, #22d3ee, #3b82f6);
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+/* h5 ── 最小・スレートラベル */
+.about-team-body h5 {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+/* ── ul / ol / li ── */
+.about-team-body ul,
+.about-team-body ol {
+  margin-top: 0.6em;
+  margin-bottom: 0.8em;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+/* ul ── シアンダイヤモンドバレット */
+.about-team-body ul > li {
+  position: relative;
+  padding-left: 1.4em;
+  font-size: 0.9em;
+  color: #334155;
+  line-height: 1.65;
+}
+.about-team-body ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.1em;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  transform: rotate(45deg);
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+/* ol ── 連番バッジ */
+.about-team-body ol {
+  counter-reset: nagaho-ol;
+}
+.about-team-body ol > li {
+  position: relative;
+  padding-left: 2em;
+  font-size: 0.9em;
+  color: #334155;
+  line-height: 1.65;
+  counter-increment: nagaho-ol;
+}
+.about-team-body ol > li::before {
+  content: counter(nagaho-ol);
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  width: 1.3em;
+  height: 1.3em;
+  background: linear-gradient(135deg, #0891b2, #3b82f6);
+  color: #fff;
+  font-size: 0.7em;
+  font-weight: 900;
+  line-height: 1.3em;
+  text-align: center;
+  border-radius: 4px;
+}
+
+/* ネスト ul（ul > ul） */
+.about-team-body ul ul {
+  margin-top: 0.3em;
+  margin-bottom: 0;
+  padding-left: 1.2em;
+  border-left: 2px solid #e2e8f0;
+}
+.about-team-body ul ul > li::before {
+  width: 5px;
+  height: 5px;
+  background: #94a3b8;
+  top: 0.6em;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 text-slate-900">
+
+  <div class="mx-auto max-w-[960px] px-4 py-8 md:px-6 md:py-12"
+    x-data="teamsApp({{ teams_json }}, {{ preselect }})"
+    x-init="init()">
+
+    {# ページヘッダー #}
+    <div class="mb-8">
+      <h1 class="text-[32px] font-black tracking-[-0.04em] md:text-[48px] text-slate-900">
+        TEAMS
+        <span class="ml-4 text-[16px] font-bold tracking-normal text-slate-400 align-middle">参加チーム紹介</span>
+      </h1>
+    </div>
+
+    {# チーム選択スライダー #}
+    <div class="mb-10">
+      <div class="flex gap-4 overflow-x-auto pb-4 pt-2 scrollbar-hide px-2 -mx-2 drag-scroll"
+        x-ref="teamScroller"
+        x-init="enableDragScroll($refs.teamScroller)">
+        <template x-for="team in teams" :key="team.id">
+          <button @click="select(team)"
+            class="group flex flex-col items-center gap-3 focus:outline-none flex-shrink-0">
+            <div class="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white transition-all duration-200 ease-in-out md:h-20 md:w-20 active:scale-95 group-hover:scale-105"
+              :style="selected && selected.id === team.id
+                ? `box-shadow: 0 0 0 2px ${team.color}, 0 0 0 4px #f8fafc; border: 2px solid ${team.color};`
+                : 'border: 1px solid #e2e8f0; opacity: 0.7;'">
+              <template x-if="team.logo_path">
+                <img :src="'{{ url('') }}' + team.logo_path" class="max-h-full max-w-full object-contain p-1 rounded-xl" :alt="team.name">
+              </template>
+              <template x-if="!team.logo_path">
+                <span class="text-[18px] font-black tracking-tighter md:text-[22px]" :style="`color: ${team.color}`" x-text="team.shortName"></span>
+              </template>
+            </div>
+            <span class="text-[11px] font-bold max-w-[80px] text-center leading-tight"
+              :class="selected && selected.id === team.id ? 'text-slate-900' : 'text-slate-400'"
+              x-text="team.name"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+
+    {# チーム詳細エリア #}
+    <div x-show="selected" x-transition:enter="team-view" x-transition:enter-start="opacity-0 translate-y-4" class="space-y-8">
+
+      {# ヘッダーカード #}
+      <div class="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+        {# カラーバナー / チーム写真スライドショー #}
+        <template x-if="selected?.photos && selected.photos.length > 0">
+          <div class="aspect-video w-full relative overflow-hidden"
+            @mouseenter="pauseSlide()" @mouseleave="startSlide()">
+            <template x-for="(photo, idx) in selected.photos" :key="photo.id">
+              <img :src="'{{ url('') }}' + photo.photo_path" :alt="(selected?.name ?? '') + ' チーム写真'"
+                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+                :class="idx === slideIndex ? 'opacity-100 z-10' : 'opacity-0 z-0'">
+            </template>
+            <div class="absolute inset-0 z-20" :style="`background: linear-gradient(to bottom, transparent 40%, rgba(255,255,255,0.6) 100%)`"></div>
+            {# ドットインジケーター（2枚以上のとき） #}
+            <div x-show="selected.photos.length > 1" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-30">
+              <template x-for="(photo, idx) in selected.photos" :key="photo.id">
+                <button
+                  class="h-1.5 rounded-full transition-all duration-300 bg-white"
+                  :class="idx === slideIndex ? 'w-4 opacity-100' : 'w-1.5 opacity-50'"
+                  @click.stop="slideIndex = idx; startSlide()"></button>
+              </template>
+            </div>
+          </div>
+        </template>
+        <template x-if="!selected?.photos || selected.photos.length === 0">
+          <div class="h-24 md:h-32 w-full opacity-80" :style="`background: linear-gradient(135deg, ${selected?.color} 0%, rgba(255,255,255,0) 100%)`"></div>
+        </template>
+
+        <div class="relative px-6 pb-8 md:px-10">
+          {# チーム名エリア #}
+          <div class="relative z-40 flex flex-col gap-4 md:flex-row md:items-end md:justify-between -mt-10 md:-mt-12 mb-8">
+            <div class="flex items-end gap-5">
+              <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white shadow-md border-2 md:h-24 md:w-24"
+                :style="`border-color: ${selected?.color}`">
+                <template x-if="selected?.logo_path">
+                  <img :src="'{{ url('') }}' + selected.logo_path" class="max-h-full max-w-full object-contain p-1 rounded-xl" :alt="selected?.name">
+                </template>
+                <template x-if="!selected?.logo_path">
+                  <span class="text-[24px] font-black md:text-[32px]" :style="`color: ${selected?.color}`" x-text="selected?.shortName"></span>
+                </template>
+              </div>
+              <div class="pb-1">
+                <h2 class="text-[24px] font-black tracking-tight text-slate-900 md:text-[32px] leading-tight" x-text="selected?.name"></h2>
+              </div>
+            </div>
+
+            {# SNSリンク #}
+            <div class="flex items-center gap-3 pb-2">
+              <template x-if="selected?.sns?.twitter">
+                <a :href="selected.sns.twitter" target="_blank" rel="noopener"
+                  class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-[#1DA1F2] hover:text-white border border-slate-200">
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.004 3.916H5.078z"/></svg>
+                </a>
+              </template>
+              <template x-if="selected?.sns?.instagram">
+                <a :href="selected.sns.instagram" target="_blank" rel="noopener"
+                  class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-[#E1306C] hover:text-white border border-slate-200">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                </a>
+              </template>
+              <template x-if="selected?.sns?.website">
+                <a :href="selected.sns.website" target="_blank" rel="noopener"
+                  class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white border border-slate-200">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </a>
+              </template>
+            </div>
+          </div>
+
+          {# チーム情報グリッド #}
+          <div class="grid gap-8 md:grid-cols-[1fr_280px]">
+            <div>
+              <h3 class="mb-3 text-[12px] font-bold uppercase tracking-widest text-slate-400">About Team</h3>
+              <div class="about-team-body text-[14px] leading-relaxed text-slate-700 md:text-[15px] max-w-none" x-html="selected?.description || 'チーム紹介文はまだありません。'"></div>
+            </div>
+            <div class="rounded-xl border border-slate-100 bg-slate-50 p-5 space-y-4">
+              <template x-if="selected?.foundedYear">
+                <div class="flex items-start gap-3">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-slate-400 mt-0.5 flex-none"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <div><div class="text-[11px] font-bold text-slate-400">結成年</div><div class="text-[13px] font-bold text-slate-800" x-text="selected.foundedYear + ' 年'"></div></div>
+                </div>
+              </template>
+              <template x-if="selected?.representative">
+                <div class="flex items-start gap-3">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-slate-400 mt-0.5 flex-none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <div><div class="text-[11px] font-bold text-slate-400">代表者</div><div class="text-[13px] font-bold text-slate-800" x-text="selected.representative"></div></div>
+                </div>
+              </template>
+              <div class="flex items-start gap-3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-slate-400 mt-0.5 flex-none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <div><div class="text-[11px] font-bold text-slate-400">所属人数</div><div class="text-[13px] font-bold text-slate-800" x-text="(selected?.players?.length || 0) + ' 名'"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# おすすめ動画 #}
+      <template x-if="selected?.videos && selected.videos.length > 0">
+        <div class="pt-2">
+          <h3 class="mb-4 text-[12px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Pick Up Movies</h3>
+          <div :class="selected.videos.length === 1 ? 'grid' : 'grid grid-cols-1 sm:grid-cols-2 gap-4'">
+            <template x-for="(v, i) in selected.videos" :key="i">
+              <div>
+                <div class="aspect-video w-full overflow-hidden rounded-[10px] border border-slate-200 bg-slate-950 shadow-sm">
+                  <iframe :src="v.embedUrl" class="w-full h-full" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen loading="lazy"></iframe>
+                </div>
+                <template x-if="v.title">
+                  <div class="mt-2 text-[13px] font-semibold text-slate-700" x-text="v.title"></div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      {# ROSTER #}
+      <div class="pt-4">
+        <div class="mb-6 flex flex-col items-start gap-2 md:flex-row md:items-baseline md:gap-4">
+          <h3 class="flex items-center gap-3 text-[20px] font-black tracking-tight text-slate-800 md:text-[24px]">
+            ROSTER
+            <span class="rounded-full bg-slate-200 px-3 py-1 text-[12px] font-bold text-slate-600" x-text="(selected?.players?.length || 0) + ' Players'"></span>
+          </h3>
+          <p class="text-[11px] font-bold text-slate-400">※ポジションや番号はあくまで想定です。実際の試合では変更になる場合があります。</p>
+        </div>
+
+        <div class="space-y-8">
+          {# C (キャプテン) #}
+          <template x-if="playersOf('C').length > 0">
+            <section>
+              <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Captain (C)</h4>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <template x-for="player in playersOf('C')" :key="player.id">
+                  <div x-html="playerCard(player)"></div>
+                </template>
+              </div>
+            </section>
+          </template>
+
+          {# FW #}
+          <template x-if="playersOf('FW').length > 0">
+            <section>
+              <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Forwards (FW)</h4>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <template x-for="player in playersOf('FW')" :key="player.id">
+                  <div x-html="playerCard(player)"></div>
+                </template>
+              </div>
+            </section>
+          </template>
+
+          {# DF #}
+          <template x-if="playersOf('DF').length > 0">
+            <section>
+              <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Defense (DF)</h4>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <template x-for="player in playersOf('DF')" :key="player.id">
+                  <div x-html="playerCard(player)"></div>
+                </template>
+              </div>
+            </section>
+          </template>
+
+          {# GK #}
+          <template x-if="playersOf('GK').length > 0">
+            <section>
+              <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Goalkeeper (GK)</h4>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <template x-for="player in playersOf('GK')" :key="player.id">
+                  <div x-html="playerCard(player)"></div>
+                </template>
+              </div>
+            </section>
+          </template>
+
+          {# ポジション未設定 #}
+          <template x-if="playersOf(null).length > 0">
+            <section>
+              <h4 class="mb-4 text-[13px] font-bold uppercase tracking-widest text-slate-400 border-b border-slate-200 pb-2">Players</h4>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <template x-for="player in playersOf(null)" :key="player.id">
+                  <div x-html="playerCard(player)"></div>
+                </template>
+              </div>
+            </section>
+          </template>
+
+          <template x-if="!selected?.players?.length">
+            <div class="text-center text-slate-400 py-12">このシーズンの選手情報はまだ登録されていません。</div>
+          </template>
+        </div>
+      </div>
+
+    </div>{# /team detail #}
+
+    <template x-if="!teams.length">
+      <div class="text-center text-slate-400 py-20">チーム情報がありません</div>
+    </template>
+
+  </div>
+</div>
+
+<script>
+function teamsApp(teams, preselectId) {
+  return {
+    teams: teams || [],
+    selected: null,
+    slideIndex: 0,
+    _slideTimer: null,
+
+    init() {
+      if (!this.teams.length) return;
+      const target = preselectId
+        ? this.teams.find(t => t.id === preselectId)
+        : null;
+      this.selected = target || this.teams[0];
+      this.startSlide();
+    },
+
+    enableDragScroll(el) {
+      if (!el) return;
+      let isDown = false;
+      let startX = 0;
+      let startScroll = 0;
+      let moved = false;
+
+      el.addEventListener('pointerdown', (e) => {
+        // タッチデバイスはネイティブスクロールに任せる
+        if (e.pointerType === 'touch') return;
+        // 左クリックのみ
+        if (e.button !== 0) return;
+        isDown = true;
+        moved = false;
+        startX = e.clientX;
+        startScroll = el.scrollLeft;
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) > 4) {
+          moved = true;
+          el.classList.add('is-dragging');
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (moved) el.scrollLeft = startScroll - dx;
+      });
+
+      const end = (e) => {
+        if (!isDown) return;
+        isDown = false;
+        if (moved) {
+          el.classList.remove('is-dragging');
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+      el.addEventListener('pointerleave', end);
+
+      // ドラッグ後の不本意なクリックを抑制
+      el.addEventListener('click', (e) => {
+        if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+      }, true);
+
+      // マウスホイールで横スクロール
+      el.addEventListener('wheel', (e) => {
+        if (e.deltaY === 0) return;
+        // 縦スクロール意図が強い場合は無視（横方向の動きのみ補助）
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        el.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }, { passive: false });
+    },
+
+    select(team) {
+      this.selected = team;
+      this.slideIndex = 0;
+      this.startSlide();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    startSlide() {
+      if (this._slideTimer) clearInterval(this._slideTimer);
+      const photos = this.selected?.photos || [];
+      if (photos.length <= 1) return;
+      this._slideTimer = setInterval(() => {
+        this.slideIndex = (this.slideIndex + 1) % photos.length;
+      }, 4000);
+    },
+
+    pauseSlide() {
+      if (this._slideTimer) { clearInterval(this._slideTimer); this._slideTimer = null; }
+    },
+
+    playersOf(position) {
+      if (!this.selected?.players) return [];
+      if (position === null) {
+        return this.selected.players.filter(p => !p.position || p.position === 'other');
+      }
+      return this.selected.players.filter(p => p.position === position);
+    },
+
+    playerCard(player) {
+      const color = this.selected?.color || '#94a3b8';
+      const s = player.stats || {};
+      const goals   = s.goalDetails   || [];
+      const assists = s.assistDetails || [];
+      const ps      = s.psDetails     || [];
+
+      const detailList = (items, extraFn) => {
+        const normal = items.filter(i => !i.isHelper);
+        if (!normal.length) return `<div class="flex h-full items-center justify-center text-[10px] text-slate-300">-</div>`;
+        return `<ul class="space-y-1">${normal.map(i =>
+          `<li class="flex items-center justify-between text-[9px] leading-tight">
+            <span class="text-slate-400 font-medium">${i.date}</span>
+            <span class="font-bold truncate ml-1" style="color: ${i.opponentColor || '#475569'}">${i.opponent}</span>
+            ${extraFn ? extraFn(i) : ''}
+          </li>`
+        ).join('')}</ul>`;
+      };
+
+      const psExtra = (p) => p.isGoal
+        ? `<span class="flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[7px] font-black text-emerald-600">○</span>`
+        : `<span class="flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[7px] font-black text-slate-500">✕</span>`;
+
+      // 通常カウント（助っ人除く）
+      const normalGoals   = goals.filter(i => !i.isHelper);
+      const normalAssists = assists.filter(i => !i.isHelper);
+      const normalPs      = ps.filter(i => !i.isHelper);
+      const psCount = normalPs.length
+        ? `${normalPs.filter(p => p.isGoal).length}/${normalPs.length}`
+        : '0';
+
+      // 助っ人記録
+      const helperRows = [
+        ...goals.filter(i => i.isHelper).map(i => ({ type: 'G', ...i })),
+        ...assists.filter(i => i.isHelper).map(i => ({ type: 'A', ...i })),
+        ...ps.filter(i => i.isHelper).map(i => ({ type: 'PS', ...i })),
+      ];
+      const helperSection = helperRows.length ? `
+        <div class="mt-2 rounded-xl border border-orange-200 bg-orange-50 p-2.5">
+          <div class="mb-1.5 flex items-center gap-1 px-0.5">
+            <span class="text-[9px] font-black uppercase tracking-widest text-orange-500">助っ人記録</span>
+          </div>
+          <ul class="space-y-1.5">
+            ${helperRows.map(i => {
+              const typeBadge = i.type === 'G'
+                ? `<span class="inline-flex items-center rounded px-1 py-0.5 text-[9px] font-black bg-cyan-100 text-cyan-700 leading-none shrink-0">G</span>`
+                : i.type === 'A'
+                ? `<span class="inline-flex items-center rounded px-1 py-0.5 text-[9px] font-black bg-indigo-100 text-indigo-600 leading-none shrink-0">A</span>`
+                : `<span class="inline-flex items-center rounded px-1 py-0.5 text-[9px] font-black bg-slate-200 text-slate-600 leading-none shrink-0">PS</span>`;
+              const psResult = i.type === 'PS'
+                ? (i.isGoal
+                  ? `<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[9px] font-black text-emerald-600">○</span>`
+                  : `<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[9px] font-black text-slate-500">✕</span>`)
+                : '';
+              return `<li class="flex items-center gap-1.5 text-[11px] leading-tight">
+                ${typeBadge}
+                <span class="inline-flex items-center rounded px-1 py-0.5 text-[9px] font-black bg-orange-500 text-white leading-none shrink-0">${i.helpedTeam}助</span>
+                <span class="font-bold" style="color: ${i.opponentColor || '#475569'}">vs ${i.opponent}</span>
+                <span class="text-slate-400 text-[9px] ml-auto shrink-0">${i.date}</span>
+                ${psResult}
+              </li>`;
+            }).join('')}
+          </ul>
+        </div>
+      ` : '';
+
+      return `
+        <div class="flex flex-col rounded-[16px] border border-slate-100 bg-white p-3 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md md:p-4 h-full">
+          <div class="flex items-center gap-3 md:gap-4">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[18px] font-black text-white shadow-inner md:h-12 md:w-12 md:text-[20px]" style="background-color: ${color}">
+              ${player.number || '?'}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[14px] font-bold text-slate-800 md:text-[15px]">${player.name}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                ${player.position && player.position !== 'other' ? `<span class="text-[10px] font-bold tracking-wider text-slate-400 md:text-[11px]">${player.position}</span>` : ''}
+                ${player.role ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-600 border border-slate-200 md:text-[10px]">${player.role}</span>` : ''}
+                ${player.gender === 'female' ? `<span class="rounded-full bg-pink-50 px-2 py-0.5 text-[9px] font-bold text-pink-500 border border-pink-100">L</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-1 flex-col gap-1.5 rounded-xl bg-slate-50 p-2.5 border border-slate-100/50">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Season Stats</span>
+              <span class="text-[9px] font-bold tracking-wide text-slate-500">
+                通算 <span class="text-slate-700">G: ${s.totalGoals ?? 0}</span> / <span class="text-slate-700">A: ${s.totalAssists ?? 0}</span>
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 flex-1">
+              <div class="flex flex-col rounded-lg bg-white p-2 border border-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                <div class="flex items-baseline justify-between mb-1.5 border-b border-slate-50 pb-1">
+                  <span class="text-[9px] font-bold text-slate-400">GOALS</span>
+                  <span class="text-[14px] font-black leading-none ${normalGoals.length ? 'text-slate-700' : 'text-slate-300'}">${normalGoals.length}</span>
+                </div>
+                <div class="flex-1">${detailList(goals, null)}</div>
+              </div>
+              <div class="flex flex-col rounded-lg bg-white p-2 border border-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                <div class="flex items-baseline justify-between mb-1.5 border-b border-slate-50 pb-1">
+                  <span class="text-[9px] font-bold text-slate-400">ASSISTS</span>
+                  <span class="text-[14px] font-black leading-none ${normalAssists.length ? 'text-slate-700' : 'text-slate-300'}">${normalAssists.length}</span>
+                </div>
+                <div class="flex-1">${detailList(assists, null)}</div>
+              </div>
+              <div class="flex flex-col rounded-lg bg-white p-2 border border-slate-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                <div class="flex items-baseline justify-between mb-1.5 border-b border-slate-50 pb-1">
+                  <span class="text-[9px] font-bold text-slate-400">PS</span>
+                  <span class="text-[14px] font-black leading-none ${normalPs.length ? 'text-slate-700' : 'text-slate-300'}">${psCount}</span>
+                </div>
+                <div class="flex-1">${detailList(ps, psExtra)}</div>
+              </div>
+            </div>
+          </div>
+          ${helperSection}
+        </div>
+      `;
+    },
+  };
+}
+</script>
+
+{% endblock %}

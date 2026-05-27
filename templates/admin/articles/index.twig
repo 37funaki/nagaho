@@ -1,0 +1,66 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}マガジン管理{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-black text-slate-950">マガジン管理</h1>
+  <div class="flex items-center gap-3">
+    <a href="{{ admin_base }}/article-categories" class="text-slate-500 hover:text-slate-950 text-sm border border-slate-200 px-3 py-2 rounded-[8px] transition bg-white hover:bg-slate-50">カテゴリ管理</a>
+    {% if has_role('admin', 'editor') %}
+    <a href="{{ admin_base }}/articles/create" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition">+ 記事追加</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if flash.success %}<div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-4">{{ flash.success }}</div>{% endif %}
+
+<div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-sm">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-slate-400 text-xs bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+        <th class="px-4 py-3 text-left">タイトル</th>
+        <th class="px-3 py-3 text-left">カテゴリ</th>
+        <th class="px-3 py-3 text-left w-48">スラッグ</th>
+        <th class="px-3 py-3 text-center w-20">ステータス</th>
+        <th class="px-3 py-3 text-left w-32">公開日時</th>
+        <th class="px-4 py-3 text-right">操作</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for a in articles %}
+      <tr class="hover:bg-slate-50 transition">
+        <td class="px-4 py-3">
+          <div class="text-slate-950 font-semibold truncate max-w-xs">{{ a.title }}</div>
+        </td>
+        <td class="px-3 py-3 text-slate-400 text-xs">{{ a.category_name ?? '―' }}</td>
+        <td class="px-3 py-3 text-slate-400 font-mono text-xs truncate max-w-[180px]">{{ a.slug }}</td>
+        <td class="px-3 py-3 text-center">
+          {% if a.status == 'published' %}
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">公開</span>
+          {% else %}
+          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">下書き</span>
+          {% endif %}
+        </td>
+        <td class="px-3 py-3 text-slate-400 text-xs">
+          {{ a.published_at ? a.published_at|date('Y/m/d H:i') : '―' }}
+        </td>
+        <td class="px-4 py-3 text-right">
+          {% if has_role('admin', 'editor') %}
+          <a href="{{ admin_base }}/articles/{{ a.id }}/edit" class="text-cyan-700 hover:underline text-xs mr-3">編集</a>
+          {% endif %}
+          {% if has_role('admin') %}
+          <form method="POST" action="{{ admin_base }}/articles/{{ a.id }}" class="inline" onsubmit="return confirm('削除しますか？')">
+            {{ csrf_field()|raw }}
+            <input type="hidden" name="_method" value="DELETE">
+            <button type="submit" class="text-red-500 hover:underline text-xs">削除</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">記事がありません</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

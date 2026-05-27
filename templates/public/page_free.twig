@@ -1,0 +1,42 @@
+{% extends 'public/layout.twig' %}
+
+{% block title %}{{ page.meta_title ?: page.title }} | {{ site_title }}{% endblock %}
+{% block description %}{{ page.meta_description ?: '' }}{% endblock %}
+
+{% block head %}
+<link rel="canonical" href="{{ canonical }}">
+{% if page.is_noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+
+{# OGP #}
+{% set og_title = page.meta_title ?: page.title %}
+{% set og_desc  = page.meta_description ?: '' %}
+{% set og_image = page.og_image_url %}
+<meta property="og:type"        content="website">
+<meta property="og:url"         content="{{ canonical }}">
+<meta property="og:title"       content="{{ og_title }}">
+<meta property="og:description" content="{{ og_desc }}">
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+
+{# JSON-LD: WebPage #}
+<script type="application/ld+json">{{ webpage_ld_json|raw }}</script>
+{% endblock %}
+
+{% block content %}
+
+{# プレビューバナー #}
+{% if is_preview %}
+<div class="fixed top-16 left-0 right-0 z-40 bg-amber-400 text-amber-900 text-center text-sm font-bold py-2 px-4">
+  👁 プレビューモード（下書き）— 管理者のみ閲覧可
+</div>
+{% endif %}
+
+{# カスタム HTML をそのまま出力 #}
+{% if page.custom_html %}
+{{ page.custom_html|raw }}
+{% else %}
+<div class="max-w-[960px] mx-auto px-4 py-20 text-center text-slate-400">
+  コンテンツがありません。
+</div>
+{% endif %}
+
+{% endblock %}

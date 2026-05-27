@@ -1,0 +1,209 @@
+{% extends 'public/layout.twig' %}
+{% block title %}順位表 | {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-700 mb-2">Standings</div>
+    <h1 class="text-4xl font-black text-slate-950 tracking-[-0.04em]">順位表</h1>
+    {% if season %}<p class="text-slate-500 mt-2">{{ season.name }}（{{ season.start_date|date('Y/m/d') }} ～ {{ season.end_date|date('Y/m/d') }}）</p>{% endif %}
+  </div>
+
+  {# シーズン切り替え #}
+  {% if seasons|length > 1 %}
+  <div class="mb-6 flex flex-wrap gap-2">
+    {% for s in seasons %}
+    <a href="{{ url('/standings?season_id=' ~ s.id) }}"
+      class="px-4 py-2 rounded-[10px] text-sm font-bold transition hover:-translate-y-0.5
+        {% if season and season.id == s.id %}bg-slate-950 text-white shadow-md{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+      {{ s.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if standings %}
+  {# タブ UI #}
+  <div x-data="{ tab: 'standings' }">
+
+    {# タブボタン #}
+    <div class="flex gap-1 mb-5 border-b border-slate-200">
+      <button @click="tab = 'standings'"
+        :class="tab === 'standings' ? 'border-b-2 border-cyan-600 text-cyan-700 font-bold' : 'text-slate-500 hover:text-slate-700'"
+        class="px-5 py-2.5 text-sm transition -mb-px">順位表</button>
+      {% if matrix_teams|length > 0 %}
+      <button @click="tab = 'matrix'"
+        :class="tab === 'matrix' ? 'border-b-2 border-cyan-600 text-cyan-700 font-bold' : 'text-slate-500 hover:text-slate-700'"
+        class="px-5 py-2.5 text-sm transition -mb-px">星取表</button>
+      {% endif %}
+    </div>
+
+    {# ===== 順位表タブ ===== #}
+    <div x-show="tab === 'standings'" x-cloak>
+      <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm min-w-[600px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-400 text-[11px] bg-slate-50 uppercase tracking-[0.08em]">
+                <th class="px-4 py-3 text-left w-12">#</th>
+                <th class="px-4 py-3 text-left">チーム</th>
+                <th class="px-3 py-3 text-center">試</th>
+                <th class="px-3 py-3 text-center">勝</th>
+                <th class="px-3 py-3 text-center">分</th>
+                <th class="px-3 py-3 text-center">敗</th>
+                <th class="px-3 py-3 text-center">得点</th>
+                <th class="px-3 py-3 text-center">失点</th>
+                <th class="px-3 py-3 text-center">得失差</th>
+                <th class="px-3 py-3 text-center font-bold text-slate-700">勝点</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in standings %}
+              <tr class="border-b border-slate-100 hover:bg-slate-50 transition {% if loop.first %}bg-cyan-50/40{% endif %}">
+                <td class="px-4 py-4">
+                  {% if s.rank == 1 %}<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-black text-xs">1</span>
+                  {% elseif s.rank == 2 %}<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-black text-xs">2</span>
+                  {% elseif s.rank == 3 %}<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-600 font-black text-xs">3</span>
+                  {% else %}<span class="text-slate-400 font-medium pl-2">{{ s.rank }}</span>{% endif %}
+                </td>
+                <td class="px-4 py-4">
+                  <a href="{{ url('/teams/' ~ s.id) }}" class="flex items-center gap-3 group">
+                    {% if s.logo_path %}
+                    <img src="{{ url(s.logo_path) }}" alt="{{ s.name }}" class="w-9 h-9 object-contain flex-none">
+                    {% else %}
+                    <div class="w-9 h-9 rounded-[8px] flex items-center justify-center text-white text-[11px] font-black flex-none shadow-sm" style="background: linear-gradient(135deg, {{ s.color_code }}, {{ s.color_code_2 ?: (s.color_code ~ '88') }})">{{ s.short_name }}</div>
+                    {% endif %}
+                    <span class="text-slate-950 font-semibold group-hover:text-cyan-700 transition">{{ s.name }}</span>
+                  </a>
+                </td>
+                <td class="px-3 py-4 text-center text-slate-500">{{ s.played }}</td>
+                <td class="px-3 py-4 text-center text-slate-950 font-bold">{{ s.won }}</td>
+                <td class="px-3 py-4 text-center text-slate-500">{{ s.drawn }}</td>
+                <td class="px-3 py-4 text-center text-slate-500">{{ s.lost }}</td>
+                <td class="px-3 py-4 text-center text-slate-500">{{ s.goals_for }}</td>
+                <td class="px-3 py-4 text-center text-slate-500">{{ s.goals_against }}</td>
+                <td class="px-3 py-4 text-center font-bold text-sm {% if s.goal_diff > 0 %}text-emerald-600{% elseif s.goal_diff < 0 %}text-red-500{% else %}text-slate-400{% endif %}">
+                  {% if s.goal_diff > 0 %}+{% endif %}{{ s.goal_diff }}
+                </td>
+                <td class="px-3 py-4 text-center">
+                  <span class="text-2xl font-black text-slate-950 tabular-nums">{{ s.points }}</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="mt-3 text-slate-400 text-xs">※ 確定済み試合のみ集計。タイブレーク: 勝ち点→勝ち数→負け数→得点→失点→直接対決。</p>
+    </div>{# /順位表タブ #}
+
+    {# ===== 星取表タブ ===== #}
+    {% if matrix_teams|length > 0 %}
+    <div x-show="tab === 'matrix'" x-cloak>
+      <style>
+        .matrix-wrap { overflow-x: auto; }
+        .matrix-table { border-collapse: separate; border-spacing: 0; }
+        .matrix-table th, .matrix-table td { white-space: nowrap; }
+        .matrix-sticky { position: sticky; left: 0; z-index: 2; background: #fff; }
+        .matrix-sticky-head { position: sticky; left: 0; z-index: 3; background: #f8fafc; }
+        .matrix-result-win  { color: #059669; font-weight: 700; }
+        .matrix-result-draw { color: #64748b; font-weight: 600; }
+        .matrix-result-loss { color: #dc2626; font-weight: 700; }
+      </style>
+
+      <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+        <div class="matrix-wrap">
+          <table class="matrix-table text-xs min-w-max w-full">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 uppercase tracking-[0.07em]">
+                {# 左上の空セル（行ヘッダー分） #}
+                <th class="matrix-sticky-head px-4 py-3 text-left border-r border-slate-200 min-w-[140px]">
+                  <span class="text-[10px]">↓ホーム / アウェー→</span>
+                </th>
+                {# 列ヘッダー: 対戦相手（順位順） #}
+                {% for col in matrix_teams %}
+                <th class="px-2 py-3 text-center min-w-[72px] border-r border-slate-100 last:border-r-0">
+                  <div class="flex flex-col items-center gap-1">
+                    {% if col.logo_path %}
+                    <img src="{{ url(col.logo_path) }}" alt="{{ col.short_name }}" class="w-5 h-5 object-contain">
+                    {% else %}
+                    <div class="w-5 h-5 rounded flex items-center justify-center text-white text-[8px] font-black" style="background:{{ col.color_code }}">{{ col.short_name|slice(0,2) }}</div>
+                    {% endif %}
+                    <span class="text-[10px] font-bold text-slate-600">{{ col.short_name }}</span>
+                  </div>
+                </th>
+                {% endfor %}
+                {# 集計列ヘッダー #}
+                <th class="px-3 py-3 text-center min-w-[44px] border-l border-slate-200 text-slate-600 font-bold">勝点</th>
+                <th class="px-3 py-3 text-center min-w-[36px] text-slate-500">勝</th>
+                <th class="px-3 py-3 text-center min-w-[36px] text-slate-500">分</th>
+                <th class="px-3 py-3 text-center min-w-[36px] text-slate-500">敗</th>
+                <th class="px-3 py-3 text-center min-w-[40px] text-slate-500">得点</th>
+                <th class="px-3 py-3 text-center min-w-[40px] text-slate-500">失点</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in matrix_teams %}
+              <tr class="border-b border-slate-100 hover:bg-slate-50/60 transition {% if loop.first %}bg-cyan-50/30{% endif %}">
+                {# 行ヘッダー: ホームチーム #}
+                <td class="matrix-sticky px-4 py-3 border-r border-slate-200">
+                  <a href="{{ url('/teams/' ~ row.id) }}" class="flex items-center gap-2 group">
+                    {% if row.logo_path %}
+                    <img src="{{ url(row.logo_path) }}" alt="{{ row.short_name }}" class="w-6 h-6 object-contain flex-none">
+                    {% else %}
+                    <div class="w-6 h-6 rounded flex items-center justify-center text-white text-[9px] font-black flex-none" style="background:{{ row.color_code }}">{{ row.short_name|slice(0,2) }}</div>
+                    {% endif %}
+                    <span class="text-slate-800 font-semibold group-hover:text-cyan-700 transition text-xs">{{ row.short_name }}</span>
+                  </a>
+                </td>
+                {# 対戦セル #}
+                {% for col in matrix_teams %}
+                {% if row.id == col.id %}
+                {# 対角: 自分自身 #}
+                <td class="px-2 py-3 text-center border-r border-slate-100 last:border-r-0 bg-slate-100">
+                  <span class="text-slate-300 text-lg font-bold">—</span>
+                </td>
+                {% else %}
+                <td class="px-2 py-3 text-center align-top border-r border-slate-100 last:border-r-0">
+                  {% set games = matrix[row.id][col.id] ?? [] %}
+                  {% if games|length == 0 %}
+                  <span class="text-slate-300">-</span>
+                  {% else %}
+                  {% for g in games %}
+                  <div class="{% if not loop.first %}mt-1 pt-1 border-t border-slate-100{% endif %} leading-tight">
+                    <span class="{% if g.result == 'win' %}matrix-result-win{% elseif g.result == 'draw' %}matrix-result-draw{% else %}matrix-result-loss{% endif %} text-sm">
+                      {% if g.result == 'win' %}○{% elseif g.result == 'draw' %}△{% else %}●{% endif %}
+                    </span>
+                    <span class="text-slate-500 text-[11px] tabular-nums ml-0.5">{{ g.scored }}-{{ g.conceded }}</span>
+                  </div>
+                  {% endfor %}
+                  {% endif %}
+                </td>
+                {% endif %}
+                {% endfor %}
+                {# 集計列 #}
+                <td class="px-3 py-3 text-center border-l border-slate-200">
+                  <span class="text-base font-black text-slate-950 tabular-nums">{{ row.points }}</span>
+                </td>
+                <td class="px-3 py-3 text-center text-slate-700 font-bold tabular-nums">{{ row.won }}</td>
+                <td class="px-3 py-3 text-center text-slate-400 tabular-nums">{{ row.drawn }}</td>
+                <td class="px-3 py-3 text-center text-slate-400 tabular-nums">{{ row.lost }}</td>
+                <td class="px-3 py-3 text-center text-slate-500 tabular-nums">{{ row.goals_for }}</td>
+                <td class="px-3 py-3 text-center text-slate-500 tabular-nums">{{ row.goals_against }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="mt-3 text-slate-400 text-xs">※ ホーム側視点。○=勝 △=分 ●=敗。同一カードは節順で上から第1節・第2節。</p>
+    </div>{# /星取表タブ #}
+    {% endif %}
+
+  </div>{# /x-data tab #}
+
+  {% else %}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-16 text-center text-slate-400">データがありません</div>
+  {% endif %}
+</div>
+{% endblock %}

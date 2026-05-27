@@ -1,0 +1,1128 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+
+type TeamCard = {
+short: string;
+name: string;
+image: string;
+};
+
+type RankingItem = {
+rank: number;
+name: string;
+team: string;
+number: string;
+value: number;
+};
+
+type StandingItem = {
+rank: number;
+name: string;
+short: string;
+pts: number;
+w: number;
+d: number;
+l: number;
+diff: string;
+};
+
+type MatchItem = {
+time: string;
+home: { short: string; score: number };
+away: { short: string; score: number };
+status: string;
+};
+
+type IconProps = {
+className?: string;
+};
+
+function Goal({ className = "" }: IconProps) {
+return (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className} aria-hidden="true">
+    <path d="M3 7h18" />
+    <path d="M5 7v11" />
+    <path d="M19 7v11" />
+    <path d="M8 18v-6h8v6" />
+    <path d="M12 12V5" />
+</svg>
+);
+}
+
+function ChevronRight({ className = "" }: IconProps) {
+return (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className} aria-hidden="true">
+    <path d="m9 18 6-6-6-6" />
+</svg>
+);
+}
+
+function ArrowRight({ className = "" }: IconProps) {
+return (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className} aria-hidden="true">
+    <path d="M5 12h14" />
+    <path d="m13 5 7 7-7 7" />
+</svg>
+);
+}
+
+function Instagram({ className = "" }: IconProps) {
+return (
+<svg viewBox="0 0 24 24" fill="none" stroke="url(#ig-grad)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className} aria-hidden="true">
+    <defs>
+        <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#f09433" />
+            <stop offset="50%" stopColor="#dc2743" />
+            <stop offset="100%" stopColor="#bc1888" />
+        </linearGradient>
+    </defs>
+    <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1" fill="url(#ig-grad)" stroke="none" />
+</svg>
+);
+}
+
+function Youtube({ className = "" }: IconProps) {
+return (
+<svg viewBox="0 0 24 24" fill="none" stroke="url(#yt-grad)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className} aria-hidden="true">
+    <defs>
+        <linearGradient id="yt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ff0000" />
+            <stop offset="100%" stopColor="#cc0000" />
+        </linearGradient>
+    </defs>
+    <path
+        d="M2.5 7.1C2.5 7.1 2.3 5.5 3.1 4.7C4.1 3.7 5.2 3.7 5.7 3.6C8.5 3.4 12 3.4 12 3.4C12 3.4 15.5 3.4 18.3 3.6C18.8 3.7 19.9 3.7 20.9 4.7C21.7 5.5 21.5 7.1 21.5 7.1C21.7 8.5 21.8 9.9 21.8 11.4V12.6C21.8 14.1 21.7 15.5 21.5 16.9C21.5 16.9 21.7 18.5 20.9 19.3C19.9 20.3 18.6 20.3 18 20.4C15.8 20.6 12 20.6 12 20.6C12 20.6 8.5 20.6 5.7 20.4C5.2 20.3 4.1 20.3 3.1 19.3C2.3 18.5 2.5 16.9 2.5 16.9C2.3 15.5 2.2 14.1 2.2 12.6V11.4C2.2 9.9 2.3 8.5 2.5 7.1Z" />
+    <path d="M9.7 15.8L15.6 12L9.7 8.2V15.8Z" />
+</svg>
+);
+}
+
+function Menu({ className = "" }: IconProps) {
+return (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className} aria-hidden="true">
+    <path d="M4 7h16" />
+    <path d="M4 12h16" />
+    <path d="M4 17h16" />
+</svg>
+);
+}
+
+const heroImages = [
+"https://images.unsplash.com/photo-1515703407324-5f753afd8be8?auto=format&fit=crop&w=1800&q=80",
+"https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1800&q=80",
+"https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=1800&q=80",
+];
+
+const youtubeEmbed = "https://www.youtube.com/embed/dQw4w9WgXcQ?si=2nQx2w7x3Tg4nM0K";
+const sponsorLogo = "https://placehold.co/320x88/111827/ffffff?text=SPONSOR";
+
+const featuredAnnouncement = {
+image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1200&q=80",
+badge: "MAIN EVENT",
+title: "2026 春季ながホカップ 開催決定",
+desc: "今季最大の注目大会。大会概要、試合結果、トーナメント表への導線を固定表示する、トップ用の特設お知らせ枠。",
+meta: "2026.04.12 SUN / 秋田県立スケート場",
+actions: ["大会概要", "大会結果", "トーナメント表"],
+};
+
+const newsItems = [
+{
+category: "NEWS",
+date: "2026.03.22",
+title: "第8節の試合結果を公開しました",
+desc: "J.P.Montblancが首位をキープ。全8試合のスコアと順位表を更新。",
+},
+{
+category: "ENTRY",
+date: "2026.03.18",
+title: "個人参加エントリー受付中",
+desc: "初心者歓迎。長靴と軍手があれば参加しやすい体験会も実施予定。",
+},
+];
+
+const magazineItems = [
+{
+id: 1,
+date: "2026.03.24",
+title: "ながホの現場をいかに守るのか？ 連盟が踏み出した「選手への救命講習」という最...",
+category: "ながホ SCS推進チーム",
+image: "https://images.unsplash.com/photo-1584852950552-873898bdcb9d?auto=format&fit=crop&w=600&q=80"
+},
+{
+id: 2,
+date: "2026.03.24",
+title: "NAGAHO U15「10年後のスターは俺だ！」未来を切り拓く8人のホープたち",
+category: "選手",
+image: "https://images.unsplash.com/photo-1519315901367-f34f9274ceb6?auto=format&fit=crop&w=600&q=80"
+},
+{
+id: 3,
+date: "2026.03.23",
+title: "【大会情報】第1ピリオドで10本のシュートを沈めたJ.P.Montblanc、序盤の...",
+category: "国際連携",
+image: "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=600&q=80"
+},
+{
+id: 4,
+date: "2026.03.20",
+title: "長靴選びの最適解は？ ベテラン選手が語る「滑らない」ための用具の工夫",
+category: "用具",
+image: "https://images.unsplash.com/photo-1515703407324-5f753afd8be8?auto=format&fit=crop&w=600&q=80"
+}
+];
+
+const tickerItems = [
+{ date: "2026.03.22", text: "第8節の試合結果と順位表を更新しました" },
+{ date: "2026.03.18", text: "【初心者歓迎】個人参加エントリーの受付を開始しました" },
+{ date: "2026.03.15", text: "春季ながホカップ2026の大会要項を公開しました" },
+];
+
+const compactMatches: MatchItem[] = [
+{ time: "08:00", home: { short: "JPM", score: 4 }, away: { short: "NYS", score: 2 }, status: "FINAL" },
+{ time: "08:25", home: { short: "AIW", score: 1 }, away: { short: "SHT", score: 1 }, status: "FINAL" },
+{ time: "08:50", home: { short: "TNG", score: 3 }, away: { short: "PNG", score: 0 }, status: "FINAL" },
+{ time: "09:15", home: { short: "WKB", score: 2 }, away: { short: "JPM", score: 5 }, status: "FINAL" },
+{ time: "09:40", home: { short: "NYS", score: 2 }, away: { short: "AIW", score: 2 }, status: "FINAL" },
+{ time: "10:05", home: { short: "SHT", score: 1 }, away: { short: "TNG", score: 4 }, status: "FINAL" },
+{ time: "10:30", home: { short: "PNG", score: 3 }, away: { short: "WKB", score: 2 }, status: "FINAL" },
+{ time: "10:55", home: { short: "JPM", score: 3 }, away: { short: "AIW", score: 1 }, status: "PICK UP" },
+];
+
+const standings: StandingItem[] = [
+{ rank: 1, name: "J.P.Montblanc", short: "JPM", pts: 22, w: 7, d: 1, l: 1, diff: "+12" },
+{ rank: 2, name: "にゃんこ☆スターズ", short: "NYS", pts: 20, w: 6, d: 2, l: 1, diff: "+9" },
+{ rank: 3, name: "ALL IWATE", short: "AIW", pts: 18, w: 5, d: 3, l: 1, diff: "+5" },
+{ rank: 4, name: "楽しむチーム", short: "TNG", pts: 16, w: 4, d: 4, l: 1, diff: "+4" },
+{ rank: 5, name: "シャットダウン", short: "SHT", pts: 12, w: 4, d: 0, l: 5, diff: "-2" },
+{ rank: 6, name: "ペンギンズ", short: "PNG", pts: 10, w: 3, d: 1, l: 5, diff: "-3" },
+{ rank: 7, name: "わっこベイビーズ", short: "WKB", pts: 8, w: 2, d: 2, l: 5, diff: "-5" },
+{ rank: 8, name: "ブリザード", short: "BLZ", pts: 6, w: 2, d: 0, l: 7, diff: "-7" },
+{ rank: 9, name: "クロスリバーズ", short: "KRS", pts: 4, w: 1, d: 1, l: 7, diff: "-10" },
+{ rank: 10, name: "フォックス", short: "FOX", pts: 3, w: 1, d: 0, l: 8, diff: "-13" },
+];
+
+const scorers: RankingItem[] = [
+{ rank: 1, name: "高橋 朋恵", team: "JPM", number: "07", value: 14 },
+{ rank: 2, name: "佐藤 大和", team: "NYS", number: "11", value: 12 },
+{ rank: 3, name: "菅原 稔", team: "AIW", number: "21", value: 11 },
+];
+
+const assisters: RankingItem[] = [
+{ rank: 1, name: "佐藤 大和", team: "NYS", number: "11", value: 10 },
+{ rank: 2, name: "高橋 朋恵", team: "JPM", number: "07", value: 9 },
+{ rank: 3, name: "木村 涼", team: "TNG", number: "04", value: 8 },
+];
+
+const teamCards: TeamCard[] = [
+{ short: "JPM", name: "J.P.Montblanc", image:
+"https://images.unsplash.com/photo-1515703407324-5f753afd8be8?auto=format&fit=crop&w=1200&q=80" },
+{ short: "NYS", name: "にゃんこ☆スターズ", image:
+"https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=1200&q=80" },
+{ short: "AIW", name: "ALL IWATE", image:
+"https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=80" },
+{ short: "TNG", name: "楽しむチーム", image:
+"https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=80" },
+{ short: "SHT", name: "シャットダウン", image:
+"https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80" },
+{ short: "PNG", name: "ペンギンズ", image:
+"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1200&q=80" },
+{ short: "WKB", name: "わっこベイビーズ", image:
+"https://images.unsplash.com/photo-1511884642898-4c92249e20b6?auto=format&fit=crop&w=1200&q=80" },
+{ short: "BLZ", name: "ブリザード", image:
+"https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1200&q=80" },
+{ short: "KRS", name: "クロスリバーズ", image:
+"https://images.unsplash.com/photo-1505250469679-203ad9ced0cb?auto=format&fit=crop&w=1200&q=80" },
+{ short: "FOX", name: "フォックス", image:
+"https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?auto=format&fit=crop&w=1200&q=80" },
+];
+
+const emblemStyle: Record<string, string> = {
+    JPM: "from-cyan-400 to-blue-600",
+    NYS: "from-pink-400 to-rose-600",
+    AIW: "from-emerald-400 to-green-600",
+    TNG: "from-amber-400 to-orange-600",
+    SHT: "from-violet-400 to-purple-600",
+    PNG: "from-slate-400 to-slate-600",
+    WKB: "from-red-400 to-red-700",
+    BLZ: "from-sky-400 to-indigo-600",
+    KRS: "from-lime-400 to-green-700",
+    FOX: "from-orange-400 to-red-600",
+    };
+
+    const promoBanners = {
+    main: {
+    title: "はじめての NAGAHO",
+    subtitle: "観戦・参加・ルールまでまずはここから",
+    image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1600&q=80",
+    },
+    sub: [
+    { title: "観戦の楽しみ方", image:
+    "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=1200&q=80" },
+    { title: "データで見るNAGAHO", image:
+    "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=80" },
+    { title: "配信・動画はこちら", image:
+    "https://images.unsplash.com/photo-1511884642898-4c92249e20b6?auto=format&fit=crop&w=1200&q=80" },
+    ],
+    };
+
+    function validateTeamCards(items: TeamCard[]): TeamCard[] {
+    return items.filter((item) => Boolean(item.short && item.name && item.image));
+    }
+
+    function runDataChecks() {
+    console.assert(heroImages.length >= 3, "heroImages should contain at least 3 items");
+    console.assert(teamCards.length >= 10, "teamCards should contain at least 10 items");
+    console.assert(teamCards.every((item) => !!item.short && !!item.name && !!item.image), "teamCards must include
+    short, name, and image");
+    console.assert(validateTeamCards(teamCards).length > 0, "validated team cards should not be empty");
+    console.assert(scorers.length > 0, "scorers should not be empty");
+    console.assert(assisters.length > 0, "assisters should not be empty");
+    }
+
+    function Emblem({ short, size = "md" }: { short: string; size?: "xs" | "sm" | "md" | "lg" }) {
+    const sizes = {
+    xs: "h-7 w-7 text-[9px] rounded-[6px]",
+    sm: "h-10 w-10 text-[10px] rounded-[10px]",
+    md: "h-12 w-12 text-xs rounded-[10px]",
+    lg: "h-16 w-16 text-sm rounded-[10px]",
+    };
+
+    return (
+    <div className={[ "bg-gradient-to-br shadow-[0_10px_24px_rgba(15,23,42,0.18)] ring-1 ring-white/70" ,
+        emblemStyle[short] || "from-cyan-400 to-blue-600" ,
+        sizes[size], "flex items-center justify-center font-black tracking-[0.18em] text-white" , ].join(" ")}
+    >
+      {short}
+    </div>
+  );
+}
+
+function SectionTitle({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: string }) {
+  return (
+    <div className=" mb-4 flex items-end justify-between gap-4">
+        <div>
+            {eyebrow ? <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-700/80">
+                {eyebrow}</div> : null}
+            <h2 className="text-[24px] font-black tracking-[-0.03em] text-slate-950">{title}</h2>
+        </div>
+        {action ? (
+        <button
+            className="flex items-center gap-1 text-[13px] font-semibold text-cyan-700 transition hover:text-cyan-800">
+            {action}
+            <ChevronRight className="h-4 w-4" />
+        </button>
+        ) : null}
+    </div>
+    );
+    }
+
+    function SurfaceCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+    return <div className={["rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)]",
+        className].join(" ")}>{children}</div>;
+}
+
+function CompactRankingCard({ title, eyebrow, accent, items }: { title: string; eyebrow: string; accent: string; items: RankingItem[] }) {
+  return (
+    <SurfaceCard className=" overflow-hidden p-4">
+        <div className="mb-3 flex items-center justify-between">
+            <div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">{eyebrow}</div>
+                <div className="mt-1 text-[18px] font-black tracking-[-0.03em] text-slate-950">{title}</div>
+            </div>
+            <div className={`rounded-[10px] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] ${accent}`}>TOP
+                3</div>
+        </div>
+
+        <div className="grid gap-2">
+            {items.map((player) => (
+            <div key={`${title}-${player.rank}-${player.name}`}
+                className="grid grid-cols-[24px_1fr_auto] items-center gap-3 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2.5">
+                <div className="text-center text-[16px] font-black tracking-[-0.04em] text-slate-900">{player.rank}
+                </div>
+                <div className="relative overflow-hidden">
+                    <div
+                        className="absolute right-0 top-1/2 -translate-y-1/2 text-[28px] font-black tracking-[-0.06em] text-slate-200">
+                        {player.number}</div>
+                    <div className="relative z-10 pr-8">
+                        <div className="text-[13px] font-semibold text-slate-950">{player.name}</div>
+                        <div className="mt-0.5 text-[11px] text-slate-500">{player.team} ・ 背番号 {player.number}</div>
+                    </div>
+                </div>
+                <div className="text-right">
+                    <div className="text-[24px] font-black leading-none tracking-[-0.05em] text-slate-950">
+                        {player.value}</div>
+                    <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-slate-400">{title === "得点" ?
+                        "GOALS" : "AST"}</div>
+                </div>
+            </div>
+            ))}
+        </div>
+        </SurfaceCard>
+        );
+        }
+
+        function CompactSidebarStandings() {
+        return (
+        <SurfaceCard className="overflow-hidden">
+            <div className="border-b border-slate-200 bg-slate-900 px-3 py-2.5 text-white">
+                <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-200/85">Standings</div>
+                <div className="mt-0.5 text-[15px] font-black tracking-[-0.03em]">順位表</div>
+            </div>
+            <div
+                className="grid grid-cols-[28px_1fr_24px_24px] bg-slate-100 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-slate-500">
+                <div className="text-center">順</div>
+                <div>クラブ</div>
+                <div className="text-center">勝</div>
+                <div className="text-center">負</div>
+            </div>
+            <div>
+                {standings.map((team) => (
+                <div key={team.rank} className={["grid grid-cols-[28px_1fr_24px_24px] items-center gap-1.5 border-b
+                    border-slate-100 px-3 py-2.5 last:border-b-0", team.rank===1 ? "bg-cyan-50/70" : "bg-white" ].join(" ")}>
+            <div className=" text-center text-[16px] font-black tracking-[-0.04em] text-slate-800">{team.rank}</div>
+                <div className="flex min-w-0 items-center gap-2">
+                    <div className="shrink-0">
+                        <Emblem short={team.short} size="xs" />
+                    </div>
+                    <div className="truncate text-[11px] font-bold text-slate-900">{team.name}</div>
+                </div>
+                <div className="text-center text-[14px] font-black tracking-[-0.04em] text-slate-800">{team.w}</div>
+                <div className="text-center text-[14px] font-black tracking-[-0.04em] text-slate-800">{team.l}</div>
+            </div>
+            ))}
+    </div>
+    </SurfaceCard>
+    );
+    }
+
+    function CompactSidebarResults() {
+    return (
+    <SurfaceCard className="overflow-hidden">
+        <div className="border-b border-slate-200 bg-slate-900 px-3 py-2.5 text-white">
+            <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-200/85">Latest Results</div>
+            <div className="mt-0.5 text-[15px] font-black tracking-[-0.03em]">最新試合結果</div>
+        </div>
+        <div className="divide-y divide-slate-100 bg-white">
+            {compactMatches.map((match) => {
+            const homeWin = match.home.score > match.away.score;
+            const awayWin = match.home.score < match.away.score; return ( <div
+                key={`${match.time}-${match.home.short}-${match.away.short}`} className="px-3 py-2.5">
+                <div className="mb-2 flex items-center justify-between">
+                    <div className="text-[10px] font-bold tracking-[0.16em] text-slate-500">{match.time}</div>
+                    <span className={["rounded-[6px] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em]",
+                        match.status==="PICK UP" ? "bg-[#F7008C]/10 text-[#F7008C]" : "bg-cyan-50 text-cyan-700"
+                        ].join(" ")}>{match.status}</span>
+              </div>
+              <div className=" space-y-1">
+                        <div className="grid grid-cols-[1fr_auto] items-center gap-2 text-[12px]">
+                            <div className="truncate font-semibold text-slate-900">{match.home.short}</div>
+                            <div className={["text-[16px] font-black leading-none tracking-[-0.04em]", homeWin
+                                ? "text-cyan-700" : "text-slate-800" ].join(" ")}>{match.home.score}</div>
+                </div>
+                <div className=" grid grid-cols-[1fr_auto] items-center gap-2 text-[12px]">
+                                <div className="truncate font-semibold text-slate-900">{match.away.short}</div>
+                                <div className={["text-[16px] font-black leading-none tracking-[-0.04em]", awayWin
+                                    ? "text-cyan-700" : "text-slate-800" ].join(" ")}>{match.away.score}</div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+function MagazineSection() {
+  return (
+    <SurfaceCard className=" p-5 md:p-6">
+                                    <div className="mb-4 flex items-end justify-between">
+                                        <div className="flex items-center gap-1">
+                                            <h2 className="text-[20px] font-black tracking-[-0.02em] text-slate-900">
+                                                NAGAHO MAGAZINE</h2>
+                                            <ChevronRight className="h-5 w-5 text-[#F7008C]" />
+                                        </div>
+                                        <button
+                                            className="text-[12px] font-semibold text-cyan-700 transition hover:text-cyan-800">
+                                            一覧へ
+                                        </button>
+                                    </div>
+
+                                    <div className="flex flex-col divide-y divide-slate-100">
+                                        {magazineItems.slice(0, 3).map((item) => (
+                                        <button key={item.id}
+                                            className="group flex items-start gap-3.5 py-4 text-left sm:gap-4 first:pt-0 last:pb-0">
+                                            <div
+                                                className="aspect-[1.5/1] w-[110px] shrink-0 overflow-hidden rounded-[8px] bg-slate-100 sm:w-[130px]">
+                                                <img src={item.image} alt=""
+                                                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                                            </div>
+                                            <div className="flex min-w-0 flex-1 flex-col items-start py-0.5">
+                                                <div className="text-[10px] font-bold tracking-[0.04em] text-slate-500">
+                                                    {item.date}</div>
+                                                <div
+                                                    className="mt-1 line-clamp-2 text-[14px] font-bold leading-tight tracking-[-0.02em] text-slate-900 transition group-hover:text-[#F7008C] md:text-[15px]">
+                                                    {item.title}</div>
+                                                <div
+                                                    className="mt-2 inline-flex rounded-[3px] border border-slate-200 bg-slate-50 px-2 py-0.5 text-[9px] font-bold text-slate-600">
+                                                    {item.category}</div>
+                                            </div>
+                                        </button>
+                                        ))}
+                                    </div>
+    </SurfaceCard>
+    );
+    }
+
+    function PromoBannerZone() {
+    return (
+    <div>
+        <SectionTitle eyebrow="Banners" title="おすすめコンテンツ" action="一覧へ" />
+        <div className="grid gap-4">
+            <button
+                className="group relative overflow-hidden rounded-[10px] border border-white/60 shadow-[0_20px_48px_rgba(15,23,42,0.12)]">
+                <div className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+                    style={{ backgroundImage: `url(${promoBanners.main.image})` }} />
+                <div
+                    className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,31,54,0.72)_0%,rgba(18,31,54,0.36)_55%,rgba(18,31,54,0.18)_100%)]" />
+                <div className="relative flex min-h-[220px] items-center px-6 py-8 text-left md:min-h-[260px] md:px-8">
+                    <div className="max-w-[420px] text-white">
+                        <div
+                            className="mb-3 inline-flex rounded-[10px] border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] backdrop-blur-sm">
+                            PICK UP CONTENT</div>
+                        <div className="text-[18px] font-semibold tracking-[0.04em] text-cyan-200/90 md:text-[20px]">
+                            はじめての</div>
+                        <div className="mt-1 text-[40px] font-black leading-none tracking-[-0.05em] md:text-[54px]">
+                            NAGAHO</div>
+                        <div className="mt-3 text-[14px] leading-7 text-white/80 md:text-[15px]">
+                            {promoBanners.main.subtitle}</div>
+                        <div
+                            className="mt-5 inline-flex rounded-[10px] border border-white/20 bg-white/10 px-5 py-2.5 text-[13px] font-semibold backdrop-blur-sm transition group-hover:bg-white/20">
+                            詳細を見る</div>
+                    </div>
+                </div>
+            </button>
+            <div className="grid gap-4 md:grid-cols-3">
+                {promoBanners.sub.map((banner) => (
+                <button key={banner.title}
+                    className="group relative overflow-hidden rounded-[10px] border border-white/60 shadow-[0_14px_36px_rgba(15,23,42,0.10)]">
+                    <div className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+                        style={{ backgroundImage: `url(${banner.image})` }} />
+                    <div
+                        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,31,54,0.10)_0%,rgba(18,31,54,0.42)_55%,rgba(18,31,54,0.88)_100%)]" />
+                    <div className="relative flex min-h-[170px] items-end p-5 text-left md:min-h-[180px]">
+                        <div className="text-[22px] font-black leading-tight tracking-[-0.04em] text-white">
+                            {banner.title}</div>
+                    </div>
+                </button>
+                ))}
+            </div>
+        </div>
+    </div>
+    );
+    }
+
+    function TeamCardItem({ team }: { team: TeamCard }) {
+    return (
+    <button
+        className="group relative shrink-0 min-w-[280px] overflow-hidden rounded-[10px] border border-white/50 shadow-[0_16px_40px_rgba(15,23,42,0.12)] sm:min-w-[320px]">
+        <div className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105" style={{
+            backgroundImage: `url(${team.image})` }} />
+        <div
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,17,30,0.10)_0%,rgba(7,17,30,0.38)_48%,rgba(7,17,30,0.86)_100%)]" />
+        <div className="relative flex aspect-[1.55/1] flex-col justify-between p-5 text-left">
+            <div className="flex items-start justify-between">
+                <span
+                    className="rounded-[10px] border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-sm">Team</span>
+                <Emblem short={team.short} />
+            </div>
+            <div>
+                <div className="text-[12px] font-bold uppercase tracking-[0.22em] text-cyan-200/90">{team.short}</div>
+                <div className="mt-2 text-[24px] font-black leading-tight tracking-[-0.04em] text-white">{team.name}
+                </div>
+                <div className="mt-2 text-[13px] text-white/70">チーム詳細を見る</div>
+            </div>
+        </div>
+    </button>
+    );
+    }
+
+    function TeamCarousel() {
+    const trackRef = useRef<HTMLDivElement>(null);
+        const setRef = useRef<HTMLDivElement>(null);
+            const safeTeams = useMemo(() => validateTeamCards(teamCards), []);
+
+            useEffect(() => {
+            const track = trackRef.current;
+            const set = setRef.current;
+            if (!track || !set || safeTeams.length === 0) return;
+
+            let raf = 0;
+            let lastTime = performance.now();
+            let isInteracting = false;
+            let lastInteractionTime = performance.now();
+            let lastScrollLeft = track.scrollLeft;
+            let isWarping = false;
+
+            // スクロール速度（超ゆっくり: 約20px/秒）
+            const autoScrollSpeed = 0.02;
+
+            // DOM描画完了後に初期位置を真ん中のセット（2セット目）の先頭に設定
+            const initTimer = setTimeout(() => {
+            if (track && set) {
+            track.scrollLeft = set.offsetWidth;
+            lastScrollLeft = track.scrollLeft;
+            }
+            }, 100);
+
+            const step = (now: number) => {
+            const delta = now - lastTime;
+            lastTime = now;
+
+            const singleSetWidth = set.offsetWidth;
+            const timeSinceInteraction = now - lastInteractionTime;
+
+            // ホバー/タッチ中でなく、最後の操作（慣性スクロール含む）から約1秒経過したら自動スクロール再開
+            if (!isInteracting && timeSinceInteraction > 1000) {
+            track.scrollLeft += delta * autoScrollSpeed;
+            }
+
+            // 左右の無限ループワープ
+            if (track.scrollLeft >= singleSetWidth * 2) {
+            isWarping = true;
+            track.scrollLeft -= singleSetWidth;
+            } else if (track.scrollLeft <= 0) { isWarping=true; track.scrollLeft +=singleSetWidth; }
+                raf=window.requestAnimationFrame(step); }; raf=window.requestAnimationFrame(step); const
+                handleInteractStart=()=> {
+                isInteracting = true;
+                };
+
+                const handleInteractEnd = () => {
+                isInteracting = false;
+                lastInteractionTime = performance.now();
+                };
+
+                const handleScroll = () => {
+                const currentScrollLeft = track.scrollLeft;
+                const diff = Math.abs(currentScrollLeft - lastScrollLeft);
+
+                if (isWarping) {
+                isWarping = false; // ワープによる大きな移動を無視
+                } else if (!isInteracting && diff > 1.5) {
+                // スクロール量の差が一定以上なら「手動・慣性スクロール」と判定しタイマーをリセット
+                lastInteractionTime = performance.now();
+                }
+
+                lastScrollLeft = currentScrollLeft;
+                };
+
+                track.addEventListener("mouseenter", handleInteractStart);
+                track.addEventListener("mouseleave", handleInteractEnd);
+                track.addEventListener("touchstart", handleInteractStart, { passive: true });
+                track.addEventListener("touchend", handleInteractEnd);
+                track.addEventListener("scroll", handleScroll, { passive: true });
+
+                return () => {
+                clearTimeout(initTimer);
+                window.cancelAnimationFrame(raf);
+                track.removeEventListener("mouseenter", handleInteractStart);
+                track.removeEventListener("mouseleave", handleInteractEnd);
+                track.removeEventListener("touchstart", handleInteractStart);
+                track.removeEventListener("touchend", handleInteractEnd);
+                track.removeEventListener("scroll", handleScroll);
+                };
+                }, [safeTeams]);
+
+                if (safeTeams.length === 0) {
+                return (
+                <div className="px-4 py-6 text-sm text-slate-500 md:px-6 xl:px-8">
+                    参加チームを表示できませんでした。
+                </div>
+                );
+                }
+
+                return (
+                <div ref={trackRef}
+                    className="w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{
+                    WebkitOverflowScrolling: "touch" }}>
+                    <div className="flex w-max py-1 pl-4 pr-4 md:pl-6 md:pr-6 xl:pl-8 xl:pr-8">
+                        {/* 1セット目 */}
+                        <div ref={setRef} className="flex gap-4 pr-4">
+                            {safeTeams.map((team, index) => (
+                            <TeamCardItem key={`set1-${team.short}-${index}`} team={team} />
+                            ))}
+                        </div>
+                        {/* 2セット目 */}
+                        <div className="flex gap-4 pr-4">
+                            {safeTeams.map((team, index) => (
+                            <TeamCardItem key={`set2-${team.short}-${index}`} team={team} />
+                            ))}
+                        </div>
+                        {/* 3セット目 */}
+                        <div className="flex gap-4">
+                            {safeTeams.map((team, index) => (
+                            <TeamCardItem key={`set3-${team.short}-${index}`} team={team} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                );
+                }
+
+                function NewsTicker() {
+                const [currentIndex, setCurrentIndex] = useState(0);
+
+                useEffect(() => {
+                const timer = setInterval(() => {
+                setCurrentIndex((prev) => (prev + 1) % tickerItems.length);
+                }, 4000); // 4秒ごとに入れ替わり
+                return () => clearInterval(timer);
+                }, []);
+
+                return (
+                <div className="border-b border-slate-200 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+                    <div className="mx-auto flex h-12 max-w-[1280px] items-center px-4 md:px-6 xl:px-8">
+                        <div className="flex w-full items-center gap-3 md:gap-4">
+                            <div
+                                className="flex shrink-0 items-center gap-1.5 rounded-[4px] bg-slate-900 px-2 py-0.5 text-[10px] font-bold tracking-[0.1em] text-cyan-400">
+                                <span className="relative flex h-2 w-2">
+                                    <span
+                                        className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75"></span>
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-500"></span>
+                                </span>
+                                NEWS
+                            </div>
+                            <div className="relative h-5 flex-1 overflow-hidden">
+                                <AnimatePresence initial={false}>
+                                    <motion.div key={currentIndex} initial={{ y: 20, opacity: 0 }} animate={{ y: 0,
+                                        opacity: 1 }} exit={{ y: -20, opacity: 0 }} transition={{ duration: 0.4,
+                                        ease: "easeOut" }}
+                                        className="absolute inset-0 flex items-center gap-2.5 text-[13px] font-medium text-slate-700 md:text-[14px]">
+                                        <span
+                                            className="shrink-0 text-[12px] text-slate-400">{tickerItems[currentIndex].date}</span>
+                                        <button
+                                            className="truncate text-left transition hover:text-cyan-600">{tickerItems[currentIndex].text}</button>
+                                    </motion.div>
+                                </AnimatePresence>
+                            </div>
+                            <button
+                                className="hidden shrink-0 items-center gap-0.5 text-[12px] font-semibold text-cyan-700 transition hover:text-cyan-800 md:flex">
+                                一覧
+                                <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                );
+                }
+
+                function Footer() {
+                return (
+                <footer className="mt-10 bg-slate-950 pb-8 pt-16 text-slate-400">
+                    <div className="mx-auto max-w-[1280px] px-4 md:px-6 xl:px-8">
+                        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+
+                            <div className="flex flex-col gap-6 lg:col-span-4">
+                                <div className="flex items-center gap-3">
+                                    <div
+                                        className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-gradient-to-br from-cyan-400 to-blue-600 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
+                                        <Goal className="h-4 w-4 text-white" />
+                                    </div>
+                                    <div>
+                                        <div className="text-[10px] uppercase tracking-[0.28em] text-cyan-400/80">Nagaho
+                                            League</div>
+                                        <div className="text-[16px] font-bold text-white">秋田県ながぐつアイスホッケー連盟</div>
+                                    </div>
+                                </div>
+                                <p className="max-w-[320px] text-[13px] leading-6 text-slate-400">
+                                    長靴と軍手で氷上を駆ける。釧路発祥の誰もが熱狂できるウィンタースポーツ、秋田県連盟ながぐつアイスホッケーの公式リーグ戦情報サイト。
+                                </p>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        className="flex h-10 w-10 items-center justify-center transition hover:-translate-y-0.5 hover:opacity-80"
+                                        aria-label="Instagram">
+                                        <Instagram className="h-6 w-6" />
+                                    </button>
+                                    <button
+                                        className="flex h-10 w-10 items-center justify-center transition hover:-translate-y-0.5 hover:opacity-80"
+                                        aria-label="YouTube">
+                                        <Youtube className="h-6 w-6" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-2 lg:col-start-6">
+                                <h3 className="mb-5 text-[12px] font-bold uppercase tracking-[0.2em] text-white">League
+                                    Info</h3>
+                                <ul className="space-y-3.5">
+                                    {["試合結果", "順位表", "個人成績", "参加チーム", "大会日程"].map((item) => (
+                                    <li key={item}>
+                                        <a href="#"
+                                            className="text-[14px] font-medium transition hover:text-cyan-400">{item}</a>
+                                    </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div className="lg:col-span-2">
+                                <h3 className="mb-5 text-[12px] font-bold uppercase tracking-[0.2em] text-white">
+                                    Contents</h3>
+                                <ul className="space-y-3.5">
+                                    {["注目動画・配信", "ながホルール解説", "個人参加について", "チーム登録", "メディアの方へ"].map((item) => (
+                                    <li key={item}>
+                                        <a href="#"
+                                            className="text-[14px] font-medium transition hover:text-cyan-400">{item}</a>
+                                    </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div className="lg:col-span-3">
+                                <h3 className="mb-5 text-[12px] font-bold uppercase tracking-[0.2em] text-white">
+                                    Official Sponsors</h3>
+                                <div className="flex flex-col gap-3">
+                                    <div
+                                        className="flex h-[44px] items-center justify-center rounded-[8px] border border-white/10 bg-white/5 p-2">
+                                        <img src={sponsorLogo} alt="Sponsor banner"
+                                            className="h-full w-auto object-contain opacity-80 mix-blend-screen" />
+                                    </div>
+                                    <div
+                                        className="flex h-[44px] items-center justify-center rounded-[8px] border border-white/10 bg-white/5 p-2">
+                                        <img src={sponsorLogo} alt="Sponsor banner"
+                                            className="h-full w-auto object-contain opacity-80 mix-blend-screen" />
+                                    </div>
+                                </div>
+                                <div className="mt-5">
+                                    <a href="#"
+                                        className="text-[13px] font-medium text-cyan-500 underline underline-offset-4 transition hover:text-cyan-400">スポンサー募集について</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 md:flex-row">
+                            <p className="text-[12px] font-medium tracking-[0.04em]">© 2026 Akita Nagaho League. All
+                                rights reserved.</p>
+                            <div
+                                className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium">
+                                <a href="#" className="transition hover:text-white">運営組織</a>
+                                <a href="#" className="transition hover:text-white">プライバシーポリシー</a>
+                                <a href="#" className="transition hover:text-white">お問い合わせ</a>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+                );
+                }
+
+                export default function App() {
+                const [currentHero, setCurrentHero] = useState(0);
+
+                useEffect(() => {
+                runDataChecks();
+                const id = window.setInterval(() => {
+                setCurrentHero((prev) => (prev + 1) % heroImages.length);
+                }, 5000);
+                return () => window.clearInterval(id);
+                }, []);
+
+                return (
+                <div className="min-h-screen bg-[#F4F8FC] text-slate-950">
+                    <div className="relative overflow-hidden">
+                        <div
+                            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(69,214,255,0.12),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(247,0,140,0.08),transparent_24%)]" />
+                        <div
+                            className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(15,23,42,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.14)_1px,transparent_1px)] [background-size:26px_26px]" />
+
+                        <header
+                            className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
+                            <div
+                                className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 md:px-6 xl:px-8">
+                                <div className="flex items-center gap-3">
+                                    <div
+                                        className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-gradient-to-br from-cyan-400 to-blue-600 shadow-[0_10px_30px_rgba(34,211,238,0.25)]">
+                                        <Goal className="h-4 w-4 text-white" />
+                                    </div>
+                                    <div>
+                                        <div className="text-[10px] uppercase tracking-[0.28em] text-cyan-700/80">Nagaho
+                                            AKITA</div>
+                                        <div className="text-[14px] font-bold text-slate-950">秋田県ながぐつアイスホッケー連盟</div>
+                                    </div>
+                                </div>
+
+                                <nav className="hidden items-center gap-7 lg:flex">
+                                    {[
+                                    "試合結果",
+                                    "順位表",
+                                    "個人成績",
+                                    "チーム",
+                                    "動画",
+                                    "ルール",
+                                    ].map((item) => (
+                                    <button key={item}
+                                        className="text-[14px] font-semibold text-slate-700 transition hover:text-slate-950">
+                                        {item}
+                                    </button>
+                                    ))}
+                                </nav>
+
+                                <div className="flex items-center gap-3">
+                                    <div className="hidden items-center gap-1 md:flex">
+                                        <button
+                                            className="flex h-10 w-10 items-center justify-center transition hover:-translate-y-0.5 hover:opacity-80"
+                                            aria-label="Instagram">
+                                            <Instagram className="h-6 w-6" />
+                                        </button>
+                                        <button
+                                            className="flex h-10 w-10 items-center justify-center transition hover:-translate-y-0.5 hover:opacity-80"
+                                            aria-label="YouTube">
+                                            <Youtube className="h-6 w-6" />
+                                        </button>
+                                    </div>
+                                    <div className="hidden h-10 items-center md:flex ml-2">
+                                        <img src={sponsorLogo} alt="Sponsor banner"
+                                            className="h-6 w-auto object-contain" />
+                                    </div>
+                                    <button
+                                        className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-700 lg:hidden">
+                                        <Menu className="h-5 w-5" />
+                                    </button>
+                                </div>
+                            </div>
+                        </header>
+
+                        <section className="relative isolate w-full overflow-hidden border-b border-slate-200 pt-16">
+                            <AnimatePresence mode="wait">
+                                <motion.div key={currentHero} className="absolute inset-0 bg-cover bg-center" style={{
+                                    backgroundImage: `url(${heroImages[currentHero]})` }} initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2,
+                                    ease: "easeInOut" }} />
+                            </AnimatePresence>
+                            <div
+                                className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,17,30,0.88)_0%,rgba(7,17,30,0.74)_34%,rgba(7,17,30,0.42)_68%,rgba(7,17,30,0.30)_100%)]" />
+                            <div
+                                className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(69,214,255,0.22),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(247,0,140,0.16),transparent_22%)]" />
+                            <div
+                                className="absolute right-8 top-6 text-[160px] font-black leading-none tracking-[-0.08em] text-white/[0.06] md:text-[220px]">
+                                26</div>
+
+                            <div
+                                className="relative z-10 mx-auto flex min-h-[560px] max-w-[1280px] items-center justify-center px-4 py-8 md:px-6 md:py-10 xl:px-8 xl:py-12">
+                                <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{
+                                    duration: 0.55 }} className="max-w-[860px] text-center">
+                                    <div
+                                        className="mb-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-cyan-200/90">
+                                        <span
+                                            className="rounded-[10px] border border-white/15 bg-white/8 px-3 py-1">2026
+                                            Season</span>
+                                        <span
+                                            className="rounded-[10px] border border-white/15 bg-white/8 px-3 py-1">Week
+                                            08</span>
+                                        <span
+                                            className="rounded-[10px] border border-cyan-300/30 bg-cyan-300/12 px-3 py-1 text-cyan-100">Official
+                                            League Site</span>
+                                    </div>
+                                    <h1
+                                        className="mx-auto max-w-[700px] text-[42px] font-black leading-[0.95] tracking-[-0.06em] text-white md:text-[62px] xl:text-[74px]">
+                                        氷上で、
+                                        <br />
+                                        <span className="text-cyan-300">誰でも熱狂できる。</span>
+                                    </h1>
+                                    <p
+                                        className="mx-auto mt-5 max-w-[620px] text-[15px] leading-7 text-white/80 md:text-[16px]">
+                                        長靴ホッケーのリーグ戦情報を、もっと本格的に、もっと見やすく。試合結果や順位、参加導線、動画、ニュースまで一目でたどり着けるPCトップページの試作デザイン。
+                                    </p>
+                                    <div className="mt-8 flex flex-wrap justify-center gap-3">
+                                        <button
+                                            className="rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] px-6 py-3.5 text-[14px] font-bold text-white shadow-[0_16px_36px_rgba(247,0,140,0.36)] transition hover:-translate-y-0.5">個人参加する</button>
+                                        <button
+                                            className="rounded-[10px] border border-white/20 bg-white/10 px-6 py-3.5 text-[14px] font-bold text-white backdrop-blur-sm transition hover:bg-white/14">チームで参加する</button>
+                                        <button
+                                            className="rounded-[10px] border border-cyan-300/35 bg-cyan-300/14 px-6 py-3.5 text-[14px] font-bold text-white backdrop-blur-sm transition hover:bg-cyan-300/20">スポンサーになる</button>
+                                    </div>
+                                </motion.div>
+                            </div>
+                        </section>
+
+                        <NewsTicker />
+
+                        <section className="mt-8 w-full">
+                            <div className="mx-auto max-w-[1280px] px-4 md:px-6 xl:px-8">
+                                <SectionTitle eyebrow="Teams" title="参加チーム" action="一覧へ" />
+                            </div>
+                            <div className="mt-4 w-full">
+                                <TeamCarousel />
+                            </div>
+                        </section>
+
+                        <main className="mx-auto mt-10 max-w-[1280px] px-4 pb-16 md:px-6 xl:px-8">
+                            <section className="grid gap-4 md:grid-cols-[1.08fr_0.92fr] xl:gap-5">
+                                <SurfaceCard className="p-5 md:p-6">
+                                    <SectionTitle eyebrow="News" title="お知らせ" action="一覧へ" />
+                                    <div
+                                        className="overflow-hidden rounded-[10px] border border-slate-200 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+                                        <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
+                                            <div className="min-h-[240px] bg-cover bg-center" style={{ backgroundImage:
+                                                `url(${featuredAnnouncement.image})` }} />
+                                            <div className="relative overflow-hidden p-5 md:p-6">
+                                                <div
+                                                    className="absolute inset-0 bg-[linear-gradient(135deg,rgba(8,17,29,0.96),rgba(15,35,58,0.92))]" />
+                                                <div className="relative z-10">
+                                                    <div
+                                                        className="inline-flex rounded-[10px] border border-cyan-300/30 bg-cyan-300/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-100">
+                                                        {featuredAnnouncement.badge}</div>
+                                                    <div
+                                                        className="mt-4 text-[26px] font-black leading-tight tracking-[-0.04em] text-white">
+                                                        {featuredAnnouncement.title}</div>
+                                                    <div className="mt-3 text-[14px] leading-7 text-white/80">
+                                                        {featuredAnnouncement.desc}</div>
+                                                    <div
+                                                        className="mt-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-cyan-200/80">
+                                                        {featuredAnnouncement.meta}</div>
+                                                    <div className="mt-5 flex flex-wrap gap-2.5">
+                                                        {featuredAnnouncement.actions.map((action, index) => (
+                                                        <button key={action} className={["rounded-[10px] px-4 py-2.5
+                                                            text-[13px] font-semibold transition", index===0
+                                                            ? "bg-gradient-to-r from-[#F7008C] to-[#FF42A5] text-white shadow-[0_12px_28px_rgba(247,0,140,0.28)]"
+                                                            : "border border-white/14 bg-white/10 text-white backdrop-blur-sm hover:bg-white/14"
+                                                            ].join(" ")}>
+                            {action}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className=" mt-4 grid gap-3">
+                                                            {newsItems.map((item) => (
+                                                            <button key={`${item.date}-${item.title}`}
+                                                                className="rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-4 text-left transition hover:border-cyan-200 hover:bg-cyan-50/40">
+                                                                <div
+                                                                    className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em]">
+                                                                    <span
+                                                                        className="rounded-[10px] bg-cyan-100 px-2.5 py-1 text-cyan-700">{item.category}</span>
+                                                                    <span className="text-slate-400">{item.date}</span>
+                                                                </div>
+                                                                <div
+                                                                    className="mt-3 text-[18px] font-bold tracking-[-0.03em] text-slate-950">
+                                                                    {item.title}</div>
+                                                                <div
+                                                                    className="mt-2 text-[14px] leading-6 text-slate-600">
+                                                                    {item.desc}</div>
+                                                            </button>
+                                                            ))}
+                                                    </div>
+                                </SurfaceCard>
+
+                                <div className="grid gap-4">
+                                    <MagazineSection />
+                                    <SurfaceCard className="overflow-hidden p-5 md:p-6">
+                                        <SectionTitle eyebrow="Pick Up Movie" title="注目動画" action="動画一覧へ" />
+                                        <div
+                                            className="overflow-hidden rounded-[10px] border border-slate-200 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.14)]">
+                                            <div className="aspect-video w-full">
+                                                <iframe className="h-full w-full" src={youtubeEmbed}
+                                                    title="Nagaho Pick Up Movie"
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                    referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                            <div>
+                                                <div
+                                                    className="text-[12px] font-bold uppercase tracking-[0.2em] text-cyan-700/80">
+                                                    Featured Video</div>
+                                                <div className="mt-1 text-[15px] font-semibold text-slate-950">
+                                                    ながホの熱量が伝わるピックアップ映像</div>
+                                            </div>
+                                            <button
+                                                className="flex items-center gap-2 rounded-[10px] border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50">
+                                                YouTubeで見る
+                                                <ArrowRight className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    </SurfaceCard>
+                                </div>
+                            </section>
+
+                            <div className="mt-10 xl:grid xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-8 xl:items-start">
+                                <div className="min-w-0 space-y-10">
+                                    <section className="space-y-8">
+                                        <div>
+                                            <SectionTitle eyebrow="Player Stats" title="個人成績" action="全ランキング" />
+                                            <div className="grid gap-4 md:grid-cols-2">
+                                                <CompactRankingCard title="得点" eyebrow="Scoring Leaders"
+                                                    accent="bg-[#F7008C]/10 text-[#F7008C]" items={scorers} />
+                                                <CompactRankingCard title="アシスト" eyebrow="Assist Leaders"
+                                                    accent="bg-cyan-100 text-cyan-700" items={assisters} />
+                                            </div>
+                                        </div>
+
+                                        <SurfaceCard className="p-5 md:p-6">
+                                            <SectionTitle eyebrow="League Guide" title="リーグ情報" action="詳細へ" />
+
+                                            <p className="mb-6 text-[14px] leading-7 text-slate-600 md:text-[15px]">
+                                                現在、10チーム・約180人が楽しくプレーしています。11月-3月毎週日曜日の午前8時から10時まで、毎回8試合の熱戦が繰り広げられています。あなたもナガホの魅力にはまってみませんか？
+                                            </p>
+
+                                            <div className="mb-6 grid gap-4 md:grid-cols-3">
+                                                {[
+                                                { label: "試合日程", value: "11月 - 3月", desc: "毎週日曜日の午前8時から10時まで開催。" },
+                                                { label: "参加状況", value: "10チーム / 約180人", desc: "初心者からベテランまで一緒に楽しめるリーグ。"
+                                                },
+                                                { label: "1日の試合数", value: "毎回8試合", desc: "短時間で熱戦が続く、観る側も楽しい構成。" },
+                                                ].map((item) => (
+                                                <div key={item.label}
+                                                    className="rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-4">
+                                                    <div
+                                                        className="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-700/80">
+                                                        {item.label}</div>
+                                                    <div
+                                                        className="mt-2 text-[24px] font-black tracking-[-0.04em] text-slate-950">
+                                                        {item.value}</div>
+                                                    <div className="mt-2 text-[13px] leading-6 text-slate-600">
+                                                        {item.desc}</div>
+                                                </div>
+                                                ))}
+                                            </div>
+
+                                            <div className="flex flex-wrap gap-2.5 border-t border-slate-100 pt-6">
+                                                <button
+                                                    className="rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_12px_28px_rgba(247,0,140,0.25)] transition hover:-translate-y-0.5">▶︎
+                                                    メディアのみなさまへ</button>
+                                                <button
+                                                    className="rounded-[10px] border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50">▶︎
+                                                    Youtubeで全試合観れます</button>
+                                                <button
+                                                    className="rounded-[10px] border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50">▶︎
+                                                    ながほルールブックはこちら</button>
+                                            </div>
+                                        </SurfaceCard>
+
+                                        <PromoBannerZone />
+                                    </section>
+                                </div>
+
+                                <aside className="mt-10 xl:mt-0 xl:sticky xl:top-24">
+                                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+                                        <CompactSidebarStandings />
+                                        <CompactSidebarResults />
+                                    </div>
+                                </aside>
+                            </div>
+                        </main>
+
+                        <Footer />
+                    </div>
+                </div>
+                );
+                }

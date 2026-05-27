@@ -1,0 +1,27 @@
+{
+  "slug": "2022-2023",
+  "title": "2022-2023シーズン　試合結果",
+  "url": "https://nagaho-akita.com/4390",
+  "date": "2023-03-11T12:08:19+00:00",
+  "eyecatch": "images/2997-復元アートボード-1-のコピー.jpg",
+  "images": [
+    {
+      "file": "images/2997-復元アートボード-1-のコピー.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2023/03/2997-復元アートボード-1-のコピー.jpg"
+    },
+    {
+      "file": "images/2997-復元アートボード-3.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2023/03/2997-復元アートボード-3.jpg"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "pdfs/37th-9team-seiseki.20230226.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2023/02/37th-9team-seiseki.20230226.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2022-2023"
+}

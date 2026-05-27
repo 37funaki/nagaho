@@ -1,0 +1,205 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}選手CSVインポート{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl">
+
+  <div class="mb-8 flex items-start justify-between gap-4 flex-wrap">
+    <div>
+      <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-600 mb-1">Players</div>
+      <h1 class="text-2xl font-black text-slate-950 mt-1">選手CSVインポート</h1>
+      <p class="text-slate-400 text-sm mt-1.5">CSVファイルで選手をまとめて登録できます。</p>
+    </div>
+    <a href="{{ admin_base }}/players/import/template"
+      class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-[8px] text-sm transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      CSVテンプレートをダウンロード
+    </a>
+  </div>
+
+  {% if flash.success %}
+  <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.success }}</div>
+  {% endif %}
+  {% if flash.error %}
+  <div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.error }}</div>
+  {% endif %}
+
+  {# CSV形式説明 #}
+  {% if not preview is defined %}
+  <div class="bg-slate-50 border border-slate-200 rounded-[10px] p-5 mb-6 text-sm">
+    <div class="font-bold text-slate-700 mb-3">CSVファイルの形式</div>
+    <div class="overflow-x-auto">
+      <table class="text-xs border-collapse w-full">
+        <thead>
+          <tr class="bg-slate-200">
+            <th class="border border-slate-300 px-3 py-1.5 text-left font-bold">列</th>
+            <th class="border border-slate-300 px-3 py-1.5 text-left font-bold">内容</th>
+            <th class="border border-slate-300 px-3 py-1.5 text-left font-bold">必須</th>
+            <th class="border border-slate-300 px-3 py-1.5 text-left font-bold">値の例・備考</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-600">
+          <tr><td class="border border-slate-200 px-3 py-1.5">1列目</td><td class="border border-slate-200 px-3 py-1.5">チーム略称</td><td class="border border-slate-200 px-3 py-1.5 text-red-500 font-bold">必須</td><td class="border border-slate-200 px-3 py-1.5">ACE（管理画面のチーム略称と完全一致）</td></tr>
+          <tr><td class="border border-slate-200 px-3 py-1.5">2列目</td><td class="border border-slate-200 px-3 py-1.5">選手名</td><td class="border border-slate-200 px-3 py-1.5 text-red-500 font-bold">必須</td><td class="border border-slate-200 px-3 py-1.5">山田太郎</td></tr>
+          <tr><td class="border border-slate-200 px-3 py-1.5">3列目</td><td class="border border-slate-200 px-3 py-1.5">ふりがな</td><td class="border border-slate-200 px-3 py-1.5">任意</td><td class="border border-slate-200 px-3 py-1.5">やまだたろう</td></tr>
+          <tr><td class="border border-slate-200 px-3 py-1.5">4列目</td><td class="border border-slate-200 px-3 py-1.5">性別</td><td class="border border-slate-200 px-3 py-1.5">任意</td><td class="border border-slate-200 px-3 py-1.5">male / female / other（省略時 male）</td></tr>
+          <tr><td class="border border-slate-200 px-3 py-1.5">5列目</td><td class="border border-slate-200 px-3 py-1.5">生年（西暦）</td><td class="border border-slate-200 px-3 py-1.5">任意</td><td class="border border-slate-200 px-3 py-1.5">1990</td></tr>
+          <tr><td class="border border-slate-200 px-3 py-1.5">6列目</td><td class="border border-slate-200 px-3 py-1.5">背番号</td><td class="border border-slate-200 px-3 py-1.5">任意</td><td class="border border-slate-200 px-3 py-1.5">10</td></tr>
+          <tr><td class="border border-slate-200 px-3 py-1.5">7列目</td><td class="border border-slate-200 px-3 py-1.5">ポジション</td><td class="border border-slate-200 px-3 py-1.5">任意</td><td class="border border-slate-200 px-3 py-1.5">C / FW / DF / GK / other</td></tr>
+          <tr><td class="border border-slate-200 px-3 py-1.5">8列目</td><td class="border border-slate-200 px-3 py-1.5">役割</td><td class="border border-slate-200 px-3 py-1.5">任意</td><td class="border border-slate-200 px-3 py-1.5">キャプテン等、自由記述</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-slate-400 text-xs mt-3">※ 1行目はヘッダー行として読み飛ばされます。UTF-8・Shift-JIS どちらも対応しています。</p>
+    <p class="text-slate-400 text-xs mt-1">※ 同じ名前の選手が既に存在する場合は既存レコードを利用し、シーズンへの登録のみ行います。</p>
+  </div>
+  {% endif %}
+
+  {# ===== アップロードフォーム ===== #}
+  {% if not preview is defined %}
+  <div class="bg-white border border-slate-200 rounded-[10px] shadow-sm p-6">
+    <h2 class="font-black text-slate-950 text-base mb-5">CSVファイルをアップロード</h2>
+    <form method="POST" action="{{ admin_base }}/players/import/upload" enctype="multipart/form-data" class="space-y-4">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-1.5">登録先シーズン <span class="text-red-500">*</span></label>
+        <select name="season_id" required
+          class="w-full bg-white border border-slate-300 text-slate-800 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          <option value="">シーズンを選択...</option>
+          {% for s in seasons %}
+          <option value="{{ s.id }}">{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-1.5">CSVファイル <span class="text-red-500">*</span></label>
+        <input type="file" name="csv" accept=".csv,text/csv" required
+          class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition file:mr-3 file:py-1 file:px-3 file:rounded-[6px] file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-cyan-700">
+      </div>
+
+      <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">
+        内容を確認する →
+      </button>
+    </form>
+  </div>
+
+  {# ===== プレビュー ===== #}
+  {% else %}
+
+  {# サマリー #}
+  {% set ok_count    = preview|filter(r => r.status == 'ok')|length %}
+  {% set skip_count  = preview|filter(r => r.status == 'skip')|length %}
+  {% set error_count = preview|filter(r => r.status == 'error')|length %}
+
+  <div class="grid grid-cols-3 gap-3 mb-5">
+    <div class="bg-emerald-50 border border-emerald-200 rounded-[10px] p-4 text-center">
+      <div class="text-2xl font-black text-emerald-600">{{ ok_count }}</div>
+      <div class="text-xs font-bold text-emerald-600 mt-1">登録予定</div>
+    </div>
+    <div class="bg-amber-50 border border-amber-200 rounded-[10px] p-4 text-center">
+      <div class="text-2xl font-black text-amber-500">{{ skip_count }}</div>
+      <div class="text-xs font-bold text-amber-500 mt-1">スキップ（登録済み）</div>
+    </div>
+    <div class="bg-red-50 border border-red-200 rounded-[10px] p-4 text-center">
+      <div class="text-2xl font-black text-red-500">{{ error_count }}</div>
+      <div class="text-xs font-bold text-red-500 mt-1">エラー（スキップ）</div>
+    </div>
+  </div>
+
+  {# プレビューテーブル #}
+  <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-sm mb-5">
+    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 font-bold text-slate-700 text-sm">
+      確認: {{ season.name }} への登録内容（全 {{ preview|length }} 行）
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead>
+          <tr class="text-slate-400 bg-slate-50 border-b border-slate-200 uppercase tracking-[0.06em]">
+            <th class="px-3 py-2 text-left w-8">行</th>
+            <th class="px-3 py-2 text-left">状態</th>
+            <th class="px-3 py-2 text-left">チーム</th>
+            <th class="px-3 py-2 text-left">選手名</th>
+            <th class="px-3 py-2 text-left">ふりがな</th>
+            <th class="px-3 py-2 text-center">性別</th>
+            <th class="px-3 py-2 text-center">生年</th>
+            <th class="px-3 py-2 text-center">背番号</th>
+            <th class="px-3 py-2 text-center">ポジション</th>
+            <th class="px-3 py-2 text-left">備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in preview %}
+          <tr class="border-t border-slate-100 {% if p.status == 'error' %}bg-red-50{% elseif p.status == 'skip' %}bg-amber-50/50{% else %}hover:bg-slate-50{% endif %}">
+            <td class="px-3 py-2 text-slate-400">{{ p.line }}</td>
+            <td class="px-3 py-2">
+              {% if p.status == 'ok' %}
+              <span class="inline-flex items-center gap-1 text-emerald-600 font-bold">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>登録
+              </span>
+              {% elseif p.status == 'skip' %}
+              <span class="text-amber-500 font-bold">スキップ</span>
+              {% else %}
+              <span class="text-red-500 font-bold">エラー</span>
+              {% endif %}
+            </td>
+            <td class="px-3 py-2 font-bold {% if not p.team_id %}text-red-500{% else %}text-slate-800{% endif %}">{{ p.row.team }}</td>
+            <td class="px-3 py-2 font-semibold text-slate-900">
+              {{ p.row.name }}
+              {% if p.existing_player_id %}<span class="ml-1 text-[10px] text-slate-400">(既存)</span>{% endif %}
+            </td>
+            <td class="px-3 py-2 text-slate-500">{{ p.row.name_kana }}</td>
+            <td class="px-3 py-2 text-center text-slate-500">{{ p.row.gender ?: 'male' }}</td>
+            <td class="px-3 py-2 text-center text-slate-500">{{ p.row.birth_year }}</td>
+            <td class="px-3 py-2 text-center text-slate-500">{{ p.row.number }}</td>
+            <td class="px-3 py-2 text-center text-slate-500">{{ p.row.position }}</td>
+            <td class="px-3 py-2 text-slate-400">{{ p.notes|join(', ') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# 確定フォーム #}
+  {% if ok_count > 0 %}
+  <form method="POST" action="{{ admin_base }}/players/import/confirm">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="season_id" value="{{ season_id }}">
+    {# ok行のデータをhidden fieldで送信 #}
+    {% for p in preview %}
+    {% if p.status == 'ok' %}
+    {% set idx = loop.index0 %}
+    <input type="hidden" name="rows[{{ idx }}][name]"       value="{{ p.row.name }}">
+    <input type="hidden" name="rows[{{ idx }}][name_kana]"  value="{{ p.row.name_kana }}">
+    <input type="hidden" name="rows[{{ idx }}][gender]"     value="{{ p.row.gender ?: 'male' }}">
+    <input type="hidden" name="rows[{{ idx }}][birth_year]" value="{{ p.row.birth_year }}">
+    <input type="hidden" name="rows[{{ idx }}][number]"     value="{{ p.row.number }}">
+    <input type="hidden" name="rows[{{ idx }}][position]"   value="{{ p.row.position }}">
+    <input type="hidden" name="rows[{{ idx }}][role]"       value="{{ p.row.role }}">
+    <input type="hidden" name="team_ids[{{ idx }}]"         value="{{ p.team_id }}">
+    {% endif %}
+    {% endfor %}
+
+    <div class="flex items-center gap-3">
+      <button type="submit"
+        class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-8 py-3 rounded-[8px] text-sm transition">
+        {{ ok_count }}名をインポートする
+      </button>
+      <a href="{{ admin_base }}/players/import" class="text-slate-500 hover:text-slate-950 px-4 py-3 text-sm transition">
+        ← やり直す
+      </a>
+    </div>
+  </form>
+  {% else %}
+  <div class="flex items-center gap-3">
+    <div class="text-slate-500 text-sm">登録できる行がありません。</div>
+    <a href="{{ admin_base }}/players/import" class="text-cyan-700 hover:underline text-sm">← やり直す</a>
+  </div>
+  {% endif %}
+
+  {% endif %}
+
+</div>
+{% endblock %}

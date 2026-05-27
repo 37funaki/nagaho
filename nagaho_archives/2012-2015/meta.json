@@ -1,0 +1,101 @@
+{
+  "slug": "2012-2015",
+  "title": "2012〜2015　記録",
+  "url": "https://nagaho-akita.com/2093",
+  "date": "2015-11-11T21:43:18+00:00",
+  "eyecatch": null,
+  "images": [],
+  "pdfs": [
+    {
+      "file": "pdfs/h.26-001seiseki.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/data/h.26-001seiseki.pdf"
+    },
+    {
+      "file": "pdfs/h.26-002tokuten.pdf",
+      "label": "得点ランキング",
+      "src": "https://nagaho-akita.com/data/h.26-002tokuten.pdf"
+    },
+    {
+      "file": "pdfs/h.26-003assist.pdf",
+      "label": "アシストランキング",
+      "src": "https://nagaho-akita.com/data/h.26-003assist.pdf"
+    },
+    {
+      "file": "pdfs/h.26-004ps.pdf",
+      "label": "ＰＳランキング",
+      "src": "https://nagaho-akita.com/data/h.26-004ps.pdf"
+    },
+    {
+      "file": "pdfs/h.26-005fplay.pdf",
+      "label": "フェアプレーランキング",
+      "src": "https://nagaho-akita.com/data/h.26-005fplay.pdf"
+    },
+    {
+      "file": "pdfs/h.26-001seiseki.pdf",
+      "label": "ＤＦランキング",
+      "src": "https://nagaho-akita.com/data/h.26-001seiseki.pdf"
+    },
+    {
+      "file": "pdfs/h.25-001seiseki.pdf",
+      "label": "対戦成績表",
+      "src": "http://nagaho.moo.jp/data/h.25-001seiseki.pdf"
+    },
+    {
+      "file": "pdfs/h.25-002tokuten.pdf",
+      "label": "得点ランキング",
+      "src": "http://nagaho.moo.jp/data/h.25-002tokuten.pdf"
+    },
+    {
+      "file": "pdfs/h.25-003assist.pdf",
+      "label": "アシストランキング",
+      "src": "http://nagaho.moo.jp/data/h.25-003assist.pdf"
+    },
+    {
+      "file": "pdfs/h.25-004ps.pdf",
+      "label": "ＰＳランキング",
+      "src": "http://nagaho.moo.jp/data/h.25-004ps.pdf"
+    },
+    {
+      "file": "pdfs/h.25-005fplay.pdf",
+      "label": "フェアプレーランキング",
+      "src": "http://nagaho.moo.jp/data/h.25-005fplay.pdf"
+    },
+    {
+      "file": "pdfs/h.25-001seiseki.pdf",
+      "label": "ＤＦランキング",
+      "src": "http://nagaho.moo.jp/data/h.25-001seiseki.pdf"
+    },
+    {
+      "file": "pdfs/h.24-001seiseki.pdf",
+      "label": "対戦成績表",
+      "src": "http://nagaho.moo.jp/data/h.24-001seiseki.pdf"
+    },
+    {
+      "file": "pdfs/h.24-002tokuten.pdf",
+      "label": "得点ランキング",
+      "src": "http://nagaho.moo.jp/data/h.24-002tokuten.pdf"
+    },
+    {
+      "file": "pdfs/h.24-003assist.pdf",
+      "label": "アシストランキング",
+      "src": "http://nagaho.moo.jp/data/h.24-003assist.pdf"
+    },
+    {
+      "file": "pdfs/h.24-004ps.pdf",
+      "label": "ＰＳランキング",
+      "src": "http://nagaho.moo.jp/data/h.24-004ps.pdf"
+    },
+    {
+      "file": "pdfs/h.24-005fplay.pdf",
+      "label": "フェアプレーランキング",
+      "src": "http://nagaho.moo.jp/data/h.24-005fplay.pdf"
+    },
+    {
+      "file": "pdfs/h.24-001seiseki.pdf",
+      "label": "ＤＦランキング",
+      "src": "http://nagaho.moo.jp/data/h.24-001seiseki.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2012-2015"
+}

@@ -1,0 +1,171 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}{% if edit_id is defined and edit_id %}試合編集{% else %}試合追加{% endif %}{% endblock %}
+{% block content %}
+
+<div class="mb-5">
+  <a href="{{ admin_base }}/matches" class="text-cyan-700 text-sm hover:underline">← 試合一覧</a>
+  <h1 class="text-2xl font-black text-slate-950 mt-2">
+    {% if edit_id is defined and edit_id %}試合編集{% else %}試合追加{% endif %}
+  </h1>
+</div>
+
+{% if errors %}
+<div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-5">
+  <p class="font-bold mb-1">入力内容にエラーがあります。</p>
+  <ul class="list-disc list-inside space-y-0.5">
+    {% for key, msg in errors %}
+    <li>{{ msg }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if edit_id is defined and edit_id %}
+{# ===== 編集フォーム（単一試合） ===== #}
+<form method="POST" action="{{ admin_base }}/matches/{{ edit_id }}"
+  class="max-w-xl bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm space-y-5">
+  {{ csrf_field()|raw }}
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">シーズン <span class="text-red-500">*</span></label>
+      <select name="season_id"
+        class="w-full bg-white border {% if errors.season_id %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        {% for s in seasons %}
+        <option value="{{ s.id }}" {% if (data.season_id ?? '') == s.id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">節 <span class="text-red-500">*</span></label>
+      <input type="number" name="round" value="{{ data.round ?? '' }}" min="1" required
+        class="w-full bg-white border {% if errors.round %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+        placeholder="1">
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-slate-700 text-sm font-medium mb-1.5">試合日 <span class="text-red-500">*</span></label>
+    <input type="date" name="match_date" value="{{ data.match_date ?? '' }}" required
+      class="w-full bg-white border {% if errors.match_date %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">チームA <span class="text-red-500">*</span></label>
+      <select name="team_a_id"
+        class="w-full bg-white border {% if errors.team_a_id %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        <option value="">選択</option>
+        {% for t in teams %}
+        <option value="{{ t.id }}" {% if (data.team_a_id ?? '') == t.id %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">チームB <span class="text-red-500">*</span></label>
+      <select name="team_b_id"
+        class="w-full bg-white border {% if errors.team_b_id %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        <option value="">選択</option>
+        {% for t in teams %}
+        <option value="{{ t.id }}" {% if (data.team_b_id ?? '') == t.id %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">更新</button>
+    <a href="{{ admin_base }}/matches" class="text-slate-500 hover:text-slate-950 px-4 py-2.5 text-sm transition">キャンセル</a>
+  </div>
+</form>
+
+{% else %}
+{# ===== バッチ作成フォーム（新規・複数試合を一括登録） ===== #}
+<form method="POST" action="{{ admin_base }}/matches"
+  x-data="{
+    pairs: [{ a: '', b: '' }],
+    addPair() { this.pairs.push({ a: '', b: '' }); },
+    removePair(i) { if (this.pairs.length > 1) this.pairs.splice(i, 1); }
+  }"
+  class="max-w-2xl space-y-5">
+  {{ csrf_field()|raw }}
+
+  {# 基本情報 #}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-5 shadow-sm space-y-4">
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>基本情報<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">シーズン <span class="text-red-500">*</span></label>
+        <select name="season_id"
+          class="w-full bg-white border {% if errors.season_id %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          {% for s in seasons %}
+          <option value="{{ s.id }}" {% if (data.season_id ?? '') == s.id %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">節 <span class="text-red-500">*</span></label>
+        <input type="number" name="round" value="{{ data.round ?? '' }}" min="1" required
+          class="w-full bg-white border {% if errors.round %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+          placeholder="1">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">試合日 <span class="text-red-500">*</span></label>
+      <input type="date" name="match_date" value="{{ data.match_date ?? '' }}" required
+        class="w-full bg-white border {% if errors.match_date %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+    </div>
+  </div>
+
+  {# 試合カードリスト #}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-5 shadow-sm space-y-3">
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>試合カード<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+    <p class="text-slate-400 text-xs">この日に行う試合を全て追加してください。</p>
+
+    <template x-for="(pair, i) in pairs" :key="i">
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400 text-xs w-5 text-right shrink-0" x-text="(i+1) + '.'"></span>
+        <select :name="'matches[' + i + '][team_a_id]'" x-model="pair.a"
+          class="flex-1 bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          <option value="">チームA</option>
+          {% for t in teams %}
+          <option value="{{ t.id }}">{{ t.name }}</option>
+          {% endfor %}
+        </select>
+        <span class="text-slate-400 text-xs font-bold shrink-0">vs</span>
+        <select :name="'matches[' + i + '][team_b_id]'" x-model="pair.b"
+          class="flex-1 bg-white border border-slate-300 text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          <option value="">チームB</option>
+          {% for t in teams %}
+          <option value="{{ t.id }}">{{ t.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" @click="removePair(i)" x-show="pairs.length != 1"
+          class="text-red-400 hover:text-red-500 p-2 rounded-[6px] hover:bg-red-50 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <div x-show="pairs.length === 1" class="w-8 shrink-0"></div>
+      </div>
+    </template>
+
+    <button type="button" @click="addPair()"
+      class="w-full border-2 border-dashed border-slate-200 text-slate-400 hover:border-cyan-300 hover:text-cyan-600 rounded-[8px] py-3 text-sm font-bold transition flex items-center justify-center gap-1.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      試合を追加
+    </button>
+  </div>
+
+  <div class="flex gap-3">
+    <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">登録</button>
+    <a href="{{ admin_base }}/matches" class="text-slate-500 hover:text-slate-950 px-4 py-2.5 text-sm transition">キャンセル</a>
+  </div>
+</form>
+{% endif %}
+
+{% endblock %}

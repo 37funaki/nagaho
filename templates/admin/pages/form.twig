@@ -1,0 +1,384 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}{% if page and page.id %}ページ編集{% else %}ページ作成{% endif %} | ページ管理{% endblock %}
+
+{% block content %}
+
+{# Quill CSS (generic のみ) #}
+{% if template == 'generic' %}
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<style>
+  .ql-toolbar.ql-snow { background:#f8fafc; border-color:#cbd5e1; border-radius:8px 8px 0 0; }
+  .ql-container.ql-snow { background:#fff; border-color:#cbd5e1; border-radius:0 0 8px 8px; min-height:400px; }
+  .ql-editor { color:#0f172a; font-size:14px; min-height:400px; }
+  .ql-editor.ql-blank::before { color:#94a3b8; font-style:normal; }
+  .ql-snow .ql-stroke { stroke:#64748b; }
+  .ql-snow .ql-fill { fill:#64748b; }
+  .ql-snow .ql-picker { color:#64748b; }
+  .ql-snow .ql-active .ql-stroke { stroke:#0891b2; }
+  .ql-snow .ql-active .ql-fill  { fill:#0891b2; }
+  .ql-snow button:hover .ql-stroke { stroke:#0891b2; }
+</style>
+{% endif %}
+
+{# CodeMirror CSS (free のみ) #}
+{% if template == 'free' %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<style>
+  .CodeMirror { height: 600px; font-size: 13px; font-family: 'JetBrains Mono', 'Fira Code', monospace; border-radius: 0 0 8px 8px; }
+  .CodeMirror-scroll { min-height: 600px; }
+</style>
+{% endif %}
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <a href="{{ admin_base }}/pages" class="text-cyan-700 text-sm hover:underline">← ページ一覧</a>
+    <h1 class="text-2xl font-black text-slate-950 mt-2">
+      {% if page and page.id %}ページ編集{% else %}ページ作成{% endif %}
+    </h1>
+  </div>
+  {% if page and page.id %}
+  <a href="{{ app_url }}/{{ page.slug }}{% if page.status == 'draft' %}?preview=1{% endif %}"
+    target="_blank"
+    class="text-slate-500 hover:text-cyan-700 text-sm border border-slate-200 px-3 py-1.5 rounded-[8px] hover:border-cyan-300 transition flex items-center gap-1.5">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+    公開ページを確認
+  </a>
+  {% endif %}
+</div>
+
+{# テンプレート表示 #}
+<div class="flex items-center gap-3 mb-5 bg-white border border-slate-200 rounded-[8px] px-4 py-2.5 shadow-sm text-sm w-fit">
+  {% if template == 'generic' %}
+  <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+  <span class="text-slate-700 font-medium">汎用テンプレート</span>
+  {% else %}
+  <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+  <span class="text-slate-700 font-medium">自由テンプレート</span>
+  {% endif %}
+  {% if not (page and page.id) %}
+  <a href="{{ admin_base }}/pages/create" class="text-xs text-slate-400 hover:text-cyan-700 ml-2 transition">変更</a>
+  {% else %}
+  <button type="button" onclick="if(confirm('テンプレートを変更すると本文データが失われます。続けますか？')){window.location='{{ admin_base }}/pages/create'}"
+    class="text-xs text-slate-400 hover:text-amber-600 ml-2 transition">テンプレート変更…</button>
+  {% endif %}
+</div>
+
+<form method="POST"
+  action="{{ page and page.id ? admin_base ~ '/pages/' ~ page.id : admin_base ~ '/pages' }}"
+  id="page-form"
+  x-data="{ tab: 'main' }">
+  {{ csrf_field()|raw }}
+  <input type="hidden" name="template" value="{{ template }}">
+
+  {# タブ #}
+  <div class="flex gap-1 mb-6 border-b border-slate-200">
+    <button type="button" @click="tab = 'main'"
+      :class="tab === 'main' ? 'border-b-2 border-cyan-600 text-cyan-700' : 'text-slate-400 hover:text-slate-950'"
+      class="px-5 py-2.5 text-sm font-medium -mb-px transition">
+      {% if template == 'generic' %}本文{% else %}HTML編集{% endif %}
+    </button>
+    <button type="button" @click="tab = 'seo'"
+      :class="tab === 'seo' ? 'border-b-2 border-cyan-600 text-cyan-700' : 'text-slate-400 hover:text-slate-950'"
+      class="px-5 py-2.5 text-sm font-medium -mb-px transition">SEO / 設定</button>
+  </div>
+
+  {# ===== メインタブ ===== #}
+  <div x-show="tab === 'main'" class="space-y-6">
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-5">
+
+        {# タイトル #}
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">タイトル <span class="text-red-500">*</span></label>
+          <input type="text" name="title" id="page-title" value="{{ page.title ?? '' }}" required
+            class="w-full bg-white border {% if errors.title %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          {% if errors.title %}<p class="text-red-500 text-xs mt-1">{{ errors.title }}</p>{% endif %}
+        </div>
+
+        {# スラッグ #}
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">スラッグ <span class="text-red-500">*</span></label>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400 text-sm flex-shrink-0">{{ app_url }}/</span>
+            <input type="text" name="slug" id="page-slug" value="{{ page.slug ?? '' }}" required
+              class="flex-1 bg-white border {% if errors.slug %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-cyan-400 transition"
+              placeholder="page-slug-here">
+          </div>
+          {% if errors.slug %}<p class="text-red-500 text-xs mt-1">{{ errors.slug }}</p>{% endif %}
+          <p class="text-slate-400 text-xs mt-1">英小文字・数字・ハイフンのみ</p>
+        </div>
+
+        {% if template == 'generic' %}
+        {# FV画像 #}
+        <div x-data="eyecatchPicker('{{ page.fv_image_url ?? '' }}')" class="bg-white border border-slate-200 rounded-[10px] p-4 shadow-sm">
+          <label class="block text-slate-700 text-sm font-medium mb-2">FVヒーロー画像</label>
+          <div x-show="currentUrl" class="relative mb-2">
+            <img :src="currentUrl" class="w-full h-36 rounded-[8px] object-cover border border-slate-200">
+            <button type="button" @click="currentUrl = ''; fileCleared = true"
+              class="absolute top-1 right-1 w-6 h-6 bg-slate-950/60 hover:bg-slate-950 text-white rounded-full text-xs flex items-center justify-center transition">✕</button>
+          </div>
+          <input type="hidden" name="fv_image_url" :value="fileCleared ? '' : currentUrl">
+          <button type="button" @click="openPicker()"
+            class="text-xs font-bold text-cyan-700 border border-cyan-200 bg-cyan-50 hover:bg-cyan-100 px-3 py-2 rounded-[8px] transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            メディアライブラリから選択
+          </button>
+          {# Picker modal #}
+          <div x-show="pickerOpen" x-cloak class="fixed inset-0 z-50 flex flex-col bg-slate-950/50 backdrop-blur-sm" @keydown.escape.window="pickerOpen = false">
+            <div class="flex items-center justify-between bg-white px-6 py-4 border-b border-slate-200 flex-shrink-0">
+              <h3 class="font-bold text-lg">メディアライブラリ</h3>
+              <button type="button" @click="pickerOpen = false" class="text-slate-400 hover:text-slate-950">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6">
+              <div x-show="pickerLoading" class="text-center py-16 text-slate-400">読み込み中...</div>
+              <div x-show="!pickerLoading" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                <template x-for="item in pickerItems" :key="item.id">
+                  <button type="button" @click="selectMedia(item)"
+                    :class="currentUrl === item.public_url ? 'ring-2 ring-cyan-500 border-cyan-400' : 'border-slate-200 hover:border-cyan-300'"
+                    class="aspect-square bg-slate-100 rounded-[8px] overflow-hidden border-2 transition group relative">
+                    <img :src="item.thumb_url || item.public_url" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                  </button>
+                </template>
+              </div>
+            </div>
+            <div class="bg-white border-t border-slate-200 px-6 py-3 flex justify-end gap-3 flex-shrink-0">
+              <button type="button" @click="pickerOpen = false" class="text-slate-500 text-sm">キャンセル</button>
+            </div>
+          </div>
+        </div>
+
+        {# 本文 (Quill) #}
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">本文</label>
+          <div id="page-editor"></div>
+          <input type="hidden" name="body" id="page-body-hidden">
+          <input type="hidden" name="body_delta" id="page-body-delta-hidden">
+          <p class="text-slate-400 text-xs mt-1.5">
+            💡 <code class="bg-slate-100 px-1 rounded">&lt;details&gt;&lt;summary&gt;Q&lt;/summary&gt;A&lt;/details&gt;</code> でFAQスキーマが自動生成されます
+          </p>
+        </div>
+
+        {% else %}
+        {# カスタムHTML (CodeMirror) #}
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-slate-700 text-sm font-medium">カスタムHTML</label>
+            <button type="button" onclick="previewHtml()"
+              class="text-xs font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 rounded-[6px] transition flex items-center gap-1.5 border border-violet-200">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              プレビュー（新タブ）
+            </button>
+          </div>
+          <div class="border border-slate-300 rounded-[8px] overflow-hidden">
+            <div class="bg-slate-800 px-4 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] flex items-center gap-2">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              HTML
+            </div>
+            <textarea id="custom-html-editor" name="custom_html" class="hidden">{{ page.custom_html ?? '' }}</textarea>
+          </div>
+          <p class="text-slate-400 text-xs mt-1.5">Tailwind CSS・Alpine.js・インラインCSS/JS は自由に使用できます。header/footer は自動で出力されます。</p>
+        </div>
+        {% endif %}
+
+      </div>
+
+      {# サイドバー #}
+      <div class="space-y-4">
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 space-y-4 shadow-sm">
+
+          {# ステータス #}
+          <div>
+            <label class="block text-slate-700 text-sm font-medium mb-1.5">公開状態</label>
+            <select name="status"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+              <option value="draft"     {% if (page.status ?? 'draft') == 'draft'     %}selected{% endif %}>下書き</option>
+              <option value="published" {% if (page.status ?? '') == 'published' %}selected{% endif %}>公開</option>
+            </select>
+          </div>
+
+          {# 親ページ #}
+          <div>
+            <label class="block text-slate-700 text-sm font-medium mb-1.5">親ページ</label>
+            <select name="parent_id"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+              <option value="">なし（トップレベル）</option>
+              {% for p in all_pages %}
+              <option value="{{ p.id }}" {% if (page.parent_id ?? '') == p.id %}selected{% endif %}>{{ p.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="submit" name="status" value="{{ page.status ?? 'draft' }}"
+            class="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2.5 rounded-[8px] text-sm transition">
+            {% if page and page.id %}更新{% else %}保存{% endif %}
+          </button>
+        </div>
+        <button type="button"
+          onclick="document.querySelector('#page-form select[name=status]').value='published';document.getElementById('page-form').requestSubmit()"
+          class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-[8px] text-sm transition">
+          公開して保存
+        </button>
+        <a href="{{ admin_base }}/pages" class="block text-center text-slate-500 hover:text-slate-950 py-2 text-sm transition">キャンセル</a>
+      </div>
+    </div>
+  </div>
+
+  {# ===== SEO / 設定タブ ===== #}
+  <div x-show="tab === 'seo'" x-cloak class="space-y-6 max-w-2xl">
+    <div class="bg-white border border-slate-200 rounded-[10px] p-5 space-y-5 shadow-sm">
+      <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em]">SEO メタタグ</h2>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">meta title</label>
+        <input type="text" name="meta_title" value="{{ page.meta_title ?? '' }}"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+          placeholder="省略するとタイトルが使われます">
+      </div>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">meta description</label>
+        <textarea name="meta_description" rows="3"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+          placeholder="〜160文字">{{ page.meta_description ?? '' }}</textarea>
+      </div>
+      <div>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="is_noindex" value="1" {% if page.is_noindex ?? false %}checked{% endif %}
+            class="w-4 h-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-400">
+          <div>
+            <div class="text-slate-950 text-sm font-medium">noindex</div>
+            <div class="text-slate-400 text-xs">検索エンジンにインデックスさせない</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-[10px] p-5 space-y-5 shadow-sm">
+      <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em]">OGP</h2>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">OG 画像 URL</label>
+        <input type="text" name="og_image_url" value="{{ page.og_image_url ?? '' }}"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-cyan-400 transition"
+          placeholder="省略するとFV画像が使われます">
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">
+        {% if page and page.id %}更新{% else %}保存{% endif %}
+      </button>
+    </div>
+  </div>
+</form>
+
+{# ── JS ──────────────────────────────────────────────────────── #}
+
+{% if template == 'generic' %}
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script src="{{ asset('js/quill-editor.js') }}"></script>
+<script>
+function eyecatchPicker(initialUrl) {
+  return {
+    currentUrl: initialUrl || '',
+    fileCleared: false,
+    pickerOpen: false,
+    pickerLoading: false,
+    pickerItems: [],
+    async openPicker() {
+      this.pickerOpen = true;
+      if (!this.pickerItems.length) {
+        this.pickerLoading = true;
+        try {
+          const r = await fetch('{{ admin_base }}/media/api?type=image');
+          const d = await r.json();
+          this.pickerItems = d.items || [];
+        } finally { this.pickerLoading = false; }
+      }
+    },
+    selectMedia(item) {
+      this.currentUrl = item.public_url;
+      this.fileCleared = false;
+      this.pickerOpen = false;
+    },
+  };
+}
+(function () {
+  initQuillEditor({
+    editorId:      'page-editor',
+    formId:        'page-form',
+    hiddenBodyId:  'page-body-hidden',
+    hiddenDeltaId: 'page-body-delta-hidden',
+    adminBase:     '{{ admin_base }}',
+    initialDelta:  {{ page.body_delta ? page.body_delta|json_encode|raw : 'null' }},
+    initialBody:   {{ page.body ? page.body|json_encode|raw : 'null' }},
+    placeholder:   '本文を入力...',
+  });
+
+  // タイトル → スラッグ自動生成（新規のみ）
+  {% if not (page and page.id) %}
+  document.getElementById('page-title').addEventListener('blur', function () {
+    const slugField = document.getElementById('page-slug');
+    if (slugField.value) return;
+    slugField.value = this.value
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9\-]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  });
+  {% endif %}
+})();
+</script>
+{% endif %}
+
+{% if template == 'free' %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script>
+var _cmEditor = CodeMirror.fromTextArea(document.getElementById('custom-html-editor'), {
+  mode:        'htmlmixed',
+  theme:       'dracula',
+  lineNumbers: true,
+  lineWrapping: true,
+  indentWithTabs: false,
+  tabSize:     2,
+  indentUnit:  2,
+  matchBrackets: true,
+  extraKeys: { Tab: function(cm){ cm.replaceSelection('  '); } },
+});
+_cmEditor.setSize('100%', '600px');
+
+// フォーム送信前に textarea へコピー
+document.getElementById('page-form').addEventListener('submit', function () {
+  document.getElementById('custom-html-editor').value = _cmEditor.getValue();
+});
+
+// ブラウザでプレビュー
+function previewHtml() {
+  var html = _cmEditor.getValue();
+  var blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+  var url  = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+}
+
+// タイトル → スラッグ自動生成（新規のみ）
+{% if not (page and page.id) %}
+document.getElementById('page-title').addEventListener('blur', function () {
+  var slugField = document.getElementById('page-slug');
+  if (slugField.value) return;
+  slugField.value = this.value
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9\-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+});
+{% endif %}
+</script>
+{% endif %}
+
+{% endblock %}

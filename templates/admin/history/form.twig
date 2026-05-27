@@ -1,0 +1,145 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}{% if record and record.id %}HISTORY編集{% else %}HISTORY追加{% endif %}{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <a href="{{ admin_base }}/history" class="text-cyan-700 text-sm hover:underline">← HISTORY一覧</a>
+  <h1 class="text-2xl font-black text-slate-950 mt-2">
+    {% if record and record.id %}HISTORYレコード編集{% else %}HISTORYレコード追加{% endif %}
+  </h1>
+</div>
+
+<form method="POST"
+  action="{{ record and record.id ? admin_base ~ '/history/' ~ record.id : admin_base ~ '/history' }}"
+  x-data="{
+    era: '{{ record.era ?? 'その他' }}',
+    eraYear: '{{ record.era_year ?? '' }}',
+    get westernYear() {
+      const y = this.eraYear === '元' ? 1 : parseInt(this.eraYear);
+      if (!y || isNaN(y)) return '';
+      if (this.era === '昭和') return 1925 + y;
+      if (this.era === '平成') return 1988 + y;
+      if (this.era === '令和') return 2018 + y;
+      return '';
+    }
+  }"
+  class="max-w-2xl space-y-5">
+  {{ csrf_field()|raw }}
+
+  {% if errors %}
+  <div class="px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-[8px]">
+    {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm space-y-5">
+
+    {# 年月テキスト #}
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">
+        年月テキスト <span class="text-red-500">*</span>
+        <span class="text-slate-400 font-normal text-xs">例: 昭和62年2月16日、平成13年度、令和5年2月4日(土)</span>
+      </label>
+      <input type="text" name="event_date" value="{{ record.event_date ?? '' }}" required
+        placeholder="昭和62年2月16日"
+        class="w-full bg-white border {% if errors.event_date %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+    </div>
+
+    {# 元号・年数 #}
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">元号</label>
+        <select name="era" x-model="era"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          <option value="昭和" {% if (record.era ?? '') == '昭和' %}selected{% endif %}>昭和</option>
+          <option value="平成" {% if (record.era ?? '') == '平成' %}selected{% endif %}>平成</option>
+          <option value="令和" {% if (record.era ?? '') == '令和' %}selected{% endif %}>令和</option>
+          <option value="西暦" {% if (record.era ?? '') == '西暦' %}selected{% endif %}>西暦</option>
+          <option value="その他" {% if (record.era ?? 'その他') == 'その他' %}selected{% endif %}>その他</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">
+          元号の年数
+          <span class="text-slate-400 font-normal text-xs">（例: 62、元）</span>
+        </label>
+        <input type="text" name="era_year" x-model="eraYear" value="{{ record.era_year ?? '' }}"
+          placeholder="62"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+      </div>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">西暦年（自動）</label>
+        <div class="w-full bg-slate-50 border border-slate-200 text-slate-500 rounded-[8px] px-4 py-2.5 text-sm">
+          <span x-text="westernYear || '—'"></span>
+        </div>
+      </div>
+    </div>
+
+    {# 大会名・出来事 #}
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">
+        大会名・出来事 <span class="text-red-500">*</span>
+      </label>
+      <input type="text" name="title" value="{{ record.title ?? '' }}" required
+        placeholder="例: 第1回秋田県大会"
+        class="w-full bg-white border {% if errors.title %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+    </div>
+
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-[10px] p-6 shadow-sm space-y-5">
+
+    {# 大会結果 #}
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">大会結果</label>
+      <textarea name="result_achievement" rows="4"
+        placeholder="優勝 チーム名&#10;準優勝 チーム名&#10;（改行で複数行入力可）"
+        class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition resize-y font-mono">{{ record.result_achievement ?? '' }}</textarea>
+      <p class="text-xs text-slate-400 mt-1">「優勝」「準優勝」「第N位」「ベスト」を含む行は公開ページでアイコン付き表示になります。</p>
+    </div>
+
+    {# 補足 #}
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">補足</label>
+      <textarea name="result_note" rows="2"
+        placeholder="（優勝：相手チーム名（県名））"
+        class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition resize-y">{{ record.result_note ?? '' }}</textarea>
+      <p class="text-xs text-slate-400 mt-1">括弧書きの補足情報。公開ページで左ボーダー付きグレーテキストで表示されます。</p>
+    </div>
+
+    {# 自由記入欄 #}
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">自由記入欄</label>
+      <textarea name="result_free" rows="2"
+        placeholder="その他の補足情報"
+        class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition resize-y">{{ record.result_free ?? '' }}</textarea>
+    </div>
+
+  </div>
+
+  {# 公開状態 #}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-5 shadow-sm">
+    <label class="block text-slate-700 text-sm font-medium mb-2">公開状態</label>
+    <div class="flex gap-4">
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="radio" name="status" value="published" {% if (record.status ?? 'published') == 'published' %}checked{% endif %}
+          class="w-4 h-4 accent-cyan-600">
+        <span class="text-sm text-slate-700">公開</span>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="radio" name="status" value="draft" {% if (record.status ?? '') == 'draft' %}checked{% endif %}
+          class="w-4 h-4 accent-slate-400">
+        <span class="text-sm text-slate-500">下書き</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="flex gap-3">
+    <button type="submit"
+      class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">保存</button>
+    <a href="{{ admin_base }}/history" class="text-slate-500 text-sm px-4 py-2.5 hover:text-slate-700 transition">キャンセル</a>
+  </div>
+
+</form>
+
+{% endblock %}

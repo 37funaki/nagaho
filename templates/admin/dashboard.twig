@@ -1,0 +1,77 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}ダッシュボード{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <h1 class="text-2xl font-black text-slate-950">ダッシュボード</h1>
+  {% if season %}<p class="text-slate-400 text-sm mt-1">現在のシーズン: <span class="text-cyan-700 font-medium">{{ season.name }}</span></p>{% endif %}
+</div>
+
+{# 統計カード #}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white border border-slate-200 rounded-[10px] p-5 shadow-sm">
+    <div class="text-3xl font-black text-slate-950">{{ counts.teams }}</div>
+    <div class="text-slate-400 text-sm mt-1">登録チーム</div>
+  </div>
+  <div class="bg-white border border-slate-200 rounded-[10px] p-5 shadow-sm">
+    <div class="text-3xl font-black text-slate-950">{{ counts.players }}</div>
+    <div class="text-slate-400 text-sm mt-1">登録選手</div>
+  </div>
+  <div class="bg-white border border-slate-200 rounded-[10px] p-5 shadow-sm">
+    <div class="text-3xl font-black text-slate-950">{{ counts.matches }}</div>
+    <div class="text-slate-400 text-sm mt-1">試合数</div>
+  </div>
+  <div class="bg-white border border-slate-200 rounded-[10px] p-5 shadow-sm {% if counts.pending > 0 %}border-amber-300{% endif %}">
+    <div class="text-3xl font-black {% if counts.pending > 0 %}text-amber-500{% else %}text-slate-950{% endif %}">{{ counts.pending }}</div>
+    <div class="text-slate-400 text-sm mt-1">未入力試合</div>
+  </div>
+</div>
+
+{# 未入力試合 #}
+{% if pending_matches %}
+<div class="bg-white border border-amber-200 rounded-[10px] overflow-hidden mb-6 shadow-sm">
+  <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50">
+    <h2 class="text-slate-950 font-bold flex items-center gap-2">
+      <span class="w-2 h-2 bg-amber-400 rounded-full"></span>
+      結果未入力の試合
+    </h2>
+    <a href="{{ admin_base }}/matches" class="text-cyan-700 text-sm hover:underline">すべて見る</a>
+  </div>
+  <div class="divide-y divide-slate-100">
+    {% for m in pending_matches %}
+    <div class="px-5 py-4 flex items-center justify-between gap-4">
+      <div class="text-sm">
+        <span class="text-slate-400 mr-2">第{{ m.round }}節</span>
+        <span class="text-slate-950 font-medium">{{ m.team_a_name }} vs {{ m.team_b_name }}</span>
+        <span class="text-slate-400 ml-2 text-xs">{{ m.match_date|date('Y/m/d') }}{% if m.match_time %} {{ m.match_time|slice(0,5) }}{% endif %}</span>
+      </div>
+      <a href="{{ admin_base }}/matches/{{ m.id }}/result" class="bg-cyan-50 border border-cyan-200 text-cyan-700 text-xs font-bold px-3 py-1.5 rounded-[8px] hover:bg-cyan-100 transition flex-none">
+        結果入力
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{# クイックリンク #}
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <a href="{{ admin_base }}/seasons/create" class="bg-white border border-slate-200 rounded-[10px] p-5 hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5 transition text-center shadow-sm">
+    <div class="text-2xl mb-2">📅</div>
+    <div class="text-slate-700 font-medium text-sm">シーズン追加</div>
+  </a>
+  <a href="{{ admin_base }}/teams/create" class="bg-white border border-slate-200 rounded-[10px] p-5 hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5 transition text-center shadow-sm">
+    <div class="text-2xl mb-2">🏒</div>
+    <div class="text-slate-700 font-medium text-sm">チーム追加</div>
+  </a>
+  <a href="{{ admin_base }}/players/create" class="bg-white border border-slate-200 rounded-[10px] p-5 hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5 transition text-center shadow-sm">
+    <div class="text-2xl mb-2">👤</div>
+    <div class="text-slate-700 font-medium text-sm">選手追加</div>
+  </a>
+  <a href="{{ admin_base }}/matches/create" class="bg-white border border-slate-200 rounded-[10px] p-5 hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5 transition text-center shadow-sm">
+    <div class="text-2xl mb-2">⚡</div>
+    <div class="text-slate-700 font-medium text-sm">試合追加</div>
+  </a>
+</div>
+
+{% endblock %}

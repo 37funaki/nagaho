@@ -1,0 +1,209 @@
+{% extends 'public/layout.twig' %}
+{% block title %}HISTORY / これまでのあゆみ | {{ site_title }}{% endblock %}
+{% block description %}昭和62年の連盟発足から現在に至るながぐつホッケーの歴史{% endblock %}
+
+{% block head %}
+<meta property="og:title"       content="HISTORY / これまでのあゆみ | {{ site_title }}">
+<meta property="og:description" content="昭和62年の連盟発足から現在に至るながぐつホッケーの歴史">
+<meta property="og:type"        content="website">
+<style>
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .fade-in-up { animation: fadeInUp .5s ease both; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen pb-24" style="background:#F4F8FC">
+
+  {# ── ヘッダーセクション ── #}
+  <header class="relative pt-16 pb-14 px-4 overflow-hidden">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-64 bg-cyan-100 opacity-50 blur-3xl -z-10 pointer-events-none"></div>
+    <div class="max-w-5xl mx-auto text-center">
+
+      <div class="inline-flex items-center justify-center gap-2 px-4 py-2 mb-6 rounded-full bg-white border border-slate-200 shadow-sm">
+        {# HistoryIcon #}
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l4 2"/>
+        </svg>
+        <span class="text-sm font-bold text-slate-600 tracking-wide">ABOUT US</span>
+      </div>
+
+      <h1 class="text-5xl md:text-7xl font-black text-slate-900 tracking-tighter mb-4">HISTORY</h1>
+      <p class="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 to-blue-600 mb-8">
+        これまでのあゆみ
+      </p>
+      <p class="max-w-2xl mx-auto text-slate-600 leading-relaxed">
+        昭和62年の秋田県ながぐつホッケー連盟発足から現在に至るまで、<br class="hidden sm:inline">
+        熱狂と挑戦が刻まれた Nagaho League の歴史を振り返ります。
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    {# ── 並び順トグル ── #}
+    <div class="flex items-center justify-end gap-2 mb-4">
+      <span class="text-xs text-slate-400 font-medium">並び順</span>
+      <a href="?order=asc"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-bold transition
+          {% if current_order != 'desc' %}bg-slate-900 text-white{% else %}bg-white border border-slate-200 text-slate-500 hover:bg-slate-50{% endif %}">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9M3 12h6m9 0l-3-3m3 3l-3 3"/>
+        </svg>
+        古い順
+      </a>
+      <a href="?order=desc"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-bold transition
+          {% if current_order == 'desc' %}bg-slate-900 text-white{% else %}bg-white border border-slate-200 text-slate-500 hover:bg-slate-50{% endif %}">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9M3 12h6m9 8l-3-3m3 3l-3 3"/>
+        </svg>
+        新しい順
+      </a>
+    </div>
+
+    {# ── PC テーブルビュー (md 以上) ── #}
+    <div class="hidden md:block bg-white rounded-[10px] shadow-xl border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900 border-b border-slate-800">
+              <th class="py-5 px-6 text-xs font-bold text-slate-300 uppercase tracking-widest w-1/4">Date / 年月</th>
+              <th class="py-5 px-6 text-xs font-bold text-slate-300 uppercase tracking-widest w-2/4">Event / 大会名・出来事</th>
+              <th class="py-5 px-6 text-xs font-bold text-slate-300 uppercase tracking-widest w-1/4">Result / 結果・詳細</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for r in records %}
+            <tr class="group hover:bg-cyan-50 transition-colors duration-200 {% if loop.index is even %}bg-slate-50/50{% endif %}">
+
+              {# 年月列 #}
+              <td class="py-5 px-6 align-top">
+                <div class="flex items-start gap-2">
+                  {# CalendarIcon #}
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 group-hover:text-cyan-500 transition-colors flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                    <line x1="16" x2="16" y1="2" y2="6"/>
+                    <line x1="8" x2="8" y1="2" y2="6"/>
+                    <line x1="3" x2="21" y1="10" y2="10"/>
+                  </svg>
+                  <span class="text-sm font-medium text-slate-500 leading-snug">
+                    <span class="block">{{ r.date_parts.line1 }}</span>
+                    {% if r.date_parts.line2 %}<span class="block">{{ r.date_parts.line2 }}</span>{% endif %}
+                  </span>
+                </div>
+              </td>
+
+              {# 大会名列 #}
+              <td class="py-5 px-6 align-top">
+                <span class="text-base font-bold text-slate-900 group-hover:text-cyan-700 transition-colors">
+                  {{ r.title }}
+                </span>
+              </td>
+
+              {# 結果列 #}
+              <td class="py-5 px-6 align-top">
+                {% if r.achievements %}
+                  {% for line in r.achievements %}
+                  <div class="flex items-start gap-1.5 text-slate-700 font-medium mb-1">
+                    {# AwardIcon #}
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-pink-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <circle cx="12" cy="8" r="6"/>
+                      <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                    </svg>
+                    <span class="text-sm">{{ line }}</span>
+                  </div>
+                  {% endfor %}
+                {% endif %}
+                {% if r.result_note %}
+                <div class="mt-2 {% if r.achievements %}ml-5{% endif %} pl-3 border-l-2 border-slate-300 text-xs leading-relaxed text-slate-500">
+                  {{ r.result_note }}
+                </div>
+                {% endif %}
+                {% if r.result_free %}
+                <div class="text-slate-600 text-sm {% if r.achievements or r.result_note %}mt-1{% endif %}">
+                  {{ r.result_free }}
+                </div>
+                {% endif %}
+              </td>
+
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {# ── モバイル タイムラインビュー (md 未満) ── #}
+    <div class="md:hidden space-y-6 relative
+      before:absolute before:inset-0 before:ml-5 before:-translate-x-px
+      before:h-full before:w-0.5
+      before:bg-gradient-to-b before:from-cyan-300 before:to-blue-300">
+
+      {% for r in records %}
+      <div class="relative flex items-start group">
+
+        {# タイムラインドット #}
+        <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-slate-50 bg-white shadow-sm z-10 flex-shrink-0 mt-1">
+          <div class="w-2.5 h-2.5 bg-cyan-500 rounded-full group-hover:scale-125 transition-transform duration-300"></div>
+        </div>
+
+        {# カード #}
+        <div class="w-[calc(100%-3rem)] ml-4 bg-white rounded-[10px] p-5 shadow-md border border-slate-200 relative overflow-hidden">
+          <div class="absolute left-0 top-0 bottom-0 w-1 bg-slate-200 group-hover:bg-cyan-400 transition-colors duration-300"></div>
+
+          <div class="flex items-start gap-1.5 text-xs font-bold text-cyan-600 mb-2 leading-snug">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+              <line x1="16" x2="16" y1="2" y2="6"/>
+              <line x1="8" x2="8" y1="2" y2="6"/>
+              <line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+            <span>
+              <span class="block">{{ r.date_parts.line1 }}</span>
+              {% if r.date_parts.line2 %}<span class="block">{{ r.date_parts.line2 }}</span>{% endif %}
+            </span>
+          </div>
+
+          <h3 class="text-base font-bold text-slate-900 mb-3 leading-snug">{{ r.title }}</h3>
+
+          {% if r.achievements or r.result_note or r.result_free %}
+          <div class="bg-slate-50 rounded-[6px] p-3 text-sm space-y-1">
+            {% for line in r.achievements %}
+            <div class="flex items-start gap-1.5 text-slate-700 font-medium">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-pink-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="6"/>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+              <span>{{ line }}</span>
+            </div>
+            {% endfor %}
+            {% if r.result_note %}
+            <div class="pl-3 border-l-2 border-slate-300 text-xs leading-relaxed text-slate-500 {% if r.achievements %}mt-2{% endif %}">
+              {{ r.result_note }}
+            </div>
+            {% endif %}
+            {% if r.result_free %}
+            <div class="text-slate-600">{{ r.result_free }}</div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {# フッターノート #}
+    <div class="mt-12 text-center">
+      <p class="text-sm font-medium text-slate-500 flex items-center justify-center gap-2">
+        <span class="w-8 h-px bg-slate-300 inline-block"></span>
+        To be continued...
+        <span class="w-8 h-px bg-slate-300 inline-block"></span>
+      </p>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

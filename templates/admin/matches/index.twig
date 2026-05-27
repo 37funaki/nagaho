@@ -1,0 +1,333 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}試合管理{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-5">
+  <h1 class="text-2xl font-black text-slate-950">試合管理</h1>
+  {% if has_role('admin', 'editor') %}
+  <div class="flex items-center gap-2">
+    <button type="button" onclick="document.getElementById('copyModal').classList.remove('hidden')"
+      class="bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-4 py-2 rounded-[8px] text-sm transition flex items-center gap-1.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      日程コピー
+    </button>
+    <a href="{{ admin_base }}/matches/create"
+      class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition flex items-center gap-1.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      試合追加
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% if flash.success %}
+<div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-5">{{ flash.success }}</div>
+{% endif %}
+{% if flash.error %}
+<div class="bg-red-50 border border-red-200 text-red-700 rounded-[8px] px-4 py-3 text-sm mb-5">{{ flash.error }}</div>
+{% endif %}
+
+{# シーズン切替 #}
+<form method="GET" class="mb-5">
+  <select name="season_id" onchange="this.form.submit()"
+    class="bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400">
+    {% for s in seasons %}
+    <option value="{{ s.id }}" {% if active_season == s.id %}selected{% endif %}>{{ s.name }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+{% if grouped is empty %}
+<div class="bg-white border border-slate-200 rounded-[10px] p-10 text-center text-slate-400 shadow-sm">
+  試合がありません。「試合追加」から登録してください。
+</div>
+{% else %}
+
+{# 節→日付のマップを構築（今日の節を自動判定するため） #}
+{% set roundDateMap = {} %}
+{% for round, dateGroup in grouped %}
+  {% set roundDateMap = roundDateMap|merge({(round): dateGroup|keys}) %}
+{% endfor %}
+
+{# 節 > 日付タブ の構造 #}
+<div class="space-y-3" x-data="{
+  openRound: (function() {
+    var fromServer = {{ active_round|default(0) }};
+    if (fromServer) return fromServer;
+    var today = (function(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+    var map = {{ roundDateMap|json_encode }};
+    for (var r in map) { if (map[r].indexOf(today) !== -1) return +r; }
+    return {{ grouped|keys|first }};
+  })()
+}">
+
+  {% for round, dateGroup in grouped %}
+  <div class="bg-white border border-slate-200 rounded-[10px] shadow-sm overflow-hidden">
+
+    {# 節ヘッダー #}
+    <button type="button"
+      @click="openRound = (openRound === {{ round }}) ? null : {{ round }}"
+      class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-[8px] flex items-center justify-center text-white font-black text-sm">{{ round }}</span>
+        <span class="font-black text-slate-950 text-base">第{{ round }}節</span>
+        <span class="text-slate-400 text-sm">
+          — {% set total = 0 %}{% for ms in dateGroup %}{% set total = total + ms|length %}{% endfor %}{{ total }}試合
+        </span>
+      </div>
+      <svg class="w-5 h-5 text-slate-400 transition-transform duration-200"
+        :class="openRound === {{ round }} ? 'rotate-180' : ''"
+        fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+
+    {# 節の中身（日付タブ） #}
+    <div x-show="openRound === {{ round }}" x-cloak x-transition>
+      {% set roundDates = dateGroup|keys %}
+      <div class="border-t border-slate-100"
+        x-data="{
+          activeDate: (function() {
+            var dates = {{ roundDates|json_encode }};
+            var fromServer = '{{ active_date|default('') }}';
+            if (fromServer && dates.indexOf(fromServer) !== -1) return fromServer;
+            var today = (function(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+            return dates.indexOf(today) !== -1 ? today : dates[0];
+          })()
+        }">
+
+        {# 日付タブバー #}
+        <div class="flex overflow-x-auto border-b border-slate-100 bg-slate-50">
+          {% for date, matches in dateGroup %}
+          {% set dow = date|date('D') %}
+          {% set dowJa = {'Mon': '月', 'Tue': '火', 'Wed': '水', 'Thu': '木', 'Fri': '金', 'Sat': '土', 'Sun': '日'}[dow] %}
+          {% set isWeekend = dow in ['Sat', 'Sun'] %}
+          <button type="button"
+            @click="activeDate = '{{ date }}'"
+            :class="activeDate === '{{ date }}'
+              ? 'border-b-2 border-cyan-500 bg-white text-slate-950 font-bold'
+              : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'"
+            class="flex flex-col items-center px-5 py-2.5 text-sm whitespace-nowrap transition shrink-0 -mb-px">
+            <span class="text-xs {% if isWeekend %}{{ dow == 'Sat' ? 'text-blue-500' : 'text-red-500' }}{% endif %} font-bold">
+              {{ date|date('m/d') }}（{{ dowJa }}）
+            </span>
+            <span class="text-[10px] mt-0.5"
+              :class="activeDate === '{{ date }}' ? 'text-slate-400' : 'text-slate-300'">
+              {{ matches|length }}試合
+            </span>
+          </button>
+          {% endfor %}
+        </div>
+
+        {# 日付ごとの試合カード #}
+        {% for date, matches in dateGroup %}
+        <div x-show="activeDate === '{{ date }}'" x-cloak>
+          <div class="divide-y divide-slate-100">
+            {% for m in matches %}
+            <div class="px-4 py-3 flex items-center gap-3 hover:bg-slate-50 transition">
+
+              {# チームA エンブレム #}
+              <div class="w-9 h-9 rounded-[8px] flex items-center justify-center text-white text-[10px] font-black shadow-sm shrink-0"
+                style="background: linear-gradient(135deg, {{ m.team_a_color }}, {{ m.team_a_color2 ?: (m.team_a_color ~ '88') }})">{{ m.team_a_short }}</div>
+
+              {# 試合情報 #}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 text-sm font-semibold text-slate-950">
+                  <span class="truncate">{{ m.team_a_name }}</span>
+                  <span class="text-slate-300 shrink-0">vs</span>
+                  <span class="truncate">{{ m.team_b_name }}</span>
+                </div>
+                {% if m.status != 'scheduled' %}
+                <div class="text-lg font-black text-slate-950 tabular-nums leading-tight">
+                  {{ m.team_a_score }} <span class="text-slate-300 text-sm font-normal">-</span> {{ m.team_b_score }}
+                </div>
+                {% endif %}
+              </div>
+
+              {# チームB エンブレム #}
+              <div class="w-9 h-9 rounded-[8px] flex items-center justify-center text-white text-[10px] font-black shadow-sm shrink-0"
+                style="background: linear-gradient(135deg, {{ m.team_b_color }}, {{ m.team_b_color2 ?: (m.team_b_color ~ '88') }})">{{ m.team_b_short }}</div>
+
+              {# ステータス + アクション #}
+              <div class="flex items-center gap-2 shrink-0">
+                {% if m.status == 'confirmed' %}
+                <span class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">確定</span>
+                {% elseif m.status == 'draft' %}
+                <span class="bg-amber-50 border border-amber-200 text-amber-600 text-[10px] font-bold px-2 py-0.5 rounded-full">下書き</span>
+                {% else %}
+                <span class="bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-full">未入力</span>
+                {% endif %}
+
+                {% if has_role('admin', 'editor') %}
+                <a href="{{ admin_base }}/matches/{{ m.id }}/result"
+                  class="bg-cyan-50 border border-cyan-200 text-cyan-700 text-xs font-bold px-2.5 py-1 rounded-[6px] hover:bg-cyan-100 transition whitespace-nowrap">
+                  結果入力
+                </a>
+                <a href="{{ admin_base }}/matches/{{ m.id }}/edit"
+                  class="text-slate-400 hover:text-slate-700 p-1 rounded-[6px] hover:bg-slate-100 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </a>
+                {% endif %}
+                {% if has_role('admin') %}
+                <form method="POST" action="{{ admin_base }}/matches/{{ m.id }}" class="inline"
+                  onsubmit="return confirm('この試合を削除しますか？得点・ファール等のデータもすべて削除されます。')">
+                  {{ csrf_field()|raw }}
+                  <input type="hidden" name="_method" value="DELETE">
+                  <button type="submit" class="text-red-400 hover:text-red-500 p-1 rounded-[6px] hover:bg-red-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+
+  </div>
+  {% endfor %}
+
+</div>
+{% endif %}
+
+{# ===== 日程コピーモーダル ===== #}
+{% if has_role('admin', 'editor') %}
+
+{# Alpine.js 用に日付リストを構築 #}
+{% set copyDates = [] %}
+{% for round, dateGroup in grouped %}
+  {% for date, matches in dateGroup %}
+    {% set matchList = [] %}
+    {% for m in matches %}
+      {% set matchList = matchList|merge([{
+        team_a_name: m.team_a_name, team_a_short: m.team_a_short,
+        team_a_color: m.team_a_color, team_a_color2: m.team_a_color2,
+        team_b_name: m.team_b_name, team_b_short: m.team_b_short,
+        team_b_color: m.team_b_color, team_b_color2: m.team_b_color2
+      }]) %}
+    {% endfor %}
+    {% set copyDates = copyDates|merge([{ date: date, round: round, matches: matchList }]) %}
+  {% endfor %}
+{% endfor %}
+
+<div id="copyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+  x-data="{
+    sourceDate: '',
+    targetDate: '',
+    targetRound: '',
+    dates: {{ copyDates|json_encode }},
+    get preview() {
+      if (!this.sourceDate) return [];
+      const found = this.dates.find(d => d.date === this.sourceDate);
+      return found ? found.matches : [];
+    },
+    close() {
+      document.getElementById('copyModal').classList.add('hidden');
+      this.sourceDate = ''; this.targetDate = ''; this.targetRound = '';
+    }
+  }">
+
+  {# 背景オーバーレイ #}
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="close()"></div>
+
+  {# モーダル本体 #}
+  <div class="relative bg-white rounded-[16px] shadow-2xl w-full max-w-md p-6 z-10">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-black text-slate-950">日程コピー</h2>
+      <button type="button" @click="close()" class="text-slate-400 hover:text-slate-700 p-1 rounded-[6px] hover:bg-slate-100 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form method="POST" action="{{ admin_base }}/matches/copy-from-date">
+      {{ csrf_field()|raw }}
+      <input type="hidden" name="season_id" value="{{ active_season }}">
+
+      <div class="space-y-4">
+
+        {# コピー元日付 #}
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">コピー元の日付</label>
+          {% if copyDates is empty %}
+          <p class="text-sm text-slate-400">試合データがありません</p>
+          {% else %}
+          <select name="source_date" x-model="sourceDate" required
+            class="w-full border border-slate-300 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400">
+            <option value="">-- 日付を選択 --</option>
+            {% set lastRound = null %}
+            {% for entry in copyDates %}
+              {% if entry.round != lastRound %}
+                {% if lastRound is not null %}</optgroup>{% endif %}
+                <optgroup label="第{{ entry.round }}節">
+                {% set lastRound = entry.round %}
+              {% endif %}
+              <option value="{{ entry.date }}">{{ entry.date|date('Y/n/j') }}（{{ entry.matches|length }}試合）</option>
+            {% endfor %}
+            </optgroup>
+          </select>
+          {% endif %}
+        </div>
+
+        {# プレビュー #}
+        <div x-show="preview.length > 0" x-cloak>
+          <div class="text-xs font-bold text-slate-500 mb-2">コピーされる対戦組み合わせ</div>
+          <ul class="space-y-1.5 bg-slate-50 rounded-[8px] p-3 border border-slate-200">
+            <template x-for="(m, i) in preview" :key="i">
+              <li class="flex items-center gap-2 text-sm">
+                <span class="text-slate-400 text-xs w-4 text-right shrink-0" x-text="i+1"></span>
+                <span class="inline-flex items-center justify-center rounded-[5px] px-1.5 py-0.5 text-white text-[10px] font-black leading-none shrink-0"
+                  :style="`background: linear-gradient(135deg, ${m.team_a_color}, ${m.team_a_color2 || m.team_a_color + '88'})`"
+                  x-text="m.team_a_short"></span>
+                <span class="font-semibold text-slate-700 flex-1 truncate" x-text="m.team_a_name"></span>
+                <span class="text-slate-300 text-xs shrink-0">vs</span>
+                <span class="font-semibold text-slate-700 flex-1 truncate text-right" x-text="m.team_b_name"></span>
+                <span class="inline-flex items-center justify-center rounded-[5px] px-1.5 py-0.5 text-white text-[10px] font-black leading-none shrink-0"
+                  :style="`background: linear-gradient(135deg, ${m.team_b_color}, ${m.team_b_color2 || m.team_b_color + '88'})`"
+                  x-text="m.team_b_short"></span>
+              </li>
+            </template>
+          </ul>
+        </div>
+
+        {# コピー先日付 #}
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">コピー先の日付</label>
+          <input type="date" name="target_date" x-model="targetDate" required
+            class="w-full border border-slate-300 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400">
+        </div>
+
+        {# 節番号 #}
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">節番号</label>
+          <input type="number" name="round" x-model="targetRound" min="1" required placeholder="例: 3"
+            class="w-full border border-slate-300 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400">
+        </div>
+
+      </div>
+
+      <div class="mt-6 flex gap-3 justify-end">
+        <button type="button" @click="close()"
+          class="px-4 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-[8px] hover:bg-slate-50 transition">
+          キャンセル
+        </button>
+        <button type="submit"
+          :disabled="!preview.length || !targetDate || !targetRound"
+          :class="preview.length && targetDate && targetRound
+            ? 'bg-cyan-600 hover:bg-cyan-500 text-white'
+            : 'bg-slate-200 text-slate-400 cursor-not-allowed'"
+          class="px-5 py-2 text-sm font-bold rounded-[8px] transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span x-text="preview.length ? preview.length + '試合をコピー' : 'コピー'"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

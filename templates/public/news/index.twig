@@ -1,0 +1,100 @@
+{% extends 'public/layout.twig' %}
+{% block title %}お知らせ | {{ site_title }}{% endblock %}
+{% block description %}秋田県ながぐつアイスホッケー連盟からのお知らせ・重要なご案内{% endblock %}
+
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
+
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-700 mb-2">News</div>
+    <h1 class="text-4xl font-black text-slate-950 tracking-[-0.04em]">お知らせ</h1>
+    <p class="text-slate-400 text-sm mt-2">連盟からの各種お知らせ・重要なご案内</p>
+  </div>
+
+  <div class="flex gap-8 items-start">
+
+    {# ===== メインコンテンツ ===== #}
+    <div class="flex-1 min-w-0">
+
+      {# カテゴリタブ #}
+      {% if categories %}
+      <div class="flex flex-wrap gap-2 mb-6">
+        <a href="{{ url('/news') }}"
+          class="px-4 py-1.5 rounded-full text-sm font-bold transition
+            {% if not current_cat %}bg-slate-950 text-white shadow{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+          すべて
+        </a>
+        {% for cat in categories %}
+        <a href="{{ url('/news') }}?category={{ cat.slug }}"
+          class="px-4 py-1.5 rounded-full text-sm font-bold transition
+            {% if current_cat == cat.slug %}bg-slate-950 text-white shadow{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+          {{ cat.name }}
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {# 記事一覧 #}
+      {% if announcements %}
+      <div class="space-y-3">
+        {% for item in announcements %}
+        <a href="{{ url('/news/' ~ item.id) }}"
+          class="flex gap-4 bg-white border border-slate-200 rounded-[10px] p-4 hover:shadow-md hover:-translate-y-0.5 transition group">
+          {% if item.eyecatch_url %}
+          <img src="{{ url(item.eyecatch_url) }}" alt="" class="w-24 h-20 object-cover rounded-[8px] flex-shrink-0">
+          {% endif %}
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              {% if item.is_important %}
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-600">重要</span>
+              {% endif %}
+              {% if item.category_name %}
+              <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-100">{{ item.category_name }}</span>
+              {% endif %}
+              <span class="text-slate-400 text-xs">{{ item.published_at|date('Y年m月d日') }}</span>
+            </div>
+            <h2 class="text-slate-950 font-bold text-base group-hover:text-cyan-700 transition truncate">{{ item.title }}</h2>
+            {% if item.body %}
+            <p class="text-slate-400 text-sm mt-1 line-clamp-2">{{ item.body|striptags|slice(0, 100) }}</p>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      {# ページネーション #}
+      {% if total_pages > 1 %}
+      <div class="flex justify-center gap-2 mt-10">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}{% if current_cat %}&category={{ current_cat }}{% endif %}"
+          class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-[8px] text-sm font-medium transition">← 前へ</a>
+        {% endif %}
+        {% for p in 1..total_pages %}
+        <a href="?page={{ p }}{% if current_cat %}&category={{ current_cat }}{% endif %}"
+          class="px-4 py-2 rounded-[8px] text-sm font-bold transition
+            {% if p == page %}bg-slate-950 text-white{% else %}bg-white border border-slate-200 hover:bg-slate-50 text-slate-700{% endif %}">{{ p }}</a>
+        {% endfor %}
+        {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}{% if current_cat %}&category={{ current_cat }}{% endif %}"
+          class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-[8px] text-sm font-medium transition">次へ →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="bg-white border border-slate-200 rounded-[10px] p-16 text-center text-slate-400">
+        <p>お知らせはありません</p>
+      </div>
+      {% endif %}
+
+    </div>{# /main #}
+
+    {# ===== サイドバー ===== #}
+    <aside class="w-64 shrink-0 hidden md:block">
+      {% include 'public/_sidebar.twig' %}
+    </aside>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,851 @@
+{% extends 'public/layout.twig' %}
+{% block title %}{{ site_title }}{% endblock %}
+
+{% block head %}
+<style>
+  body.page-top {
+    background-image:
+      radial-gradient(circle at top right, rgba(69,214,255,0.10), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(247,0,140,0.07), transparent 24%);
+  }
+  body.page-top::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.06;
+    background-image:
+      linear-gradient(rgba(15,23,42,0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,23,42,0.14) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  .teams-scroller { overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; cursor: grab; -webkit-overflow-scrolling: touch; }
+  .teams-scroller::-webkit-scrollbar { display: none; }
+  .teams-scroller.is-dragging { cursor: grabbing; user-select: none; }
+  .teams-scroller.is-dragging * { pointer-events: none; }
+  .teams-track { display: flex; }
+
+  .hero-bg { transition: opacity 1.2s ease-in-out; }
+</style>
+<script>
+  document.body.classList.add('page-top');
+  window.addEventListener('pagehide', () => document.body.classList.remove('page-top'));
+</script>
+{% endblock %}
+
+{% block content %}
+
+{# ===== ヒーローセクション ===== #}
+{% set fv_slides = hero_slides|length > 0 ? hero_slides : [
+  {media_type: 'image', media_url: 'https://images.unsplash.com/photo-1515703407324-5f753afd8be8?auto=format&fit=crop&w=1800&q=80'},
+  {media_type: 'image', media_url: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1800&q=80'},
+  {media_type: 'image', media_url: 'https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=1800&q=80'},
+] %}
+<script>
+document.addEventListener('alpine:init', function () {
+  Alpine.data('heroFv', function () {
+    const durations = [{% for slide in fv_slides %}{{ slide.duration_sec ?? 5 }}{% if not loop.last %},{% endif %}{% endfor %}];
+    return {
+      current: 0,
+      total: {{ fv_slides|length }},
+      _timer: null,
+      init() {
+        if (this.total > 1) this._schedule();
+      },
+      _schedule() {
+        const ms = (durations[this.current] || 5) * 1000;
+        this._timer = setTimeout(() => {
+          this.current = (this.current + 1) % this.total;
+          this._schedule();
+        }, ms);
+      },
+      goTo(idx) {
+        clearTimeout(this._timer);
+        this.current = idx;
+        if (this.total > 1) this._schedule();
+      },
+    };
+  });
+});
+</script>
+<section class="relative isolate w-full overflow-hidden border-b border-slate-200" x-data="heroFv()">
+
+  {# 背景スライドショー（サーバーレンダリング） #}
+  {% for slide in fv_slides %}
+  {% set idx = loop.index0 %}
+  {% if slide.media_type == 'video' %}
+  <video autoplay muted loop playsinline
+    class="hero-bg absolute inset-0 w-full h-full object-cover"
+    :class="current === {{ idx }} ? 'opacity-100' : 'opacity-0'">
+    <source src="{{ slide.media_url }}">
+  </video>
+  {% else %}
+  <div class="hero-bg absolute inset-0 bg-cover bg-center"
+    style="background-image: url('{{ slide.media_url }}')"
+    :class="current === {{ idx }} ? 'opacity-100' : 'opacity-0'"></div>
+  {% endif %}
+  {% endfor %}
+
+  {# スライドインジケーター #}
+  {% if fv_slides|length > 1 %}
+  <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
+    {% for slide in fv_slides %}
+    {% set idx = loop.index0 %}
+    <button @click="goTo({{ idx }})"
+      class="w-1.5 h-1.5 rounded-full transition-all duration-300"
+      :class="current === {{ idx }} ? 'bg-white w-4' : 'bg-white/40 hover:bg-white/70'">
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# グラデーションオーバーレイ #}
+  <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,17,30,0.88)_0%,rgba(7,17,30,0.74)_34%,rgba(7,17,30,0.42)_68%,rgba(7,17,30,0.30)_100%)]"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(69,214,255,0.22),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(247,0,140,0.16),transparent_22%)]"></div>
+
+  {# 年号ウォーターマーク #}
+  <div class="absolute right-8 top-6 select-none pointer-events-none text-[160px] font-black leading-none tracking-[-0.08em] text-white/[0.06] md:text-[220px]">{{ "now"|date("y") }}</div>
+
+  <div class="relative z-10 mx-auto flex min-h-[560px] max-w-[1280px] items-center justify-center px-4 py-8 md:px-6 md:py-10 xl:px-8 xl:py-12">
+    <div class="max-w-[860px] text-center">
+      {# バッジ #}
+      <div class="mb-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-cyan-200/90">
+        {% if season %}
+        <span class="rounded-[10px] border border-white/15 bg-white/[0.08] px-3 py-1">{{ season.name }}</span>
+        {% endif %}
+        <span class="rounded-[10px] border border-cyan-300/30 bg-cyan-300/[0.12] px-3 py-1 text-cyan-100">Official League Site</span>
+      </div>
+
+      {# キャッチコピー #}
+      <h1 class="mx-auto max-w-[700px] text-[42px] font-black leading-[0.95] tracking-[-0.06em] text-white md:text-[62px] xl:text-[74px]">
+        {{ hero_settings.headline_main|default('氷上で、') }}<br>
+        <span class="text-cyan-300">{{ hero_settings.headline_accent|default('誰でも熱狂できる。') }}</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-[620px] text-[15px] leading-7 text-white/80 md:text-[16px]">
+        {{ hero_settings.subtext|default('秋田県ながぐつアイスホッケーリーグ。') }}
+      </p>
+
+      {# CTAボタン #}
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        {% for i in [1, 2, 3] %}
+        {% set cta_text  = attribute(hero_settings, 'cta_' ~ i ~ '_text')  ?? '' %}
+        {% set cta_url   = attribute(hero_settings, 'cta_' ~ i ~ '_url')   ?? '' %}
+        {% set cta_style = attribute(hero_settings, 'cta_' ~ i ~ '_style') ?? 'ghost' %}
+        {% if cta_text and cta_url and cta_style != 'none' %}
+        <a href="{{ cta_url starts with 'http' ? cta_url : url(cta_url) }}"
+          class="{% if cta_style == 'primary' %}rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] px-6 py-3.5 text-[14px] font-bold text-white shadow-[0_16px_36px_rgba(247,0,140,0.36)] transition hover:-translate-y-0.5{% elseif cta_style == 'cyan' %}rounded-[10px] border border-cyan-300/35 bg-cyan-300/[0.14] px-6 py-3.5 text-[14px] font-bold text-white backdrop-blur-sm transition hover:bg-cyan-300/20{% else %}rounded-[10px] border border-white/20 bg-white/10 px-6 py-3.5 text-[14px] font-bold text-white backdrop-blur-sm transition hover:bg-white/[0.14]{% endif %}">
+          {{ cta_text }}
+        </a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===== ニューステッカー（白・縦サイクル） ===== #}
+{% if ticker_items %}
+<script>
+document.addEventListener('alpine:init', function () {
+  Alpine.data('ticker', function () {
+    return {
+      idx: 0,
+      items: {{ ticker_items|json_encode|raw }},
+      init() {
+        if (this.items.length !== 1) {
+          setInterval(() => { this.idx = (this.idx + 1) % this.items.length; }, 4000);
+        }
+      },
+      isCurrent(i) { return this.idx === i; },
+      isPrev(i) { return i < this.idx || (this.idx === 0 && i === this.items.length - 1); }
+    };
+  });
+});
+</script>
+<div class="border-b border-slate-200 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.03)]"
+  x-data="ticker">
+  <div class="mx-auto flex h-12 max-w-[960px] items-center px-4 md:px-6">
+    <div class="flex w-full items-center gap-3 md:gap-4">
+      <div class="flex shrink-0 items-center gap-1.5 rounded-[4px] bg-slate-900 px-2 py-0.5 text-[10px] font-bold tracking-[0.1em] text-cyan-400">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-500"></span>
+        </span>
+        NEWS
+      </div>
+      <div class="relative h-5 flex-1 overflow-hidden">
+        <template x-for="(item, i) in items" :key="i">
+          <div class="absolute inset-0 flex items-center gap-2.5 transition-all duration-[400ms]"
+            :class="isCurrent(i) ? 'opacity-100 translate-y-0' : (isPrev(i) ? 'opacity-0 -translate-y-full' : 'opacity-0 translate-y-full')">
+            <a :href="'{{ url('/news/') }}' + item.id"
+              class="truncate text-[13px] font-medium text-slate-700 hover:text-cyan-600 transition md:text-[14px]"
+              x-text="item.ticker_text || item.title"></a>
+          </div>
+        </template>
+      </div>
+      <a href="{{ url('/news') }}" class="hidden shrink-0 items-center gap-0.5 text-[12px] font-semibold text-cyan-700 hover:text-cyan-800 transition md:flex">
+        一覧
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ===== 参加チームカルーセル ===== #}
+{% if teams %}
+<section class="mt-8 w-full">
+  <div class="mx-auto max-w-[960px] px-4 md:px-6">
+    <div class="mb-4 flex items-end justify-between gap-4">
+      <div>
+        <div class="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-700/80">Teams</div>
+        <h2 class="text-[24px] font-black tracking-[-0.03em] text-slate-950">参加チーム</h2>
+      </div>
+      <a href="{{ url('/teams') }}" class="flex items-center gap-1 text-[13px] font-semibold text-cyan-700 hover:text-cyan-800 transition">
+        一覧へ <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+  </div>
+  <div id="teams-carousel" class="teams-scroller mt-2 w-full pt-5 [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
+    <div class="teams-track gap-4 pl-4 pr-4" style="width: max-content;">
+      {% for _ in 1..3 %}
+      {% for team in teams %}
+      <a href="{{ url('/teams/' ~ team.id) }}"
+        class="group relative shrink-0 w-[280px] sm:w-[320px] rounded-[10px] border border-slate-200 shadow-[0_16px_40px_rgba(15,23,42,0.12)] inline-block align-top">
+        {# 背景はこちらで overflow-hidden #}
+        <div class="absolute inset-0 overflow-hidden rounded-[10px]">
+          {% if team.first_photo %}
+          <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ url(team.first_photo) }}')"></div>
+          <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,17,30,0.25)_0%,rgba(7,17,30,0.5)_50%,rgba(7,17,30,0.88)_100%)]"></div>
+          {% else %}
+          <div class="absolute inset-0" style="background: linear-gradient(135deg, {{ team.color_code }}cc 0%, {{ team.color_code }}33 60%, #0f172a88 100%)"></div>
+          <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,17,30,0.05)_0%,rgba(7,17,30,0.35)_50%,rgba(7,17,30,0.85)_100%)]"></div>
+          {% endif %}
+        </div>
+        {# ロゴ：カード上端から20pxはみ出す #}
+        {% if team.logo_path %}
+        <div class="absolute right-4 w-12 h-12 shrink-0 z-10" style="top:-20px">
+          <img src="{{ url(team.logo_path) }}" alt="{{ team.short_name }}" class="w-full h-full object-contain">
+        </div>
+        {% else %}
+        <div class="absolute right-4 w-12 h-12 rounded-[10px] flex items-center justify-center font-black text-xs text-white shadow-[0_10px_24px_rgba(15,23,42,0.18)] ring-1 ring-white/50 z-10"
+          style="top:-20px;background: linear-gradient(135deg, {{ team.color_code }}, {{ team.color_code_2 ?: (team.color_code ~ '88') }})">{{ team.short_name }}</div>
+        {% endif %}
+        <div class="relative flex h-[180px] sm:h-[206px] flex-col justify-end p-5">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-200/90">{{ team.short_name }}</div>
+            <div class="mt-1.5 text-[20px] font-black leading-tight tracking-[-0.04em] text-white">{{ team.name }}</div>
+            <div class="mt-1.5 text-[12px] text-white/60">チーム詳細を見る →</div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  const el = document.getElementById('teams-carousel');
+  if (!el) return;
+  const track = el.firstElementChild;
+
+  // 3周ぶんを並べているので、1周ぶんの幅 = 全幅 / 3
+  let loopWidth = 0;
+  const measure = () => { loopWidth = track.scrollWidth / 3; };
+  measure();
+  window.addEventListener('resize', measure);
+  // 画像ロードでサイズが変わるケース
+  track.querySelectorAll('img').forEach(img => {
+    if (!img.complete) img.addEventListener('load', measure, { once: true });
+  });
+
+  // 真ん中の周から開始（左方向にドラッグできるよう余裕を持たせる）
+  const initStart = () => { if (loopWidth) el.scrollLeft = loopWidth; };
+  initStart();
+  setTimeout(initStart, 0);
+
+  let paused = false;
+  let isDown = false;
+  let moved = false;
+  let startX = 0;
+  let startScroll = 0;
+  let lastTs = 0;
+  const speed = 30; // px/sec（旧: 50sでループ）
+
+  const tick = (ts) => {
+    if (lastTs && !paused && !isDown && loopWidth) {
+      const dt = (ts - lastTs) / 1000;
+      el.scrollLeft += speed * dt;
+    }
+    lastTs = ts;
+    // 無限ループ：1〜2周目の範囲に正規化
+    if (loopWidth) {
+      if (el.scrollLeft >= loopWidth * 2) el.scrollLeft -= loopWidth;
+      else if (el.scrollLeft < loopWidth * 0.5) el.scrollLeft += loopWidth;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  el.addEventListener('mouseenter', () => { paused = true; });
+  el.addEventListener('mouseleave', () => { paused = false; });
+
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') { paused = true; return; }
+    if (e.button !== 0) return;
+    isDown = true;
+    moved = false;
+    startX = e.clientX;
+    startScroll = el.scrollLeft;
+  });
+
+  el.addEventListener('pointermove', (e) => {
+    if (!isDown) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 4) {
+      moved = true;
+      el.classList.add('is-dragging');
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (moved) el.scrollLeft = startScroll - dx;
+  });
+
+  const end = (e) => {
+    if (e && e.pointerType === 'touch') { paused = false; return; }
+    if (!isDown) return;
+    isDown = false;
+    if (moved) {
+      el.classList.remove('is-dragging');
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('pointerleave', end);
+
+  // ドラッグ後の不本意なリンク遷移を抑制
+  el.addEventListener('click', (e) => {
+    if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+  }, true);
+})();
+</script>
+{% endif %}
+
+{# ===== メインコンテンツ ===== #}
+<div class="mx-auto mt-10 max-w-[960px] px-4 pb-16 md:px-6">
+
+  {# ニュース + マガジン/動画 の2カラム #}
+  <section class="grid gap-4 md:grid-cols-[1.08fr_0.92fr] xl:gap-5">
+
+    {# ===== お知らせ ===== #}
+    <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-5 md:p-6">
+      <div class="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <div class="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-700/80">News</div>
+          <h2 class="text-[24px] font-black tracking-[-0.03em] text-slate-950">お知らせ</h2>
+        </div>
+        <a href="{{ url('/news') }}" class="flex items-center gap-1 text-[13px] font-semibold text-cyan-700 hover:text-cyan-800 transition">
+          一覧へ <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      {# フィーチャーカード #}
+      {% set featured = important_news[0] ?? null %}
+      {% if featured %}
+      <a href="{{ url('/news/' ~ featured.id) }}"
+        class="group block overflow-hidden rounded-[10px] border border-slate-200 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.12)] mb-4">
+        <div class="grid lg:grid-cols-[0.95fr_1.05fr]">
+          {% if featured.eyecatch_url %}
+          <div class="min-h-[180px] bg-cover bg-center transition duration-500 group-hover:scale-105" style="background-image: url('{{ featured.eyecatch_url }}')"></div>
+          {% else %}
+          <div class="min-h-[180px] bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center">
+            <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          {% endif %}
+          <div class="relative overflow-hidden p-5 md:p-6">
+            <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(8,17,29,0.96),rgba(15,35,58,0.92))]"></div>
+            <div class="relative z-10">
+              {% if featured.category_name %}
+              <div class="inline-flex rounded-[10px] border border-cyan-300/30 bg-cyan-300/[0.12] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-100">{{ featured.category_name }}</div>
+              {% else %}
+              <div class="inline-flex rounded-[10px] border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80">PICK UP</div>
+              {% endif %}
+              <div class="mt-4 text-[22px] font-black leading-tight tracking-[-0.04em] text-white line-clamp-3">{{ featured.title }}</div>
+              <div class="mt-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-cyan-200/80">{{ featured.published_at|date('Y.m.d') }}</div>
+              <div class="mt-5">
+                <span class="inline-flex rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_12px_28px_rgba(247,0,140,0.28)]">詳細を見る</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endif %}
+
+      {# ニュースリスト #}
+      <div class="grid gap-3">
+        {% for item in news_items %}
+        {% set item_url = (item._type ?? '') == 'tournament'
+            ? url('/tournaments/' ~ item.id)
+            : url('/news/' ~ item.id) %}
+        <a href="{{ item_url }}"
+          class="block rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-4 transition hover:border-cyan-200 hover:bg-cyan-50/40">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em]">
+            {% if (item._type ?? '') == 'tournament' %}
+            <span class="rounded-[10px] bg-amber-100 px-2.5 py-1 text-amber-700">大会情報</span>
+            {% elseif item.category_name %}
+            <span class="rounded-[10px] bg-cyan-100 px-2.5 py-1 text-cyan-700">{{ item.category_name }}</span>
+            {% endif %}
+            <span class="text-slate-400">{{ item.published_at|date('Y.m.d') }}</span>
+          </div>
+          <div class="mt-3 text-[16px] font-bold tracking-[-0.03em] text-slate-950 line-clamp-2">{{ item.title }}</div>
+        </a>
+        {% else %}
+        <div class="text-slate-400 text-sm text-center py-6">お知らせはありません</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# ===== マガジン + 動画 ===== #}
+    <div class="grid gap-4">
+
+      {# マガジン #}
+      <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-5 md:p-6">
+        <div class="mb-4 flex items-end justify-between">
+          <div class="flex items-center gap-1">
+            <h2 class="text-[20px] font-black tracking-[-0.02em] text-slate-900">NAGAHO MAGAZINE</h2>
+            <svg class="w-5 h-5 text-[#F7008C]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <a href="{{ url('/magazine') }}" class="text-[12px] font-semibold text-cyan-700 hover:text-cyan-800 transition">一覧へ</a>
+        </div>
+        <div class="flex flex-col divide-y divide-slate-100">
+          {% for art in magazine_items %}
+          <a href="{{ url('/magazine/' ~ art.slug) }}"
+            class="group flex items-start gap-3.5 py-4 text-left first:pt-0 last:pb-0">
+            <div class="aspect-[1.5/1] w-[110px] shrink-0 overflow-hidden rounded-[8px] bg-slate-100 sm:w-[130px]">
+              {% if art.eyecatch_url %}
+              <img src="{{ art.eyecatch_url }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+              {% else %}
+              <div class="h-full w-full bg-gradient-to-br from-cyan-50 to-blue-100"></div>
+              {% endif %}
+            </div>
+            <div class="flex min-w-0 flex-1 flex-col items-start py-0.5">
+              <div class="text-[10px] font-bold tracking-[0.04em] text-slate-500">{{ art.published_at|date('Y.m.d') }}</div>
+              <div class="mt-1 line-clamp-2 text-[14px] font-bold leading-tight tracking-[-0.02em] text-slate-900 group-hover:text-[#F7008C] transition md:text-[15px]">{{ art.title }}</div>
+              {% if art.category_name %}
+              <div class="mt-2 inline-flex rounded-[3px] border border-slate-200 bg-slate-50 px-2 py-0.5 text-[9px] font-bold text-slate-600">{{ art.category_name }}</div>
+              {% endif %}
+            </div>
+          </a>
+          {% else %}
+          <div class="py-6 text-center text-sm text-slate-400">記事がありません</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {# 注目動画 #}
+      <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-5 md:p-6"
+        {% if site_videos|length > 1 %}x-data="{ activeVideo: 0 }"{% endif %}>
+        <div class="mb-4">
+          <div class="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-700/80">Pick Up Movie</div>
+          <h2 class="text-[22px] font-black tracking-[-0.03em] text-slate-950">注目動画</h2>
+        </div>
+
+        {% if site_videos %}
+        {# メイン動画プレーヤー #}
+        {% for v in site_videos %}
+        <div class="overflow-hidden rounded-[10px] border border-slate-200 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.14)]"
+          {% if site_videos|length > 1 %}x-show="activeVideo === {{ loop.index0 }}"{% endif %}>
+          <div class="aspect-video w-full">
+            <iframe src="{{ youtube_embed(v.youtube_url) }}" class="w-full h-full" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+        {% endfor %}
+
+        {# タイトル + タブ（複数時） #}
+        {% if site_videos|length > 1 %}
+        <div class="mt-3 flex gap-2 flex-wrap">
+          {% for v in site_videos %}
+          <button @click="activeVideo = {{ loop.index0 }}"
+            :class="activeVideo === {{ loop.index0 }} ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+            class="px-3 py-1.5 rounded-[8px] text-xs font-bold transition">
+            {{ v.title ?: ('動画 ' ~ loop.index) }}
+          </button>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="mt-3">
+          {% if site_videos[0].title %}
+          <div class="text-[15px] font-semibold text-slate-950">{{ site_videos[0].title }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        {# 未登録時プレースホルダー #}
+        <div class="overflow-hidden rounded-[10px] border border-slate-200 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.14)]">
+          <div class="aspect-video w-full bg-slate-900 flex items-center justify-center">
+            <div class="text-center text-slate-600 py-8">
+              <svg class="w-14 h-14 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z"/>
+              </svg>
+              <div class="text-sm text-slate-500">動画を準備中です</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+  </section>
+
+  {# ===== 個人成績 + サイドバー ===== #}
+  <div class="mt-10 xl:grid xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-8 xl:items-start">
+
+    {# 左：ランキング + リーグ情報 + プロモバナー #}
+    <div class="min-w-0 space-y-10">
+
+      {# 個人成績ランキング 2カード #}
+      <section>
+        <div class="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <div class="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-700/80">Player Stats</div>
+            <h2 class="text-[24px] font-black tracking-[-0.03em] text-slate-950">個人成績</h2>
+          </div>
+          <a href="{{ url('/ranking') }}" class="flex items-center gap-1 text-[13px] font-semibold text-cyan-700 hover:text-cyan-800 transition">
+            全ランキング <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+
+          {# 得点 #}
+          <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] overflow-hidden">
+            <div class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-100">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">Scoring Leaders</div>
+                <div class="mt-0.5 text-[16px] font-black tracking-[-0.03em] text-slate-950">得点</div>
+              </div>
+              <div class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] bg-[#F7008C]/10 text-[#F7008C]">TOP 3</div>
+            </div>
+            {% if scorers %}
+            {# 同順グルーピング #}
+            {% set sg = [] %}{% set sc = null %}
+            {% for p in scorers %}
+              {% if sc is null or p.rank != sc.rank %}
+                {% if sc is not null %}{% set sg = sg|merge([sc]) %}{% endif %}
+                {% set sc = {rank: p.rank, value: p.goals, players: [p]} %}
+              {% else %}
+                {% set sc = sc|merge({players: sc.players|merge([p])}) %}
+              {% endif %}
+            {% endfor %}
+            {% if sc is not null %}{% set sg = sg|merge([sc]) %}{% endif %}
+            <div>
+              {% for group in sg %}
+              <div class="flex items-start gap-3 px-4 py-2.5 border-b border-slate-50 last:border-0">
+                <div class="w-5 text-center text-[13px] font-black shrink-0 mt-0.5 {% if group.rank == 1 %}text-amber-400{% elseif group.rank <= 3 %}text-cyan-600{% else %}text-slate-300{% endif %}">{{ group.rank }}</div>
+                <div class="flex-1 min-w-0">
+                  {% for p in group.players %}
+                  <div class="{% if not loop.first %}mt-1{% endif %} flex items-center gap-1.5">
+                    {% if p.team_logo_path %}
+                    <img src="{{ url(p.team_logo_path) }}" alt="" class="w-3.5 h-3.5 object-contain rounded-sm shrink-0">
+                    {% endif %}
+                    <span class="text-[13px] font-semibold text-slate-950 truncate">{{ p.name }}</span>
+                    <span class="text-[11px] text-slate-400 shrink-0">{{ p.team_short ?? '' }}</span>
+                  </div>
+                  {% endfor %}
+                </div>
+                <div class="shrink-0 text-right">
+                  <span class="text-[20px] font-black leading-none tracking-[-0.04em] text-slate-950">{{ group.value }}</span>
+                  <span class="text-[10px] text-slate-400 ml-0.5">G</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-slate-400 text-sm text-center py-6">データなし</div>
+            {% endif %}
+          </div>
+
+          {# アシスト #}
+          <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] overflow-hidden">
+            <div class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-100">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">Assist Leaders</div>
+                <div class="mt-0.5 text-[16px] font-black tracking-[-0.03em] text-slate-950">アシスト</div>
+              </div>
+              <div class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] bg-cyan-100 text-cyan-700">TOP 3</div>
+            </div>
+            {% if assisters %}
+            {# 同順グルーピング #}
+            {% set ag = [] %}{% set ac = null %}
+            {% for p in assisters %}
+              {% if ac is null or p.rank != ac.rank %}
+                {% if ac is not null %}{% set ag = ag|merge([ac]) %}{% endif %}
+                {% set ac = {rank: p.rank, value: p.assists, players: [p]} %}
+              {% else %}
+                {% set ac = ac|merge({players: ac.players|merge([p])}) %}
+              {% endif %}
+            {% endfor %}
+            {% if ac is not null %}{% set ag = ag|merge([ac]) %}{% endif %}
+            <div>
+              {% for group in ag %}
+              <div class="flex items-start gap-3 px-4 py-2.5 border-b border-slate-50 last:border-0">
+                <div class="w-5 text-center text-[13px] font-black shrink-0 mt-0.5 {% if group.rank == 1 %}text-amber-400{% elseif group.rank <= 3 %}text-cyan-600{% else %}text-slate-300{% endif %}">{{ group.rank }}</div>
+                <div class="flex-1 min-w-0">
+                  {% for p in group.players %}
+                  <div class="{% if not loop.first %}mt-1{% endif %} flex items-center gap-1.5">
+                    {% if p.team_logo_path %}
+                    <img src="{{ url(p.team_logo_path) }}" alt="" class="w-3.5 h-3.5 object-contain rounded-sm shrink-0">
+                    {% endif %}
+                    <span class="text-[13px] font-semibold text-slate-950 truncate">{{ p.name }}</span>
+                    <span class="text-[11px] text-slate-400 shrink-0">{{ p.team_short ?? '' }}</span>
+                  </div>
+                  {% endfor %}
+                </div>
+                <div class="shrink-0 text-right">
+                  <span class="text-[20px] font-black leading-none tracking-[-0.04em] text-cyan-700">{{ group.value }}</span>
+                  <span class="text-[10px] text-slate-400 ml-0.5">A</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-slate-400 text-sm text-center py-6">データなし</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </section>
+
+      {# リーグ情報 #}
+      {% set li = league_info ?? {} %}
+      <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-5 md:p-6">
+        <div class="mb-4">
+          <div class="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-700/80">League Guide</div>
+          <h2 class="text-[24px] font-black tracking-[-0.03em] text-slate-950">リーグ情報</h2>
+        </div>
+        <p class="mb-6 text-[14px] leading-7 text-slate-600 md:text-[15px]">
+          {{ li.league_info_body ?? '現在、10チーム・約180人が楽しくプレーしています。11月〜3月毎週日曜日の午前8時から10時まで、毎回8試合の熱戦が繰り広げられています。あなたもナガホの魅力にはまってみませんか？' }}
+        </p>
+        <div class="mb-6 grid gap-4 md:grid-cols-3">
+          {% for i in [1, 2, 3] %}
+          {% set label = attribute(li, 'league_info_stat' ~ i ~ '_label') %}
+          {% set value = attribute(li, 'league_info_stat' ~ i ~ '_value') %}
+          {% set desc  = attribute(li, 'league_info_stat' ~ i ~ '_desc') %}
+          {% set defaults = [
+            { label: '試合日程',    value: '11月 - 3月',         desc: '毎週日曜日の午前8時から10時まで開催。' },
+            { label: '参加状況',    value: '10チーム / 約180人',  desc: '初心者からベテランまで一緒に楽しめるリーグ。' },
+            { label: '1日の試合数', value: '毎回8試合',           desc: '短時間で熱戦が続く、観る側も楽しい構成。' },
+          ] %}
+          {% set def = defaults[i - 1] %}
+          <div class="rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-4">
+            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-700/80">{{ label ?: def.label }}</div>
+            <div class="mt-2 text-[22px] font-black tracking-[-0.04em] text-slate-950">{{ value ?: def.value }}</div>
+            <div class="mt-2 text-[13px] leading-6 text-slate-600">{{ desc ?: def.desc }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% set btnDefs = [
+          { label: '▶︎ 試合結果を見る',    url: '/results',  style: 'primary' },
+          { label: '▶︎ 順位表を見る',      url: '/standings', style: 'ghost' },
+          { label: '▶︎ 個人成績ランキング', url: '/ranking',   style: 'ghost' },
+        ] %}
+        <div class="flex flex-wrap gap-2.5 border-t border-slate-100 pt-6">
+          {% for n in [1, 2, 3] %}
+          {% set btnLabel = attribute(li, 'league_btn' ~ n ~ '_label') %}
+          {% set btnUrl   = attribute(li, 'league_btn' ~ n ~ '_url') %}
+          {% set def      = btnDefs[n - 1] %}
+          {% set label    = btnLabel ?: def.label %}
+          {% set href     = btnUrl   ?: def.url %}
+          {% if n == 1 %}
+          <a href="{{ href starts with 'http' ? href : url(href) }}"
+            class="rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_12px_28px_rgba(247,0,140,0.25)] transition hover:-translate-y-0.5">{{ label }}</a>
+          {% else %}
+          <a href="{{ href starts with 'http' ? href : url(href) }}"
+            class="rounded-[10px] border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50">{{ label }}</a>
+          {% endif %}
+          {% endfor %}
+          {% if li.rulebook_pdf_path %}
+          <a href="{{ url(li.rulebook_pdf_path) }}" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-[10px] border border-cyan-200 bg-cyan-50 px-4 py-2.5 text-[13px] font-semibold text-cyan-700 transition hover:bg-cyan-100">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            ルールブック
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      {# プロモバナー #}
+      <div>
+        <div class="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <div class="mb-1 text-[11px] font-bold uppercase tracking-[0.26em] text-cyan-700/80">Banners</div>
+            <h2 class="text-[24px] font-black tracking-[-0.03em] text-slate-950">おすすめコンテンツ</h2>
+          </div>
+        </div>
+        <div class="grid gap-4">
+          {# スロット1：メインバナー #}
+          {% set b1 = top_banners[1] ?? null %}
+          {% if b1 %}
+            {% set bg1 = b1.bg_path starts with 'http' ? b1.bg_path : url(b1.bg_path) %}
+            {% set href1 = b1.link_url ? (b1.link_url starts with 'http' ? b1.link_url : url(b1.link_url)) : '#' %}
+            {% if b1.pattern == 'image' %}
+          <a href="{{ href1 }}" class="group block overflow-hidden rounded-[10px] border border-slate-200 shadow-[0_20px_48px_rgba(15,23,42,0.12)]">
+            <img src="{{ bg1 }}" alt="{{ b1.title ?? '' }}" class="w-full object-cover min-h-[220px] md:min-h-[240px] transition duration-500 group-hover:scale-105">
+          </a>
+            {% elseif b1.pattern == 'title' %}
+          <a href="{{ href1 }}" class="group relative overflow-hidden rounded-[10px] border border-white/60 shadow-[0_20px_48px_rgba(15,23,42,0.12)] block">
+            <div class="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105" style="background-image: url('{{ bg1 }}')"></div>
+            <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,31,54,0.10)_0%,rgba(18,31,54,0.50)_60%,rgba(18,31,54,0.92)_100%)]"></div>
+            <div class="relative flex min-h-[220px] md:min-h-[240px] items-end px-6 py-8 md:px-8">
+              <div class="text-[32px] font-black leading-tight tracking-[-0.04em] text-white md:text-[40px]">{{ b1.title ?? '' }}</div>
+            </div>
+          </a>
+            {% else %}{# hero #}
+          <a href="{{ href1 }}" class="group relative overflow-hidden rounded-[10px] border border-white/60 shadow-[0_20px_48px_rgba(15,23,42,0.12)] block">
+            <div class="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105" style="background-image: url('{{ bg1 }}')"></div>
+            <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,31,54,0.72)_0%,rgba(18,31,54,0.36)_55%,rgba(18,31,54,0.18)_100%)]"></div>
+            <div class="relative flex min-h-[220px] items-center px-6 py-8 text-left md:min-h-[240px] md:px-8">
+              <div class="max-w-[420px] text-white">
+                {% if b1.label %}<div class="mb-3 inline-flex rounded-[10px] border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] backdrop-blur-sm">{{ b1.label }}</div>{% endif %}
+                {% if b1.subtitle %}<div class="text-[18px] font-semibold tracking-[0.04em] text-cyan-200/90">{{ b1.subtitle }}</div>{% endif %}
+                {% if b1.title %}<div class="mt-1 text-[40px] font-black leading-none tracking-[-0.05em] md:text-[50px]">{{ b1.title }}</div>{% endif %}
+                {% if b1.description %}<div class="mt-3 text-[14px] leading-7 text-white/80">{{ b1.description }}</div>{% endif %}
+                {% if b1.link_url %}<div class="mt-5 inline-flex rounded-[10px] border border-white/20 bg-white/10 px-5 py-2.5 text-[13px] font-semibold backdrop-blur-sm transition group-hover:bg-white/20">詳細を見る</div>{% endif %}
+              </div>
+            </div>
+          </a>
+            {% endif %}
+          {% endif %}
+
+          {# スロット2〜4：サブバナー3枚 #}
+          <div class="grid gap-4 md:grid-cols-3">
+            {% for si in [2, 3, 4] %}
+            {% set b = top_banners[si] ?? null %}
+            {% if b %}
+              {% set bg = b.bg_path starts with 'http' ? b.bg_path : url(b.bg_path) %}
+              {% set href = b.link_url ? (b.link_url starts with 'http' ? b.link_url : url(b.link_url)) : '#' %}
+              {% if b.pattern == 'image' %}
+            <a href="{{ href }}" class="group block overflow-hidden rounded-[10px] border border-slate-200 shadow-[0_14px_36px_rgba(15,23,42,0.10)]">
+              <img src="{{ bg }}" alt="{{ b.title ?? '' }}" class="w-full object-cover min-h-[160px] transition duration-500 group-hover:scale-105">
+            </a>
+              {% else %}{# hero or title #}
+            <a href="{{ href }}" class="group relative overflow-hidden rounded-[10px] border border-white/60 shadow-[0_14px_36px_rgba(15,23,42,0.10)] block">
+              <div class="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105" style="background-image: url('{{ bg }}')"></div>
+              <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,31,54,0.10)_0%,rgba(18,31,54,0.42)_55%,rgba(18,31,54,0.88)_100%)]"></div>
+              <div class="relative flex min-h-[160px] {% if b.pattern == 'hero' %}items-center px-5 py-6{% else %}items-end p-5{% endif %}">
+                {% if b.pattern == 'hero' %}
+                <div class="text-white">
+                  {% if b.label %}<div class="mb-2 inline-flex rounded-[8px] border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-sm">{{ b.label }}</div>{% endif %}
+                  {% if b.subtitle %}<div class="text-[13px] font-semibold text-cyan-200/90">{{ b.subtitle }}</div>{% endif %}
+                  {% if b.title %}<div class="text-[22px] font-black leading-tight tracking-[-0.04em]">{{ b.title }}</div>{% endif %}
+                  {% if b.description %}<div class="mt-1.5 text-[12px] text-white/75">{{ b.description }}</div>{% endif %}
+                </div>
+                {% else %}
+                <div class="text-[20px] font-black leading-tight tracking-[-0.04em] text-white">{{ b.title ?? '' }}</div>
+                {% endif %}
+              </div>
+            </a>
+              {% endif %}
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    {# 右：コンパクトサイドバー #}
+    <aside class="mt-10 xl:mt-0 xl:sticky xl:top-24">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+
+        {# コンパクト順位表 #}
+        <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] overflow-hidden">
+          <div class="border-b border-slate-200 bg-slate-900 px-3 py-2.5 text-white">
+            <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-200/85">Standings</div>
+            <div class="mt-0.5 text-[15px] font-black tracking-[-0.03em]">順位表</div>
+          </div>
+          <div class="grid grid-cols-[28px_1fr_24px_24px] bg-slate-100 px-3 py-1.5 text-[10px] font-bold tracking-[0.1em] text-slate-500">
+            <div class="text-center">順</div>
+            <div>クラブ</div>
+            <div class="text-center">勝</div>
+            <div class="text-center">負</div>
+          </div>
+          <div>
+            {% for s in standings %}
+            <div class="grid grid-cols-[28px_1fr_24px_24px] items-center gap-1.5 border-b border-slate-100 px-3 py-2.5 last:border-b-0 {{ loop.first ? 'bg-cyan-50/70' : 'bg-white' }}">
+              <div class="text-center text-[15px] font-black tracking-[-0.04em] text-slate-800">{{ s.rank }}</div>
+              <div class="flex min-w-0 items-center gap-2">
+                {% if s.logo_path %}
+                <div class="w-7 h-7 rounded-[6px] overflow-hidden shrink-0 ring-1 ring-slate-200 shadow-sm bg-white">
+                  <img src="{{ url(s.logo_path) }}" alt="{{ s.short_name }}" class="w-full h-full object-contain">
+                </div>
+                {% else %}
+                <div class="w-7 h-7 rounded-[6px] flex items-center justify-center text-white text-[9px] font-black shrink-0 ring-1 ring-white/60 shadow-sm"
+                  style="background: linear-gradient(135deg, {{ s.color_code }}, {{ s.color_code_2 ?: (s.color_code ~ '88') }})">{{ s.short_name }}</div>
+                {% endif %}
+                <div class="truncate text-[11px] font-bold text-slate-900">{{ s.name }}</div>
+              </div>
+              <div class="text-center text-[14px] font-black tracking-[-0.04em] text-slate-800">{{ s.won }}</div>
+              <div class="text-center text-[14px] font-black tracking-[-0.04em] text-slate-800">{{ s.lost }}</div>
+            </div>
+            {% else %}
+            <div class="px-3 py-6 text-center text-sm text-slate-400">データなし</div>
+            {% endfor %}
+          </div>
+          {% if standings %}
+          <a href="{{ url('/standings') }}" class="flex items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-cyan-700 hover:text-cyan-800 transition border-t border-slate-100">
+            すべて見る <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+          {% endif %}
+        </div>
+
+        {# 最新試合結果 #}
+        <div class="rounded-[10px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)] overflow-hidden">
+          <div class="border-b border-slate-200 bg-slate-900 px-3 py-2.5 text-white">
+            <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-200/85">Latest Results</div>
+            <div class="mt-0.5 text-[15px] font-black tracking-[-0.03em]">最新試合結果</div>
+          </div>
+          <div class="divide-y divide-slate-100 bg-white">
+            {% for m in recent_matches|slice(0, 6) %}
+            <a href="{{ url('/results/' ~ m.id) }}" class="block px-3 py-2.5 hover:bg-slate-50 transition">
+              <div class="mb-1.5 flex items-center justify-between">
+                <div class="text-[10px] font-bold tracking-[0.16em] text-slate-500">
+                  {% if m.match_time %}{{ m.match_time|slice(0,5) }} · {% endif %}第{{ m.round }}節
+                </div>
+                <span class="rounded-[6px] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] bg-cyan-50 text-cyan-700">FINAL</span>
+              </div>
+              <div class="space-y-1">
+                <div class="grid grid-cols-[1fr_auto] items-center gap-2 text-[12px]">
+                  <div class="truncate font-semibold text-slate-900">{{ m.team_a_short }}</div>
+                  <div class="text-[16px] font-black leading-none tracking-[-0.04em] {{ m.team_a_score > m.team_b_score ? 'text-cyan-700' : 'text-slate-700' }}">{{ m.team_a_score }}</div>
+                </div>
+                <div class="grid grid-cols-[1fr_auto] items-center gap-2 text-[12px]">
+                  <div class="truncate font-semibold text-slate-900">{{ m.team_b_short }}</div>
+                  <div class="text-[16px] font-black leading-none tracking-[-0.04em] {{ m.team_b_score > m.team_a_score ? 'text-cyan-700' : 'text-slate-700' }}">{{ m.team_b_score }}</div>
+                </div>
+              </div>
+            </a>
+            {% else %}
+            <div class="px-3 py-6 text-center text-sm text-slate-400">データなし</div>
+            {% endfor %}
+          </div>
+          {% if recent_matches %}
+          <a href="{{ url('/results') }}" class="flex items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-cyan-700 hover:text-cyan-800 transition border-t border-slate-100">
+            すべて見る <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+          {% endif %}
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+{% endblock %}

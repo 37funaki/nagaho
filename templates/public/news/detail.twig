@@ -1,0 +1,115 @@
+{% extends 'public/layout.twig' %}
+{% block title %}{{ page_title }} | お知らせ | {{ site_title }}{% endblock %}
+{% block description %}{{ excerpt }}{% endblock %}
+
+{% block head %}
+<meta property="og:title"       content="{{ page_title }} | {{ site_title }}">
+<meta property="og:description" content="{{ excerpt }}">
+<meta property="og:type"        content="article">
+<meta property="og:url"         content="{{ canonical }}">
+{% if og_image %}
+<meta property="og:image"       content="{{ og_image }}">
+{% endif %}
+<meta name="twitter:card"       content="summary_large_image">
+<link rel="canonical"           href="{{ canonical }}">
+<style>
+.prose-light{font-family:"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN",Arial,"Noto Sans JP",Meiryo,sans-serif;color:#08131a}
+.prose-light h1,.prose-light h2,.prose-light h3,.prose-light h4{color:#08131a;font-weight:900;margin-top:1.5em;margin-bottom:.5em;font-family:"Hiragino Kaku Gothic ProN",Arial,"Noto Sans JP",Meiryo,sans-serif}
+.prose-light h2{font-size:28px}
+.prose-light h3{font-size:22px}
+.prose-light h4{font-size:18px}
+@media(max-width:640px){
+  .prose-light h2{font-size:22px}
+  .prose-light h3{font-size:18px}
+  .prose-light h4{font-size:15px}
+}
+.prose-light p{color:#08131a;line-height:1.5;margin-bottom:1em}
+.prose-light a{color:#0e7490;text-decoration:underline}
+.prose-light ul,.prose-light ol{color:#08131a;padding-left:1.5em;margin-bottom:1em}
+.prose-light li{margin-bottom:.25em}
+.prose-light strong{color:#08131a}
+.prose-light blockquote{border-left:3px solid #0891b2;padding-left:1em;color:#08131a;margin:1.5em 0}
+.prose-light img{border-radius:10px;max-width:100%}
+.prose-light hr{border-color:#e2e8f0;margin:2em 0}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
+
+  {# パンくず #}
+  <nav class="text-xs text-slate-400 mb-6 flex items-center gap-2 flex-wrap">
+    <a href="{{ url('/') }}" class="hover:text-slate-700 transition">ホーム</a>
+    <span>/</span>
+    <a href="{{ url('/news') }}" class="hover:text-slate-700 transition">お知らせ</a>
+    <span>/</span>
+    <span class="text-slate-600 truncate max-w-xs">{{ item.title }}</span>
+  </nav>
+
+  <div class="flex gap-8 items-start">
+
+    {# ===== メインコンテンツ ===== #}
+    <div class="flex-1 min-w-0">
+
+      <article class="bg-white border border-slate-200 rounded-[16px] p-6 md:p-10 shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+        {# ヘッダー #}
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            {% if item.is_important %}
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-600">重要</span>
+            {% endif %}
+            {% if item.category_name %}
+            <a href="{{ url('/news') }}?category={{ item.category_slug }}"
+              class="text-xs px-2.5 py-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-100 hover:bg-cyan-100 transition">{{ item.category_name }}</a>
+            {% endif %}
+            <time class="text-slate-400 text-sm" datetime="{{ item.published_at|date('Y-m-d') }}">{{ item.published_at|date('Y年m月d日') }}</time>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-black text-slate-950 leading-tight tracking-[-0.02em]">{{ item.title }}</h1>
+        </div>
+
+        {# アイキャッチ #}
+        {% if item.eyecatch_url %}
+        <img src="{{ url(item.eyecatch_url) }}" alt="{{ item.title }}" class="w-full rounded-[10px] object-cover max-h-80 mb-8 border border-slate-100">
+        {% endif %}
+
+        {# 本文 #}
+        <div class="prose-light max-w-none">
+          {{ item.body|raw }}
+        </div>
+      </article>
+
+      {# SNS シェア #}
+      <div class="mt-8 pt-6 border-t border-slate-200">
+        <p class="text-slate-400 text-sm mb-3">この記事をシェア</p>
+        <div class="flex gap-3">
+          <a href="https://twitter.com/intent/tweet?text={{ item.title|url_encode }}&url={{ canonical|url_encode }}"
+            target="_blank" rel="noopener"
+            class="flex items-center gap-2 bg-slate-950/5 hover:bg-[#1DA1F2] hover:text-white text-slate-600 border border-slate-200 px-4 py-2 rounded-[8px] text-sm font-medium transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.91-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            X (Twitter)
+          </a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical|url_encode }}"
+            target="_blank" rel="noopener"
+            class="flex items-center gap-2 bg-slate-950/5 hover:bg-[#1877F2] hover:text-white text-slate-600 border border-slate-200 px-4 py-2 rounded-[8px] text-sm font-medium transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </a>
+        </div>
+      </div>
+
+      {# 戻るリンク #}
+      <div class="mt-6">
+        <a href="{{ url('/news') }}" class="text-cyan-700 hover:underline text-sm">← お知らせ一覧へ戻る</a>
+      </div>
+
+    </div>{# /main #}
+
+    {# ===== サイドバー ===== #}
+    <aside class="w-64 shrink-0 hidden md:block">
+      {% include 'public/_sidebar.twig' %}
+    </aside>
+
+  </div>
+
+</div>
+{% endblock %}

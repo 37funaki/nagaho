@@ -1,0 +1,459 @@
+{% extends 'public/layout.twig' %}
+{% block title %}過去アーカイブ | {{ site_title }}{% endblock %}
+
+{% block head %}
+<style>
+[x-cloak]{display:none!important}
+
+.scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+.scrollbar-hide::-webkit-scrollbar{display:none}
+[data-drag-scroll]{cursor:grab;-webkit-overflow-scrolling:touch}
+[data-drag-scroll].is-dragging{cursor:grabbing;user-select:none}
+[data-drag-scroll].is-dragging *{pointer-events:none}
+
+/* 旧サイトの content.html を当サイトのトンマナに整える */
+.archive-content { color: #1f2937; font-size: 15px; line-height: 1.85; }
+.archive-content p { margin: 0 0 14px; }
+.archive-content strong { color: #0f172a; font-weight: 800; }
+.archive-content a { color: #0e7490; text-decoration: underline; text-underline-offset: 2px; }
+.archive-content a:hover { color: #155e75; }
+
+/* h2: 年度の大見出し（特に 2012-2015 の各シーズン区切り） */
+.archive-content h2 {
+  position: relative;
+  margin: 44px 0 18px;
+  padding: 14px 22px;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0e7490 100%);
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(15,23,42,0.12);
+}
+.archive-content h2:first-child { margin-top: 0; }
+.archive-content h2::before {
+  content: ""; position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  width: 4px; height: 60%;
+  background: #06b6d4;
+  border-radius: 2px;
+}
+.archive-content h2 { padding-left: 28px; }
+
+/* h3: セクション小見出し（試合結果 / ランキング結果 等） */
+.archive-content h3 {
+  position: relative;
+  margin: 34px 0 16px;
+  padding-left: 18px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  border-left: 5px solid #06b6d4;
+}
+.archive-content h2 + h3,
+.archive-content h2 + div h3 { margin-top: 18px; }
+
+/* 画像：中央寄せ・角丸・影 */
+.archive-content img {
+  display: block;
+  margin: 18px auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(15,23,42,0.10);
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  cursor: zoom-in;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.archive-content img:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(15,23,42,0.14);
+}
+
+/* btn-group: 赤PDFボタン群を flex で並べる */
+.archive-content .btn-group {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center; justify-content: flex-start;
+  margin: 16px 0 24px;
+}
+.archive-content .btn-group p { margin: 0; }
+
+/* .seiseki: 2012-2015 旧形式の単独 PDF リンク群 — 同じ赤ボタン化 */
+.archive-content .seiseki { display: inline-block; margin: 4px 6px 4px 0; }
+.archive-content .seiseki a {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
+  color: #fff !important;
+  background: linear-gradient(135deg, #F7008C 0%, #c8006f 60%, #8d004f 100%);
+  border-radius: 9999px;
+  text-decoration: none !important;
+  box-shadow: 0 8px 18px rgba(247,0,140,0.28);
+  transition: transform .18s ease, filter .18s ease;
+}
+.archive-content .seiseki a::before {
+  content: "";
+  width: 13px; height: 15px; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>") center/contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>") center/contain no-repeat;
+}
+.archive-content .seiseki a:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+/* ランキング結果リスト */
+.archive-content ul.rankarchive {
+  list-style: none; padding: 0; margin: 16px 0 24px;
+  display: grid; gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .archive-content ul.rankarchive { grid-template-columns: repeat(2, 1fr); }
+}
+.archive-content ul.rankarchive li {
+  position: relative;
+  padding: 14px 16px 14px 64px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 14px; line-height: 1.55;
+  color: #475569;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.archive-content ul.rankarchive li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(15,23,42,0.08);
+}
+.archive-content ul.rankarchive li::before {
+  content: "🏆";
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 50%, #d97706 100%);
+  border-radius: 12px;
+  font-size: 18px;
+  box-shadow: 0 6px 14px rgba(217,119,6,0.32);
+}
+.archive-content ul.rankarchive li i.social-icon { display: none; }
+.archive-content ul.rankarchive li strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #0e7490;
+  margin-bottom: 4px;
+}
+.archive-content ul.rankarchive li br { display: none; }
+
+/* 歴代記録 (.kakokiroku) — 年度ごとのカード見出し + 赤PDFボタン群 */
+.archive-content .kakokiroku h4 {
+  position: relative;
+  margin: 28px 0 12px;
+  padding: 12px 22px 12px 30px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0e7490 100%);
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(15,23,42,0.10);
+}
+.archive-content .kakokiroku h4 strong { font-weight: 900; color: #fff; }
+.archive-content .kakokiroku h4::before {
+  content: ""; position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%); width: 4px; height: 60%;
+  background: #06b6d4; border-radius: 2px;
+}
+.archive-content .kakokiroku h4:first-child { margin-top: 0; }
+
+/* h4 直後の <p>（PDFボタン群）を flex で並べる */
+.archive-content .kakokiroku h4 + p {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin: 0 0 18px;
+  padding: 0 4px;
+}
+.archive-content .kakokiroku h4 + p a {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+  color: #fff !important;
+  background: linear-gradient(135deg, #F7008C 0%, #c8006f 60%, #8d004f 100%);
+  border-radius: 9999px;
+  text-decoration: none !important;
+  box-shadow: 0 6px 14px rgba(247,0,140,0.25);
+  transition: transform .18s ease, filter .18s ease;
+}
+.archive-content .kakokiroku h4 + p a::before {
+  content: "";
+  width: 12px; height: 14px; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>") center/contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>") center/contain no-repeat;
+}
+.archive-content .kakokiroku h4 + p a:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+/* ギャラリー（2017-2018 等） */
+.archive-content .gallery {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 18px 0;
+}
+@media (min-width: 640px) {
+  .archive-content .gallery.gallery-columns-2 { grid-template-columns: repeat(2, 1fr); }
+  .archive-content .gallery.gallery-columns-3 { grid-template-columns: repeat(3, 1fr); }
+  .archive-content .gallery.gallery-columns-4 { grid-template-columns: repeat(4, 1fr); }
+}
+.archive-content .gallery .gallery-item { margin: 0; text-align: center; }
+.archive-content .gallery .gallery-item img {
+  width: 100%; height: auto; margin: 0 auto;
+}
+.archive-content .gallery figcaption {
+  margin-top: 6px;
+  font-size: 12px; font-weight: 700; color: #475569;
+}
+
+.archive-content a.btn,
+.archive-content a.btn-info {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 26px;
+  font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
+  color: #fff !important;
+  background: linear-gradient(135deg, #F7008C 0%, #c8006f 60%, #8d004f 100%);
+  border-radius: 9999px;
+  border: none;
+  text-decoration: none !important;
+  box-shadow: 0 10px 22px rgba(247,0,140,0.32), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.archive-content a.btn::before,
+.archive-content a.btn-info::before {
+  content: "";
+  width: 14px; height: 16px; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>") center/contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg>") center/contain no-repeat;
+}
+.archive-content a.btn:hover,
+.archive-content a.btn-info:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 28px rgba(247,0,140,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+/* lightbox */
+.lightbox-bg { background: rgba(2,6,23,0.92); backdrop-filter: blur(8px); }
+
+/* タブ */
+.tab-btn { transition: all .2s ease; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+  <div class="max-w-[960px] mx-auto px-4 md:px-6 py-12"
+    x-data="archivesApp()"
+    x-init="init({{ slugs_json|raw }})"
+    x-cloak>
+
+    {# ========== ページヘッダー ========== #}
+    <div class="mb-10">
+      <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-700 mb-2">Archives</div>
+      <h1 class="text-[32px] md:text-[44px] font-black tracking-[-0.04em] text-slate-950 leading-tight">
+        過去アーカイブ
+        <span class="ml-3 text-[14px] md:text-[16px] font-bold tracking-normal text-slate-400 align-middle">
+          歴代シーズン記録
+        </span>
+      </h1>
+      <p class="mt-3 text-[13px] text-slate-500">過去シーズンのリーグ戦結果・対戦成績表のアーカイブです。</p>
+    </div>
+
+    {% if seasons|length == 0 %}
+      <div class="text-center text-slate-400 py-20 border border-dashed border-slate-200 rounded-2xl bg-white">
+        アーカイブデータがありません。
+      </div>
+    {% else %}
+
+    {# ========== シーズンタブ ========== #}
+    <div class="sticky top-16 z-30 bg-slate-50/95 backdrop-blur -mx-4 md:-mx-6 px-4 md:px-6 py-3 mb-8 border-b border-slate-200">
+      {# モバイル：横スクロール（1行・スワイプ） / PC：折り返しで全表示 #}
+      <div class="flex gap-2 flex-nowrap overflow-x-auto scrollbar-hide md:flex-wrap md:overflow-visible -mx-1 px-1" data-drag-scroll>
+        {% for s in seasons %}
+        <button
+          type="button"
+          @click="active = '{{ s.slug }}'"
+          :class="active === '{{ s.slug }}'
+            ? 'bg-slate-950 text-white border-slate-950 shadow-md'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-950'"
+          class="tab-btn flex-shrink-0 rounded-full border px-4 py-2 text-[13px] font-black tracking-[-0.01em] whitespace-nowrap">
+          {{ s.tab_label|default(s.slug) }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# ========== タブ本体 ========== #}
+    {% for s in seasons %}
+    <article x-show="active === '{{ s.slug }}'"
+      x-transition:enter="transition ease-out duration-300"
+      x-transition:enter-start="opacity-0 translate-y-2"
+      x-transition:enter-end="opacity-100 translate-y-0"
+      class="space-y-8">
+
+      {# ヘッダーカード #}
+      <div class="rounded-[20px] border border-slate-200 bg-white shadow-sm overflow-hidden">
+        {% if s.eyecatch %}
+        <div class="h-32 md:h-40 w-full overflow-hidden relative">
+          <img src="{{ s.eyecatch }}" alt="" class="w-full h-full object-cover opacity-90"
+            @click="openLightbox('{{ s.eyecatch }}')">
+          <div class="absolute inset-0 bg-gradient-to-t from-white via-white/30 to-transparent"></div>
+        </div>
+        {% else %}
+        <div class="h-20 w-full bg-gradient-to-r from-cyan-500/30 via-cyan-300/20 to-slate-200/40"></div>
+        {% endif %}
+        <div class="px-5 py-5 md:px-8 md:py-6">
+          <div class="text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-700 mb-2">{{ s.slug == 'legacy' ? 'League History' : 'Season ' ~ s.slug }}</div>
+          <h2 class="text-[22px] md:text-[28px] font-black tracking-[-0.03em] text-slate-950 leading-tight">{{ s.title }}</h2>
+          {% if s.date %}
+          <div class="mt-2 text-[12px] text-slate-400 font-medium">公開日: {{ s.date|slice(0,10) }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      {# 本文 #}
+      <div class="rounded-[20px] border border-slate-200 bg-white shadow-sm px-5 py-6 md:px-10 md:py-10">
+        <div class="archive-content" data-archive-content>
+          {{ s.content_html|raw }}
+        </div>
+      </div>
+
+    </article>
+    {% endfor %}
+
+    {% endif %}
+
+    {# ========== Lightbox ========== #}
+    <div x-show="lightboxSrc"
+      x-transition.opacity
+      @click="closeLightbox()"
+      @keydown.escape.window="closeLightbox()"
+      class="fixed inset-0 z-[100] flex items-center justify-center p-4 lightbox-bg cursor-zoom-out"
+      style="display:none;">
+      <button type="button" @click.stop="closeLightbox()"
+        class="absolute top-4 right-4 md:top-6 md:right-6 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" class="w-5 h-5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <img :src="lightboxSrc" alt=""
+        @click.stop
+        class="max-h-[88vh] max-w-[94vw] object-contain rounded-xl shadow-2xl">
+    </div>
+
+  </div>
+</div>
+
+<script>
+function archivesApp() {
+  return {
+    active: '',
+    lightboxSrc: '',
+    init(slugs) {
+      slugs = slugs || [];
+      // URL hash 対応（例: #2023-2024）
+      const hash = (location.hash || '').replace(/^#/, '');
+      this.active = (hash && slugs.includes(hash)) ? hash : (slugs[0] || '');
+
+      this.$watch('active', (slug) => {
+        if (history.replaceState) history.replaceState(null, '', '#' + slug);
+        // タブ切り替え時は本文先頭にスクロール
+        window.scrollTo({ top: Math.max(0, (document.querySelector('.archive-content')?.offsetTop ?? 0) - 200), behavior: 'smooth' });
+      });
+
+      // 本文中の画像クリックでライトボックス
+      document.querySelectorAll('[data-archive-content]').forEach(root => {
+        root.addEventListener('click', (e) => {
+          const a = e.target.closest('a');
+          // <a> の中の <img> を直接ライトボックス化（リンク遷移を抑止）
+          if (a && a.querySelector('img')) {
+            e.preventDefault();
+            const href = a.getAttribute('href') || '';
+            const img  = a.querySelector('img');
+            // .pdf 等は通常リンク扱い（ボタン化済みでない場合に備えて）
+            if (/\.pdf(\?|$)/i.test(href)) { window.open(href, '_blank', 'noopener'); return; }
+            this.openLightbox(href || img.getAttribute('src'));
+            return;
+          }
+          if (e.target.tagName === 'IMG') {
+            this.openLightbox(e.target.getAttribute('src'));
+          }
+        });
+      });
+    },
+    openLightbox(src) {
+      if (!src) return;
+      this.lightboxSrc = src;
+      document.body.style.overflow = 'hidden';
+    },
+    closeLightbox() {
+      this.lightboxSrc = '';
+      document.body.style.overflow = '';
+    },
+  };
+}
+
+// data-drag-scroll 共通ハンドラ
+(function () {
+  const init = (el) => {
+    let isDown = false, moved = false, startX = 0, startScroll = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (e.button !== 0) return;
+      isDown = true; moved = false;
+      startX = e.clientX; startScroll = el.scrollLeft;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!isDown) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 4) {
+        moved = true;
+        el.classList.add('is-dragging');
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (moved) el.scrollLeft = startScroll - dx;
+    });
+    const end = (e) => {
+      if (!isDown) return;
+      isDown = false;
+      if (moved) {
+        el.classList.remove('is-dragging');
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
+    el.addEventListener('click', (e) => {
+      if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+    }, true);
+    el.addEventListener('wheel', (e) => {
+      if (e.deltaY === 0) return;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      el.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }, { passive: false });
+  };
+  document.querySelectorAll('[data-drag-scroll]').forEach(init);
+})();
+</script>
+{% endblock %}

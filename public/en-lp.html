@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nagagutsu Ice Hockey — The World's Only Rubber-Boot Ice Sport | Akita, Japan</title>
+  <meta name="description" content="Nagagutsu Ice Hockey is a unique winter sport played in rubber boots on real ice. Born in Japan in 1978. No skates required. Anyone can be a hero on ice.">
+  <meta property="og:title" content="Nagagutsu Ice Hockey — You Don't Need Skates to Be a Hero on Ice">
+  <meta property="og:description" content="The world's only ice hockey played in rubber boots. Akita, Japan. Est. 1987. Not yet seen anywhere else on Earth.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    :root { --nagaho-pink: #F7008C; --nagaho-pink-2: #FF42A5; }
+    .hero-bg {
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 40%, #0c1929 100%);
+    }
+    .ice-pattern {
+      background-image: radial-gradient(circle, rgba(148,218,255,0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .cyan-line {
+      background: linear-gradient(90deg, transparent, #22d3ee, #3b82f6, transparent);
+      height: 1px;
+    }
+    .comparison-highlight {
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 0 4px rgba(34,211,238,0.08), 0 18px 50px rgba(15,23,42,0.10);
+    }
+    [x-cloak] { display: none !important; }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['system-ui', '-apple-system', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#F4F8FC] font-sans antialiased text-slate-950">
+
+  <!-- ═══════════════════════ NAV ═══════════════════════ -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/80">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8 h-14 flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-2.5">
+        <span class="w-7 h-7 rounded-[6px] bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+        </span>
+        <span class="font-black tracking-[-0.03em] text-[15px] text-slate-950">NAGAGUTSU HOCKEY</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6">
+        <a href="#about" class="text-[13px] font-semibold text-slate-600 hover:text-cyan-700 transition">About</a>
+        <a href="#compare" class="text-[13px] font-semibold text-slate-600 hover:text-cyan-700 transition">vs Hockey</a>
+        <a href="#rules" class="text-[13px] font-semibold text-slate-600 hover:text-cyan-700 transition">The Rules</a>
+        <a href="#faq" class="text-[13px] font-semibold text-slate-600 hover:text-cyan-700 transition">FAQ</a>
+        <a href="/contact/" class="px-4 py-1.5 rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] text-white text-[13px] font-bold shadow-[0_8px_20px_rgba(247,0,140,0.30)] hover:-translate-y-0.5 transition">Contact Us</a>
+      </nav>
+      <a href="/contact/" class="md:hidden px-3.5 py-1.5 rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] text-white text-[12px] font-bold">Contact</a>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ HERO ═══════════════════════ -->
+  <section id="hero" class="relative min-h-screen flex items-center hero-bg overflow-hidden pt-14">
+    <!-- Hero background video -->
+    <video autoplay muted loop playsinline
+      class="absolute inset-0 w-full h-full object-cover opacity-30"
+      aria-hidden="true">
+      <source src="http://localhost:8888/mina_claude/public/uploads/2026/05/655942a7-159f-41e8-b6bf-e85e33602314.mp4" type="video/mp4">
+      <source src="http://localhost:8888/mina_claude/public/uploads/2026/05/e9557851-f6f0-4384-8137-d547bbbac0ca.mp4" type="video/mp4">
+      <source src="http://localhost:8888/mina_claude/public/uploads/2026/05/88302049-6e0b-45f0-b41f-0e3a482957c8.mp4" type="video/mp4">
+    </video>
+    <!-- Ice pattern overlay -->
+    <div class="absolute inset-0 ice-pattern opacity-100"></div>
+    <!-- Watermark -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+      <span class="text-white/[0.04] font-black text-[22vw] leading-none tracking-[-0.06em] whitespace-nowrap">NAGAHO</span>
+    </div>
+    <!-- Cyan glow accent -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-cyan-500/5 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8 py-24">
+      <div class="max-w-3xl">
+        <!-- Float badges -->
+        <div class="flex flex-wrap gap-3 mb-8">
+          <span class="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-[10px] px-3.5 py-1.5 text-white/90 text-[12px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 inline-block"></span>
+            Est. 1987 in Akita
+          </span>
+          <span class="inline-flex items-center gap-1.5 bg-[#F7008C]/20 backdrop-blur-sm border border-[#F7008C]/40 rounded-[10px] px-3.5 py-1.5 text-[#FF42A5] text-[12px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#F7008C] inline-block"></span>
+            0 Countries Outside Japan
+          </span>
+        </div>
+
+        <!-- Eyebrow -->
+        <p class="font-bold uppercase tracking-[0.22em] text-cyan-400/80 text-[11px] mb-4">WORLD'S FIRST · AKITA, JAPAN</p>
+
+        <!-- Hero title -->
+        <h1 class="font-black tracking-[-0.05em] text-white leading-[0.95] mb-6" style="font-size: clamp(42px, 7vw, 74px);">
+          YOU DON'T NEED<br class="hidden sm:block"> SKATES TO BE<br class="hidden sm:block"> A HERO ON ICE.
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="text-slate-300 text-[16px] md:text-[18px] leading-7 max-w-xl mb-10">
+          Nagagutsu Ice Hockey is a one-of-a-kind winter sport played in <strong class="text-white">rubber boots</strong> on real ice. Born in Japan. <span class="text-cyan-400 font-semibold">Not yet seen anywhere else on Earth.</span>
+        </p>
+
+        <!-- CTAs -->
+        <div class="flex flex-wrap gap-3">
+          <a href="/contact/" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] text-white font-bold text-[15px] shadow-[0_16px_36px_rgba(247,0,140,0.36)] hover:-translate-y-0.5 transition">
+            Contact Us / Join
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+          </a>
+          <a href="#about" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-[10px] bg-white/10 backdrop-blur-sm border border-white/20 text-white font-bold text-[15px] hover:-translate-y-0.5 transition">
+            Learn the Rules
+          </a>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="mt-16 flex items-center gap-2 text-slate-500">
+          <div class="w-5 h-8 border-2 border-slate-600 rounded-full flex items-start justify-center pt-1.5">
+            <div class="w-1 h-2 bg-slate-500 rounded-full animate-bounce"></div>
+          </div>
+          <span class="text-[11px] uppercase tracking-[0.2em] font-bold">Scroll to explore</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="cyan-line"></div>
+
+  <!-- ═══════════════════════ ABOUT ═══════════════════════ -->
+  <section id="about" class="py-20 md:py-28 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <!-- Text left -->
+        <div>
+          <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[11px] mb-3">ABOUT THE SPORT</p>
+          <h2 class="font-black tracking-[-0.03em] text-slate-950 text-[28px] md:text-[36px] leading-tight mb-5">
+            Ice Hockey.<br>Rubber Boots.<br>No Skates.
+          </h2>
+          <p class="text-slate-600 leading-7 text-[15px] mb-4">
+            Born in 1978 in Kushiro, Hokkaido, Nagagutsu Hockey takes the energy of ice hockey and strips away the one thing that keeps most people off the ice — skates. Players wear ordinary rubber boots, use a stick, and chase a soft no-puncture ball instead of a puck.
+          </p>
+          <p class="text-slate-600 leading-7 text-[15px] mb-4">
+            The Akita Nagagutsu Hockey Federation was founded in 1987. Since then, an official winter league with standings, ranked players, and championship seasons has run every year. It's competitive. It's strategic. And it is completely unique to Japan.
+          </p>
+          <p class="text-slate-950 font-semibold text-[16px] italic border-l-4 border-cyan-400 pl-4 mt-6">
+            "It looks funny. It plays like chess on ice. And once you try it, you're hooked."
+          </p>
+        </div>
+
+        <!-- Visual right column: photo + stats -->
+        <div class="relative flex flex-col gap-4">
+          <!-- Photo -->
+          <div class="rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.10)] relative" style="aspect-ratio:4/3;">
+            <img
+              src="assets/images/IMG_5158.webp"
+              alt="Ice hockey players competing on the rink"
+              class="w-full h-full object-cover"
+              loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/10 to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4">
+              <p class="text-white/60 text-[10px] font-bold uppercase tracking-[0.22em] mb-0.5">Akita, Japan</p>
+              <p class="text-white font-black text-[15px] tracking-[-0.03em] leading-snug">Real ice. Real league.<br>Real competition.</p>
+            </div>
+          </div>
+          <!-- Stats card (compact) -->
+          <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-5 relative overflow-hidden">
+            <div class="absolute right-3 top-1 text-[52px] font-black text-slate-100 leading-none select-none pointer-events-none">長靴</div>
+            <div class="relative z-10">
+              <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[10px] mb-4">BY THE NUMBERS</p>
+              <div class="grid grid-cols-4 gap-3">
+                <div>
+                  <div class="text-[26px] font-black tracking-[-0.06em] text-slate-950 leading-none">1978</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.08em] mt-1">Founded</div>
+                </div>
+                <div>
+                  <div class="text-[26px] font-black tracking-[-0.06em] bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-transparent leading-none">8</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.08em] mt-1">Per Team</div>
+                </div>
+                <div>
+                  <div class="text-[26px] font-black tracking-[-0.06em] text-slate-950 leading-none">10</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.08em] mt-1">Minutes</div>
+                </div>
+                <div>
+                  <div class="text-[26px] font-black tracking-[-0.06em] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] bg-clip-text text-transparent leading-none">0</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.08em] mt-1">Outside JP</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#F7008C] flex-shrink-0"></span>
+                <span class="text-[12px] text-slate-600 font-semibold">The world hasn't discovered this yet. You have.</span>
+              </div>
+            </div>
+          </div>
+          <!-- Floating accent -->
+          <div class="absolute -top-3 -right-3 w-20 h-20 rounded-[10px] bg-gradient-to-br from-cyan-400 to-blue-600 opacity-10 blur-sm pointer-events-none"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="cyan-line"></div>
+
+  <!-- ═══════════════════════ COMPARISON ═══════════════════════ -->
+  <section id="compare" class="py-20 md:py-28 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="text-center mb-12">
+        <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[11px] mb-3">VS OTHER HOCKEY SPORTS</p>
+        <h2 class="font-black tracking-[-0.03em] text-slate-950 text-[28px] md:text-[36px] leading-tight">
+          Same Ice.<br class="sm:hidden"> Completely Different Game.
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <!-- Ice Hockey -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6">
+          <div class="mb-5">
+            <p class="font-bold uppercase tracking-[0.22em] text-slate-400 text-[10px] mb-1">TRADITIONAL</p>
+            <h3 class="font-black text-[20px] tracking-[-0.03em] text-slate-950">Ice Hockey</h3>
+          </div>
+          <div class="space-y-4">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Footwear</span>
+              <span class="text-[14px] font-semibold text-slate-700">Skate blades</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Equipment Cost</span>
+              <span class="text-[14px] font-semibold text-slate-700">High</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Learning Curve</span>
+              <span class="text-[14px] font-semibold text-slate-700">High — skating required</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Physicality</span>
+              <span class="text-[14px] font-semibold text-slate-700">Very intense</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Gender Inclusion</span>
+              <span class="text-[14px] font-semibold text-slate-700">Separate leagues</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Availability</span>
+              <span class="text-[14px] font-semibold text-slate-700">Worldwide</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Hockey -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6">
+          <div class="mb-5">
+            <p class="font-bold uppercase tracking-[0.22em] text-slate-400 text-[10px] mb-1">ALTERNATIVE</p>
+            <h3 class="font-black text-[20px] tracking-[-0.03em] text-slate-950">Inline Hockey</h3>
+          </div>
+          <div class="space-y-4">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Footwear</span>
+              <span class="text-[14px] font-semibold text-slate-700">Inline wheels</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Equipment Cost</span>
+              <span class="text-[14px] font-semibold text-slate-700">Medium</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Learning Curve</span>
+              <span class="text-[14px] font-semibold text-slate-700">Medium</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Physicality</span>
+              <span class="text-[14px] font-semibold text-slate-700">Intense</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Gender Inclusion</span>
+              <span class="text-[14px] font-semibold text-slate-700">Separate leagues</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">Availability</span>
+              <span class="text-[14px] font-semibold text-slate-700">Worldwide</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nagagutsu — HIGHLIGHTED -->
+        <div class="comparison-highlight bg-white rounded-[10px] p-6 relative overflow-hidden">
+          <!-- Top accent bar -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-blue-600 rounded-t-[10px]"></div>
+          <div class="mb-5">
+            <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[10px] mb-1">WORLD'S ONLY</p>
+            <h3 class="font-black text-[20px] tracking-[-0.03em] bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">Nagagutsu Hockey</h3>
+          </div>
+          <div class="space-y-4">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-cyan-600/70">Footwear</span>
+              <span class="text-[14px] font-bold text-slate-950">Rubber boots 🥾</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-cyan-600/70">Equipment Cost</span>
+              <span class="text-[14px] font-bold text-slate-950">Low</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-cyan-600/70">Learning Curve</span>
+              <span class="text-[14px] font-bold text-slate-950">Anyone can start</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-cyan-600/70">Physicality</span>
+              <span class="text-[14px] font-bold text-slate-950">Balanced — strength ≠ advantage</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-cyan-600/70">Gender Inclusion</span>
+              <span class="text-[14px] font-bold text-slate-950">Unified + special rule for women/youth</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-[0.15em] text-cyan-600/70">Availability</span>
+              <span class="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#F7008C]">
+                JAPAN ONLY (currently)
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ PHOTO BANNER ═══════════════════════ -->
+  <section class="relative overflow-hidden" style="height:400px;">
+    <img
+      src="assets/images/IMG_5253.webp"
+      alt="Ice hockey players in intense action on the rink"
+      class="absolute inset-0 w-full h-full object-cover object-center"
+      loading="lazy">
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-transparent"></div>
+    <div class="absolute inset-0 ice-pattern opacity-30"></div>
+    <div class="relative z-10 h-full flex items-center max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="max-w-lg">
+        <p class="font-bold uppercase tracking-[0.22em] text-cyan-400/80 text-[11px] mb-3">ON THE ICE</p>
+        <h2 class="font-black tracking-[-0.05em] text-white leading-[0.95] mb-4" style="font-size: clamp(28px, 4vw, 48px);">
+          The Chaos Is<br>the Strategy.
+        </h2>
+        <p class="text-slate-300 text-[15px] leading-7 max-w-sm">
+          When nobody can fully stop where they're going, the team that reads the ice best always wins. That's Nagagutsu.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="cyan-line"></div>
+
+  <!-- ═══════════════════════ FUN POINTS ═══════════════════════ -->
+  <section id="difference" class="py-20 md:py-28 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="text-center mb-12">
+        <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[11px] mb-3">THE NAGAGUTSU DIFFERENCE</p>
+        <h2 class="font-black tracking-[-0.03em] text-slate-950 text-[28px] md:text-[36px] leading-tight">
+          You Can Run.<br class="sm:hidden"> You Can't Stop.
+        </h2>
+        <p class="mt-4 text-slate-600 text-[15px] max-w-xl mx-auto leading-7">
+          Rubber boots on ice create physics that no other sport can replicate. This is where the game lives.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Card 1 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 hover:-translate-y-0.5 transition">
+          <div class="w-10 h-10 rounded-[10px] bg-cyan-50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h3 class="font-black tracking-[-0.03em] text-[17px] text-slate-950 mb-2">Run All You Want</h3>
+          <p class="text-slate-600 text-[14px] leading-6">The faster you go, the harder it is to stop. Ice physics rule everything. Momentum is your best friend — and your worst enemy.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 hover:-translate-y-0.5 transition">
+          <div class="w-10 h-10 rounded-[10px] bg-cyan-50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+          </div>
+          <h3 class="font-black tracking-[-0.03em] text-[17px] text-slate-950 mb-2">Size Doesn't Matter</h3>
+          <p class="text-slate-600 text-[14px] leading-6">Big and fast? You'll still slide past the ball. On this ice, tactics, reading the play, and positioning win over raw power.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 hover:-translate-y-0.5 transition">
+          <div class="w-10 h-10 rounded-[10px] bg-cyan-50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+          </div>
+          <h3 class="font-black tracking-[-0.03em] text-[17px] text-slate-950 mb-2">Beginners Score Goals</h3>
+          <p class="text-slate-600 text-[14px] leading-6">Veterans and first-timers compete on surprisingly even ground. That chaos is a feature, not a bug. First-game goals happen all the time.</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 hover:-translate-y-0.5 transition">
+          <div class="w-10 h-10 rounded-[10px] bg-[#F7008C]/10 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-[#F7008C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="font-black tracking-[-0.03em] text-[17px] text-slate-950 mb-2">10 Minutes, Full Exhaustion</h3>
+          <p class="text-slate-600 text-[14px] leading-6">Matches are short. Your lungs won't know that. Bracing yourself on ice for 10 minutes straight is a full-body workout in disguise.</p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 hover:-translate-y-0.5 transition">
+          <div class="w-10 h-10 rounded-[10px] bg-cyan-50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
+          </div>
+          <h3 class="font-black tracking-[-0.03em] text-[17px] text-slate-950 mb-2">Team Over Individual</h3>
+          <p class="text-slate-600 text-[14px] leading-6">No lone wolf wins on this ice. Positioning, passing, calling out — every person on the team matters every second of the match.</p>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 hover:-translate-y-0.5 transition">
+          <div class="w-10 h-10 rounded-[10px] bg-[#F7008C]/10 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-[#F7008C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z"/></svg>
+          </div>
+          <h3 class="font-black tracking-[-0.03em] text-[17px] text-slate-950 mb-2">Falling Is Part of It</h3>
+          <p class="text-slate-600 text-[14px] leading-6">A full-effort fall on the ice gets cheers, not laughs. Everyone's been there. It's that kind of sport — honest, physical, and human.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="cyan-line"></div>
+
+  <!-- ═══════════════════════ AKITA SPECIAL RULE ═══════════════════════ -->
+  <section id="rules" class="py-20 md:py-28 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="grid md:grid-cols-2 gap-12 lg:gap-20 items-start">
+        <!-- Left column -->
+        <div>
+          <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[11px] mb-3">AKITA SPECIAL RULE</p>
+          <h2 class="font-black tracking-[-0.03em] text-slate-950 text-[28px] md:text-[36px] leading-tight mb-5">
+            Women &amp; Youth Are Strategic Advantages.
+          </h2>
+          <p class="text-slate-600 leading-7 text-[15px] mb-5">
+            Strength alone won't win here. Reading the ice, smart positioning, and teamwork matter more. This is why Nagagutsu Hockey welcomes players of any age or gender — and means it.
+          </p>
+          <p class="text-slate-600 leading-7 text-[15px]">
+            Nagagutsu Hockey doesn't just tolerate diversity on the ice. It builds it into the rulebook in a way that makes every player — regardless of age or gender — a genuine strategic asset.
+          </p>
+        </div>
+        <!-- Callout right -->
+        <div>
+          <!-- Photo -->
+          <div class="rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.08)] mb-5 relative" style="aspect-ratio:16/9;">
+            <img
+              src="assets/images/IMG_5164.webp"
+              alt="Ice hockey team celebrating a goal together"
+              class="w-full h-full object-cover"
+              loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-cyan-950/50 via-transparent to-transparent"></div>
+            <div class="absolute bottom-3 left-4">
+              <span class="inline-flex items-center gap-1.5 bg-cyan-500/20 backdrop-blur-sm border border-cyan-400/30 rounded-[8px] px-2.5 py-1 text-cyan-200 text-[11px] font-bold uppercase tracking-[0.15em]">
+                Akita League · Est. 1987
+              </span>
+            </div>
+          </div>
+          <div class="bg-cyan-50 border border-cyan-200 border-l-4 border-l-cyan-500 rounded-[10px] p-6 mb-5">
+            <p class="font-bold uppercase tracking-[0.18em] text-cyan-700 text-[10px] mb-3">AKITA LEAGUE RULE</p>
+            <p class="text-slate-800 text-[15px] leading-7">
+              If a team fields <strong>2 or more women or players under junior high school age as forwards</strong>, they may field a <strong>9th player</strong> (also a forward) — expanding the standard 8-person roster.
+            </p>
+            <p class="text-slate-600 text-[14px] leading-6 mt-3">
+              This isn't just inclusion. It's a <strong class="text-cyan-700">tactical rule</strong> that reshapes team strategy. Your lineup becomes a weapon.
+            </p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-5">
+            <div class="flex gap-3 items-start">
+              <div class="w-8 h-8 rounded-[8px] bg-gradient-to-br from-[#F7008C] to-[#FF42A5] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <p class="text-slate-600 text-[14px] leading-6">No sport in the world makes women and youth players an <strong class="text-slate-950">arithmetic advantage</strong> in competitive league play. Nagagutsu does.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="cyan-line"></div>
+
+  <!-- ═══════════════════════ ANY AGE ═══════════════════════ -->
+  <section id="access" class="py-20 md:py-28 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="text-center mb-12">
+        <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[11px] mb-3">ANY AGE. ANY BACKGROUND.</p>
+        <h2 class="font-black tracking-[-0.03em] text-slate-950 text-[28px] md:text-[36px] leading-tight">
+          The Ice Is the Great Equalizer.
+        </h2>
+      </div>
+
+      <div class="space-y-5 max-w-3xl mx-auto">
+        <!-- Row 1 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 flex gap-5 items-start hover:-translate-y-0.5 transition">
+          <div class="w-12 h-12 rounded-[10px] bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-black tracking-[-0.03em] text-[18px] text-slate-950 mb-1.5">Start at Any Age</h3>
+            <p class="text-slate-600 text-[14px] leading-6">Most current players started as adults. No skating background required. No childhood training necessary. The ice levels the field from the very first step.</p>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 flex gap-5 items-start hover:-translate-y-0.5 transition">
+          <div class="w-12 h-12 rounded-[10px] bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-black tracking-[-0.03em] text-[18px] text-slate-950 mb-1.5">Low Equipment Cost</h3>
+            <p class="text-slate-600 text-[14px] leading-6">No skate blades. No expensive boards. A pair of rubber boots and basic protective gear is all you need. For trial sessions, protective gear and sticks are available to borrow.</p>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_18px_50px_rgba(15,23,42,0.08)] p-6 flex gap-5 items-start hover:-translate-y-0.5 transition">
+          <div class="w-12 h-12 rounded-[10px] bg-gradient-to-br from-[#F7008C] to-[#FF42A5] flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 21v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21m0 0h4.5V3.545M12.75 21h7.5V10.75M2.25 21h1.5m18 0h-18M2.25 9l4.5-1.636M18.75 3l-1.5.545m0 6.205l3 1m1.5.5l-1.5-.5M6.75 7.364V3h-3v18m3-13.636l10.5-3.819"/></svg>
+          </div>
+          <div>
+            <h3 class="font-black tracking-[-0.03em] text-[18px] text-slate-950 mb-1.5">An Open Door, Not a Gate</h3>
+            <p class="text-slate-600 text-[14px] leading-6">Nagagutsu Hockey has always been a community sport. Show up curious. Leave as a team member. The Akita league has welcomed players of all backgrounds since 1987.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="cyan-line"></div>
+
+  <!-- ═══════════════════════ EQUIPMENT ═══════════════════════ -->
+  <section id="gear" class="py-20 md:py-28 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="text-center mb-12">
+        <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[11px] mb-3">GEAR UP</p>
+        <h2 class="font-black tracking-[-0.03em] text-slate-950 text-[28px] md:text-[36px] leading-tight">
+          Simpler Than You Think.
+        </h2>
+        <p class="mt-4 text-slate-600 text-[15px] max-w-lg mx-auto leading-7">No skates. No expensive setup. Here's everything you need to step onto the ice.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <!-- Gear items -->
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 flex items-center gap-3 hover:-translate-y-0.5 transition shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-50 flex items-center justify-center flex-shrink-0 text-lg">🥾</div>
+          <div>
+            <div class="font-bold text-slate-950 text-[14px]">Rubber Boots</div>
+            <div class="text-slate-500 text-[11px]">No spikes or cleats</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 flex items-center gap-3 hover:-translate-y-0.5 transition shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-50 flex items-center justify-center flex-shrink-0 text-lg">⛑️</div>
+          <div>
+            <div class="font-bold text-slate-950 text-[14px]">Helmet</div>
+            <div class="text-slate-500 text-[11px]">Safety first</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 flex items-center gap-3 hover:-translate-y-0.5 transition shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-50 flex items-center justify-center flex-shrink-0 text-lg">🦺</div>
+          <div>
+            <div class="font-bold text-slate-950 text-[14px]">Elbow Pads</div>
+            <div class="text-slate-500 text-[11px]">Impact protection</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 flex items-center gap-3 hover:-translate-y-0.5 transition shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-50 flex items-center justify-center flex-shrink-0 text-lg">🛡️</div>
+          <div>
+            <div class="font-bold text-slate-950 text-[14px]">Knee Pads</div>
+            <div class="text-slate-500 text-[11px]">Falls happen</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 flex items-center gap-3 hover:-translate-y-0.5 transition shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-50 flex items-center justify-center flex-shrink-0 text-lg">🧤</div>
+          <div>
+            <div class="font-bold text-slate-950 text-[14px]">Gloves</div>
+            <div class="text-slate-500 text-[11px]">Hand protection</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 flex items-center gap-3 hover:-translate-y-0.5 transition shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-50 flex items-center justify-center flex-shrink-0 text-lg">🏑</div>
+          <div>
+            <div class="font-bold text-slate-950 text-[14px]">Stick</div>
+            <div class="text-slate-500 text-[11px]">Your main tool</div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 flex items-center gap-3 hover:-translate-y-0.5 transition shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-50 flex items-center justify-center flex-shrink-0 text-lg">⚪</div>
+          <div>
+            <div class="font-bold text-slate-950 text-[14px]">No-Puncture Ball</div>
+            <div class="text-slate-500 text-[11px]">Not a puck</div>
+          </div>
+        </div>
+        <div class="bg-cyan-50 border border-cyan-200 rounded-[10px] p-4 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-[8px] bg-cyan-100 flex items-center justify-center flex-shrink-0 text-lg">💡</div>
+          <div>
+            <div class="font-bold text-cyan-800 text-[13px]">Most can be borrowed</div>
+            <div class="text-cyan-600 text-[11px]">For trial sessions</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-slate-500 text-[13px] leading-6">
+        Protective gear and sticks are available to borrow for trial sessions. <a href="/contact/" class="text-cyan-700 font-semibold hover:text-cyan-800 transition">Contact us before visiting →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ PHOTO GALLERY ═══════════════════════ -->
+  <section class="py-12 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+        <!-- Photo 1 -->
+        <div class="rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.08)]" style="aspect-ratio:3/4;">
+          <img
+            src="assets/images/IMG_5413.webp"
+            alt="Winter ice scene"
+            class="w-full h-full object-cover hover:scale-105 transition duration-700"
+            loading="lazy">
+        </div>
+        <!-- Photo 2 (taller, offset) -->
+        <div class="rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:-mt-6" style="aspect-ratio:3/4;">
+          <img
+            src="assets/images/IMG_5431.webp"
+            alt="Sports team cheering together"
+            class="w-full h-full object-cover hover:scale-105 transition duration-700"
+            loading="lazy">
+        </div>
+        <!-- Photo 3 -->
+        <div class="rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.08)]" style="aspect-ratio:3/4;">
+          <img
+            src="assets/images/IMG_5443.webp"
+            alt="Winter in Japan"
+            class="w-full h-full object-cover hover:scale-105 transition duration-700"
+            loading="lazy">
+        </div>
+      </div>
+      <p class="text-center text-slate-400 text-[11px] font-semibold uppercase tracking-[0.2em] mt-6">
+        Akita, Japan · Winter League Season
+      </p>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="cyan-line"></div>
+
+  <!-- ═══════════════════════ FAQ ═══════════════════════ -->
+  <section id="faq" class="py-20 md:py-28 bg-[#F4F8FC]">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8">
+      <div class="text-center mb-12">
+        <p class="font-bold uppercase tracking-[0.22em] text-cyan-700/80 text-[11px] mb-3">FAQ</p>
+        <h2 class="font-black tracking-[-0.03em] text-slate-950 text-[28px] md:text-[36px] leading-tight">Questions From Abroad</h2>
+      </div>
+
+      <div class="max-w-2xl mx-auto space-y-3" x-data="{ open: null }">
+        <!-- Q1 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+          <button @click="open = open === 1 ? null : 1" class="w-full flex items-center justify-between p-5 text-left">
+            <span class="font-bold text-[15px] text-slate-950">Do I need to know how to skate?</span>
+            <svg class="w-5 h-5 text-slate-400 flex-shrink-0 transition-transform" :class="open === 1 ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div x-show="open === 1" x-cloak class="px-5 pb-5">
+            <p class="text-slate-600 text-[14px] leading-7">No. That's the entire point. Nagagutsu Hockey is played in rubber boots — zero skating required. In fact, not being able to skate is practically the original design brief.</p>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+          <button @click="open = open === 2 ? null : 2" class="w-full flex items-center justify-between p-5 text-left">
+            <span class="font-bold text-[15px] text-slate-950">Can I visit and try it?</span>
+            <svg class="w-5 h-5 text-slate-400 flex-shrink-0 transition-transform" :class="open === 2 ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div x-show="open === 2" x-cloak class="px-5 pb-5">
+            <p class="text-slate-600 text-[14px] leading-7">Yes. We welcome visitors from abroad. Contact us to arrange a trial session and we'll set something up. Akita is beautiful in winter.</p>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+          <button @click="open = open === 3 ? null : 3" class="w-full flex items-center justify-between p-5 text-left">
+            <span class="font-bold text-[15px] text-slate-950">Is there an English-speaking contact?</span>
+            <svg class="w-5 h-5 text-slate-400 flex-shrink-0 transition-transform" :class="open === 3 ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div x-show="open === 3" x-cloak class="px-5 pb-5">
+            <p class="text-slate-600 text-[14px] leading-7">We'll do our best. Reach out via the contact form and we will respond in English. Language shouldn't be a barrier to stepping on the ice.</p>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+          <button @click="open = open === 4 ? null : 4" class="w-full flex items-center justify-between p-5 text-left">
+            <span class="font-bold text-[15px] text-slate-950">Could Nagagutsu Hockey come to my country?</span>
+            <svg class="w-5 h-5 text-slate-400 flex-shrink-0 transition-transform" :class="open === 4 ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div x-show="open === 4" x-cloak class="px-5 pb-5">
+            <p class="text-slate-600 text-[14px] leading-7">It hasn't yet. That counter above is still at zero. Maybe you'll be the one to bring it. We're open to conversations. <a href="/contact/" class="text-cyan-700 font-semibold hover:underline">Contact us.</a></p>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+          <button @click="open = open === 5 ? null : 5" class="w-full flex items-center justify-between p-5 text-left">
+            <span class="font-bold text-[15px] text-slate-950">Is this a serious competitive sport?</span>
+            <svg class="w-5 h-5 text-slate-400 flex-shrink-0 transition-transform" :class="open === 5 ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div x-show="open === 5" x-cloak class="px-5 pb-5">
+            <p class="text-slate-600 text-[14px] leading-7">Yes. There is an official league in Akita with seasons, standings, goal/assist rankings, and penalty shot records. It's genuinely competitive — just uniquely accessible to anyone willing to try.</p>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="bg-white border border-slate-200 rounded-[10px] shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+          <button @click="open = open === 6 ? null : 6" class="w-full flex items-center justify-between p-5 text-left">
+            <span class="font-bold text-[15px] text-slate-950">What should I wear to watch?</span>
+            <svg class="w-5 h-5 text-slate-400 flex-shrink-0 transition-transform" :class="open === 6 ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div x-show="open === 6" x-cloak class="px-5 pb-5">
+            <p class="text-slate-600 text-[14px] leading-7">Dress warm. It is an ice rink. Akita winters are real winters. Beyond that, bring enthusiasm — the energy is contagious even from the stands.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ FINAL CTA ═══════════════════════ -->
+  <section id="contact" class="relative bg-slate-950 overflow-hidden py-24 md:py-32">
+    <!-- Watermark -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+      <span class="text-white/[0.03] font-black leading-none tracking-[-0.06em]" style="font-size: 40vw;">0</span>
+    </div>
+    <!-- Glow -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div class="w-[500px] h-[300px] rounded-full bg-cyan-500/5 blur-3xl"></div>
+    </div>
+    <!-- Ice pattern -->
+    <div class="absolute inset-0 ice-pattern opacity-40"></div>
+
+    <div class="relative z-10 max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8 text-center">
+      <p class="font-bold uppercase tracking-[0.22em] text-cyan-400/80 text-[11px] mb-4">READY TO STEP ON THE ICE?</p>
+      <h2 class="font-black tracking-[-0.05em] text-white leading-[0.95] mb-6" style="font-size: clamp(32px, 5vw, 56px);">
+        Be Part of Something<br>That Doesn't Exist<br>Anywhere Else.
+      </h2>
+      <p class="text-slate-400 text-[16px] leading-7 max-w-xl mx-auto mb-10">
+        Nagagutsu Ice Hockey has been played in Akita, Japan since 1987. The rest of the world hasn't discovered it yet. Contact us to learn more, plan a visit, or explore bringing this sport to your community.
+      </p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="/contact/" class="inline-flex items-center gap-2 px-8 py-4 rounded-[10px] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] text-white font-bold text-[16px] shadow-[0_16px_36px_rgba(247,0,140,0.36)] hover:-translate-y-0.5 transition">
+          Contact Us
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+        </a>
+        <a href="https://www.instagram.com/nagaho.akita/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-8 py-4 rounded-[10px] bg-white/10 backdrop-blur-sm border border-white/20 text-white font-bold text-[16px] hover:-translate-y-0.5 transition">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          @nagaho.akita
+        </a>
+      </div>
+
+      <!-- Social proof -->
+      <div class="mt-16 flex flex-wrap items-center justify-center gap-8">
+        <div class="flex flex-col items-center">
+          <span class="text-[32px] font-black tracking-[-0.06em] text-white">1987</span>
+          <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Est. in Akita</span>
+        </div>
+        <div class="w-px h-8 bg-slate-700 hidden sm:block"></div>
+        <div class="flex flex-col items-center">
+          <span class="text-[32px] font-black tracking-[-0.06em] bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">38+</span>
+          <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Years of League Play</span>
+        </div>
+        <div class="w-px h-8 bg-slate-700 hidden sm:block"></div>
+        <div class="flex flex-col items-center">
+          <span class="text-[32px] font-black tracking-[-0.06em] bg-gradient-to-r from-[#F7008C] to-[#FF42A5] bg-clip-text text-transparent">0</span>
+          <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Countries Outside Japan</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+  <footer class="bg-slate-950 border-t border-slate-800 py-8">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 xl:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-[6px] bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+        </span>
+        <span class="font-black tracking-[-0.03em] text-[13px] text-white">NAGAGUTSU HOCKEY</span>
+      </div>
+      <p class="text-slate-500 text-[12px]">© Akita Nagagutsu Hockey Federation. Akita, Japan.</p>
+      <a href="/contact/" class="text-cyan-500 text-[12px] font-semibold hover:text-cyan-400 transition">Contact Us →</a>
+    </div>
+  </footer>
+
+</body>
+</html>

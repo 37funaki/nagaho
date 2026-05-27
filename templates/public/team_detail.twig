@@ -1,0 +1,77 @@
+{% extends 'public/layout.twig' %}
+{% block title %}{{ team.name }} | {{ site_title }}{% endblock %}
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-10">
+  <a href="{{ url('/teams') }}" class="text-ice text-sm hover:underline mb-6 block">← チーム一覧へ</a>
+
+  {# チームヘッダー #}
+  <div class="bg-gradient-to-br from-navy-900 to-blue-950 border border-white/10 rounded-3xl p-8 mb-8 flex items-center gap-6">
+    {% if team.logo_path %}
+    <img src="{{ url(team.logo_path) }}" alt="{{ team.name }}" class="w-20 h-20 object-contain rounded-2xl">
+    {% else %}
+    <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-white font-black text-lg shadow-xl flex-none" style="background: linear-gradient(135deg, {{ team.color_code }}, {{ team.color_code }}88)">{{ team.short_name }}</div>
+    {% endif %}
+    <div>
+      <div class="text-3xl font-black text-white">{{ team.name }}</div>
+      <div class="text-gray-400 mt-1">{{ team.short_name }}</div>
+      {% if team.description %}<p class="text-gray-300 text-sm mt-2">{{ team.description }}</p>{% endif %}
+    </div>
+  </div>
+
+  {# 通算成績 #}
+  <div class="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8">
+    <h2 class="text-white font-bold text-lg mb-4">通算成績</h2>
+    <div class="grid grid-cols-4 sm:grid-cols-7 gap-4 text-center">
+      <div><div class="text-3xl font-black text-white">{{ career_stats.played }}</div><div class="text-xs text-gray-400 mt-1">試合</div></div>
+      <div><div class="text-3xl font-black text-green-400">{{ career_stats.won }}</div><div class="text-xs text-gray-400 mt-1">勝</div></div>
+      <div><div class="text-3xl font-black text-gray-300">{{ career_stats.drawn }}</div><div class="text-xs text-gray-400 mt-1">分</div></div>
+      <div><div class="text-3xl font-black text-red-400">{{ career_stats.lost }}</div><div class="text-xs text-gray-400 mt-1">敗</div></div>
+      <div><div class="text-3xl font-black text-ice">{{ career_stats.goals_for }}</div><div class="text-xs text-gray-400 mt-1">得点</div></div>
+      <div><div class="text-3xl font-black text-gray-300">{{ career_stats.goals_against }}</div><div class="text-xs text-gray-400 mt-1">失点</div></div>
+      <div><div class="text-3xl font-black text-yellow-400">{{ career_stats.points }}</div><div class="text-xs text-gray-400 mt-1">勝点</div></div>
+    </div>
+  </div>
+
+  {# 所属選手 #}
+  {% if players %}
+  <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+    <div class="px-6 py-4 border-b border-white/10">
+      <h2 class="text-white font-bold text-lg">所属選手{% if season %} ({{ season.name }}){% endif %}</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-gray-400 text-xs bg-white/5">
+            <th class="px-4 py-3 text-left w-12">#</th>
+            <th class="px-4 py-3 text-left">選手名</th>
+            <th class="px-3 py-3 text-center">性別</th>
+            <th class="px-3 py-3 text-center">G</th>
+            <th class="px-3 py-3 text-center">A</th>
+            <th class="px-3 py-3 text-center">Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in players %}
+          <tr class="border-t border-white/5 hover:bg-white/5 transition">
+            <td class="px-4 py-3 text-gray-400">{{ p.number ?? '-' }}</td>
+            <td class="px-4 py-3">
+              <a href="{{ url('/players/' ~ p.id) }}" class="text-white hover:text-ice transition font-medium">
+                {{ p.name }}
+                {% if p.gender == 'female' %}<span class="ml-1 text-pink-400 text-[10px] font-bold">L</span>{% endif %}
+              </a>
+            </td>
+            <td class="px-3 py-3 text-center text-gray-400 text-xs">
+              {% if p.gender == 'male' %}男{% elseif p.gender == 'female' %}女{% else %}他{% endif %}
+            </td>
+            <td class="px-3 py-3 text-center font-bold text-ice">{{ p.stats.goals }}</td>
+            <td class="px-3 py-3 text-center font-bold text-purple-400">{{ p.stats.assists }}</td>
+            <td class="px-3 py-3 text-center font-black text-white">({{ p.stats.goals }}+{{ p.stats.assists }}) {{ p.stats.points }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

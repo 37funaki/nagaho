@@ -1,0 +1,114 @@
+{% extends 'public/layout.twig' %}
+
+{% block title %}{{ page.meta_title ?: page.title }} | {{ site_title }}{% endblock %}
+{% block description %}{{ page.meta_description ?: '' }}{% endblock %}
+
+{% block head %}
+<link rel="canonical" href="{{ canonical }}">
+{% if page.is_noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+
+{# OGP #}
+{% set og_title = page.meta_title ?: page.title %}
+{% set og_desc  = page.meta_description ?: '' %}
+{% set og_image = page.og_image_url ?: page.fv_image_url %}
+<meta property="og:type"        content="website">
+<meta property="og:url"         content="{{ canonical }}">
+<meta property="og:title"       content="{{ og_title }}">
+<meta property="og:description" content="{{ og_desc }}">
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+
+{# JSON-LD: WebPage #}
+<script type="application/ld+json">{{ webpage_ld_json|raw }}</script>
+
+{# JSON-LD: BreadcrumbList #}
+{% if breadcrumb_ld_json %}
+<script type="application/ld+json">{{ breadcrumb_ld_json|raw }}</script>
+{% endif %}
+
+{# JSON-LD: FAQPage #}
+{% if faq_ld_json %}
+<script type="application/ld+json">{{ faq_ld_json|raw }}</script>
+{% endif %}
+
+{# Quill 出力 HTML 用スタイル #}
+<style>
+.page-body h2 { font-size: 1.5rem; font-weight: 800; margin: 2rem 0 1rem; color: #0f172a; border-left: 4px solid #0891b2; padding-left: .75rem; }
+.page-body h3 { font-size: 1.2rem; font-weight: 700; margin: 1.6rem 0 .75rem; color: #0f172a; }
+.page-body p  { margin: .75rem 0; line-height: 1.8; color: #334155; }
+.page-body a  { color: #0891b2; text-decoration: underline; }
+.page-body ul, .page-body ol { padding-left: 1.5rem; margin: .75rem 0; color: #334155; }
+.page-body ul li { list-style: disc; margin: .3rem 0; line-height: 1.7; }
+.page-body ol li { list-style: decimal; margin: .3rem 0; line-height: 1.7; }
+.page-body blockquote { border-left: 3px solid #cbd5e1; padding-left: 1rem; margin: 1rem 0; color: #64748b; font-style: italic; }
+.page-body pre { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 1rem 0; }
+.page-body code { background: #f1f5f9; color: #0f172a; padding: .1em .4em; border-radius: 4px; font-size: .9em; }
+.page-body img { max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; }
+.page-body details { border: 1px solid #e2e8f0; border-radius: 8px; padding: .75rem 1rem; margin: .75rem 0; }
+.page-body details summary { font-weight: 700; cursor: pointer; color: #0f172a; }
+.page-body details[open] summary { color: #0891b2; margin-bottom: .5rem; }
+.page-body table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .9rem; }
+.page-body th, .page-body td { border: 1px solid #e2e8f0; padding: .5rem .75rem; text-align: left; }
+.page-body th { background: #f8fafc; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# プレビューバナー #}
+{% if is_preview %}
+<div class="fixed top-16 left-0 right-0 z-40 bg-amber-400 text-amber-900 text-center text-sm font-bold py-2 px-4">
+  👁 プレビューモード（下書き）— <a href="{{ canonical }}" class="underline">公開 URL</a>
+</div>
+{% endif %}
+
+{# FVヒーロー #}
+{% if page.fv_image_url %}
+<div class="relative w-full {% if is_preview %}mt-10{% endif %}" style="height: min(480px, 50vw)">
+  <img src="{{ page.fv_image_url }}" alt="{{ page.title }}"
+    class="w-full h-full object-cover">
+  <div class="absolute inset-0 bg-gradient-to-b from-slate-950/20 via-slate-950/30 to-slate-950/70 flex items-end">
+    <div class="max-w-[960px] mx-auto px-4 md:px-6 pb-10 w-full">
+      <h1 class="text-3xl md:text-5xl font-black text-white tracking-[-0.03em] drop-shadow-lg leading-tight">
+        {{ page.title }}
+      </h1>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="max-w-[960px] mx-auto px-4 md:px-6 {% if page.fv_image_url %}py-10{% else %}py-16{% endif %}">
+
+  {# FVなし時タイトル #}
+  {% if not page.fv_image_url %}
+  <div class="mb-10 {% if is_preview %}mt-10{% endif %}">
+    <h1 class="text-4xl font-black text-slate-950 tracking-[-0.04em] leading-tight">{{ page.title }}</h1>
+  </div>
+  {% endif %}
+
+  {# パンくず #}
+  {% if breadcrumbs|length > 1 %}
+  <nav class="flex items-center gap-1.5 text-xs text-slate-400 mb-8 flex-wrap">
+    {% for crumb in breadcrumbs %}
+    {% if not loop.last %}
+    <a href="{{ crumb.url }}" class="hover:text-slate-700 transition">{{ crumb.title }}</a>
+    <span class="text-slate-300">/</span>
+    {% else %}
+    <span class="text-slate-600 font-medium">{{ crumb.title }}</span>
+    {% endif %}
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  {# 本文 #}
+  <div>
+    {% if page.body %}
+    <div class="page-body prose-like">
+      {{ page.body|raw }}
+    </div>
+    {% else %}
+    <p class="text-slate-400">コンテンツがありません。</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

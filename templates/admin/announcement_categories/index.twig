@@ -1,0 +1,52 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}お知らせカテゴリ管理{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <a href="{{ admin_base }}/announcements" class="text-slate-400 text-xs hover:text-slate-700">← お知らせ一覧</a>
+    <h1 class="text-2xl font-black text-slate-950 mt-1">お知らせカテゴリ管理</h1>
+  </div>
+  {% if has_role('admin', 'editor') %}
+  <a href="{{ admin_base }}/announcement-categories/create" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition">+ カテゴリ追加</a>
+  {% endif %}
+</div>
+
+{% if flash.success %}<div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-4">{{ flash.success }}</div>{% endif %}
+
+<div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-sm">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-slate-400 text-xs bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+        <th class="px-4 py-3 text-left">名前</th>
+        <th class="px-4 py-3 text-left">スラッグ</th>
+        <th class="px-4 py-3 text-center w-20">並び順</th>
+        <th class="px-4 py-3 text-right">操作</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for cat in categories %}
+      <tr class="hover:bg-slate-50 transition">
+        <td class="px-4 py-3 text-slate-950 font-semibold">{{ cat.name }}</td>
+        <td class="px-4 py-3 text-slate-400 font-mono text-xs">{{ cat.slug }}</td>
+        <td class="px-4 py-3 text-center text-slate-400">{{ cat.sort_order }}</td>
+        <td class="px-4 py-3 text-right">
+          {% if has_role('admin', 'editor') %}
+          <a href="{{ admin_base }}/announcement-categories/{{ cat.id }}/edit" class="text-cyan-700 hover:underline text-xs mr-3">編集</a>
+          {% endif %}
+          {% if has_role('admin') %}
+          <form method="POST" action="{{ admin_base }}/announcement-categories/{{ cat.id }}" class="inline" onsubmit="return confirm('削除しますか？このカテゴリのお知らせはカテゴリなしになります。')">
+            {{ csrf_field()|raw }}
+            <input type="hidden" name="_method" value="DELETE">
+            <button type="submit" class="text-red-500 hover:underline text-xs">削除</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="px-5 py-10 text-center text-slate-400">カテゴリがありません</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ログイン | NAGAHO Admin</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#F4F8FC] min-h-screen flex items-center justify-center px-4">
+<div class="w-full max-w-sm">
+  <div class="text-center mb-8">
+    <div class="w-14 h-14 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-[12px] flex items-center justify-center text-white font-black text-xl mx-auto mb-4 shadow-xl">N</div>
+    <h1 class="text-slate-950 font-black text-2xl tracking-[-0.03em]">NAGAHO Admin</h1>
+    <p class="text-slate-400 text-sm mt-1">管理画面へログイン</p>
+  </div>
+
+  {% if error %}
+  <div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-6">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="{{ admin_base }}/login" class="bg-white border border-slate-200 rounded-[10px] p-6 space-y-4 shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+    {{ csrf_field()|raw }}
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">ユーザー名</label>
+      <input type="text" name="username" required autofocus
+        class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/30 transition"
+        placeholder="admin">
+    </div>
+    <div>
+      <label class="block text-slate-700 text-sm font-medium mb-1.5">パスワード</label>
+      <input type="password" name="password" required
+        class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/30 transition">
+    </div>
+    <button type="submit" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-2.5 rounded-[8px] transition text-sm shadow-md">
+      ログイン
+    </button>
+  </form>
+</div>
+</body>
+</html>

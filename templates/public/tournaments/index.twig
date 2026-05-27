@@ -1,0 +1,95 @@
+{% extends 'public/layout.twig' %}
+{% block title %}大会情報 | {{ site_title }}{% endblock %}
+{% block description %}秋田県ながぐつアイスホッケー連盟が主催・参加する大会の情報一覧{% endblock %}
+
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
+
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-700 mb-2">Tournaments</div>
+    <h1 class="text-4xl font-black text-slate-950 tracking-[-0.04em]">大会情報</h1>
+    <p class="text-slate-400 text-sm mt-2">連盟主催・参加大会のご案内と結果</p>
+  </div>
+
+  {% if tournaments %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for t in tournaments %}
+    <a href="{{ url('/tournaments/' ~ t.id) }}"
+      class="bg-white border border-slate-200 rounded-[12px] overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition group flex flex-col">
+      {% if t.eyecatch_url %}
+      <div class="aspect-video overflow-hidden">
+        <img src="{{ t.eyecatch_url }}" alt="{{ t.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+      </div>
+      {% else %}
+      <div class="aspect-video bg-slate-100 flex items-center justify-center">
+        <svg class="w-12 h-12 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+        </svg>
+      </div>
+      {% endif %}
+      <div class="p-4 flex flex-col flex-1">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="text-xs text-cyan-700 font-bold">
+            {{ t.held_on_start|date('Y年n月j日') }}
+            {% if t.held_on_end and t.held_on_end != t.held_on_start %}〜{{ t.held_on_end|date('n月j日') }}{% endif %}
+          </span>
+          {% if t.tournament_status == 'ended' %}
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">終了</span>
+          {% elseif t.tournament_status == 'entry_open' %}
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-100 text-pink-600">エントリー受付中</span>
+          {% else %}
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-700">開催予定</span>
+          {% endif %}
+        </div>
+        <h2 class="text-slate-950 font-bold text-base leading-snug group-hover:text-cyan-700 transition">{{ t.title }}</h2>
+        {% if t.venue_name %}
+        <div class="mt-1.5 text-slate-400 text-xs flex items-center gap-1">
+          <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          {{ t.venue_name }}
+        </div>
+        {% endif %}
+        {% if t.rank1 or t.rank2 or t.rank3 %}
+        <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500 space-y-0.5">
+          {% if t.rank1 %}<div><span class="font-bold text-amber-500">1位</span> {{ t.rank1 }}</div>{% endif %}
+          {% if t.rank2 %}<div><span class="font-bold text-slate-400">2位</span> {{ t.rank2 }}</div>{% endif %}
+          {% if t.rank3 %}<div><span class="font-bold text-amber-700">3位</span> {{ t.rank3 }}</div>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {# ページネーション #}
+  {% if total_pages > 1 %}
+  <div class="flex justify-center gap-2 mt-10">
+    {% if page > 1 %}
+    <a href="?page={{ page - 1 }}"
+      class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-[8px] text-sm font-medium transition">← 前へ</a>
+    {% endif %}
+    {% for p in 1..total_pages %}
+    <a href="?page={{ p }}"
+      class="px-4 py-2 rounded-[8px] text-sm font-bold transition
+        {% if p == page %}bg-slate-950 text-white{% else %}bg-white border border-slate-200 hover:bg-slate-50 text-slate-700{% endif %}">{{ p }}</a>
+    {% endfor %}
+    {% if page < total_pages %}
+    <a href="?page={{ page + 1 }}"
+      class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-[8px] text-sm font-medium transition">次へ →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="bg-white border border-slate-200 rounded-[12px] p-16 text-center text-slate-400">
+    <svg class="w-12 h-12 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+    </svg>
+    <p>大会情報はありません</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

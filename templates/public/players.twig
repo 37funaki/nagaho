@@ -1,0 +1,61 @@
+{% extends 'public/layout.twig' %}
+{% block title %}選手 | {{ site_title }}{% endblock %}
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
+
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-700 mb-2">Players</div>
+    <h1 class="text-4xl font-black text-slate-950 tracking-[-0.04em]">選手一覧</h1>
+  </div>
+
+  {% if seasons|length > 1 %}
+  <div class="mb-6 flex flex-wrap gap-2">
+    {% for s in seasons %}
+    <a href="{{ url('/players?season_id=' ~ s.id) }}"
+      class="px-4 py-2 rounded-[10px] text-sm font-bold transition hover:-translate-y-0.5
+        {% if season_id == s.id %}bg-slate-950 text-white shadow-md{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+      {{ s.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if players %}
+  <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-slate-400 text-[11px] bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+            <th class="px-4 py-3 text-left">選手名</th>
+            <th class="px-4 py-3 text-left">チーム</th>
+            <th class="px-3 py-3 text-center w-10">#</th>
+            <th class="px-3 py-3 text-center">性別</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in players %}
+          <tr class="border-t border-slate-100 hover:bg-slate-50 transition">
+            <td class="px-4 py-3">
+              <a href="{{ url('/players/' ~ p.id) }}" class="text-slate-950 hover:text-cyan-700 transition font-semibold">{{ p.name }}</a>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-[6px] flex items-center justify-center text-white text-[10px] font-black flex-shrink-0 shadow-sm" style="background: linear-gradient(135deg, {{ p.color_code }}, {{ p.color_code }}88)">{{ p.team_short }}</div>
+                <span class="text-slate-600 text-sm">{{ p.team_name }}</span>
+              </div>
+            </td>
+            <td class="px-3 py-3 text-center text-slate-400 font-medium">{{ p.number ?? '-' }}</td>
+            <td class="px-3 py-3 text-center text-xs font-bold {% if p.gender == 'female' %}text-pink-500{% else %}text-slate-400{% endif %}">
+              {% if p.gender == 'male' %}男{% elseif p.gender == 'female' %}女{% else %}他{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-white border border-slate-200 rounded-[10px] p-16 text-center text-slate-400">選手データがありません</div>
+  {% endif %}
+</div>
+{% endblock %}

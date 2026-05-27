@@ -1,0 +1,124 @@
+{# ===== 共通サイドバー ===== #}
+<div class="space-y-6">
+
+  {# 最新お知らせ #}
+  <div class="bg-white border border-slate-200 rounded-[12px] overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
+    <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-1 h-4 bg-cyan-500 rounded-full"></span>
+        <span class="font-black text-slate-950 text-sm">最新のお知らせ</span>
+      </div>
+      <a href="{{ url('/news') }}" class="text-[11px] text-cyan-700 hover:underline font-bold">すべて見る</a>
+    </div>
+    {% if sidebar_news %}
+    <ul class="divide-y divide-slate-100">
+      {% for n in sidebar_news %}
+      <li>
+        <a href="{{ url('/news/' ~ n.id) }}"
+          class="flex gap-3 px-4 py-3 hover:bg-slate-50 transition group">
+          <div class="flex-1 min-w-0">
+            {% if n.is_important %}
+            <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-600 mr-1 leading-none">重要</span>
+            {% endif %}
+            <span class="text-slate-800 text-xs font-medium group-hover:text-cyan-700 transition leading-snug line-clamp-2">{{ n.title }}</span>
+            <div class="text-slate-400 text-[11px] mt-1">{{ n.published_at|date('Y/m/d') }}</div>
+          </div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="px-4 py-6 text-center text-slate-400 text-xs">お知らせはありません</div>
+    {% endif %}
+  </div>
+
+  {# 最新マガジン #}
+  <div class="bg-white border border-slate-200 rounded-[12px] overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
+    <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-1 h-4 bg-violet-500 rounded-full"></span>
+        <span class="font-black text-slate-950 text-sm">最新のマガジン</span>
+      </div>
+      <a href="{{ url('/magazine') }}" class="text-[11px] text-cyan-700 hover:underline font-bold">すべて見る</a>
+    </div>
+    {% if sidebar_articles %}
+    <ul class="divide-y divide-slate-100">
+      {% for a in sidebar_articles %}
+      <li>
+        <a href="{{ url('/magazine/' ~ a.slug) }}"
+          class="flex gap-3 px-4 py-3 hover:bg-slate-50 transition group">
+          {% if a.eyecatch_url %}
+          <img src="{{ a.eyecatch_url }}" alt="" class="w-12 h-10 object-cover rounded-[6px] shrink-0">
+          {% else %}
+          <div class="w-12 h-10 rounded-[6px] bg-gradient-to-br from-violet-50 to-blue-100 flex items-center justify-center shrink-0">
+            <span class="text-violet-200 text-xs font-black">N</span>
+          </div>
+          {% endif %}
+          <div class="flex-1 min-w-0">
+            <span class="text-slate-800 text-xs font-medium group-hover:text-cyan-700 transition leading-snug line-clamp-2">{{ a.title }}</span>
+            <div class="text-slate-400 text-[11px] mt-1">{{ a.published_at|date('Y/m/d') }}</div>
+          </div>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="px-4 py-6 text-center text-slate-400 text-xs">記事はありません</div>
+    {% endif %}
+  </div>
+
+  {# 順位表 #}
+  {% if sidebar_standings %}
+  <div class="bg-white border border-slate-200 rounded-[12px] overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
+    <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-1 h-4 bg-amber-400 rounded-full"></span>
+        <span class="font-black text-slate-950 text-sm">順位表</span>
+        {% if sidebar_season %}<span class="text-[11px] text-slate-400">{{ sidebar_season.name }}</span>{% endif %}
+      </div>
+      <a href="{{ url('/standings') }}" class="text-[11px] text-cyan-700 hover:underline font-bold">詳細</a>
+    </div>
+    <table class="w-full text-xs">
+      <thead>
+        <tr class="text-slate-400 text-[10px] uppercase tracking-[0.05em] bg-slate-50 border-b border-slate-100">
+          <th class="px-3 py-2 text-center w-6">#</th>
+          <th class="px-3 py-2 text-left">チーム</th>
+          <th class="px-2 py-2 text-center">試</th>
+          <th class="px-2 py-2 text-center">勝</th>
+          <th class="px-2 py-2 text-center">負</th>
+          <th class="px-2 py-2 text-center font-bold text-slate-600">Pts</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sidebar_standings %}
+        <tr class="border-t border-slate-100 hover:bg-slate-50 transition">
+          <td class="px-3 py-2.5 text-center font-bold
+            {% if s.rank == 1 %}text-amber-500{% elseif s.rank <= 3 %}text-cyan-700{% else %}text-slate-400{% endif %}">
+            {{ s.rank }}
+          </td>
+          <td class="px-3 py-2.5">
+            <div class="flex items-center gap-1.5">
+              {% if s.logo_path %}
+              <img src="{{ url(s.logo_path) }}" alt="{{ s.short_name }}" class="w-4 h-4 object-contain rounded-sm shrink-0">
+              {% else %}
+              <div class="w-4 h-4 rounded-[3px] shrink-0 flex items-center justify-center text-white text-[8px] font-black"
+                style="background: {{ s.color_code ?: '#64748b' }}">{{ s.short_name|slice(0,1) }}</div>
+              {% endif %}
+              <span class="font-semibold text-slate-800 truncate">{{ s.short_name }}</span>
+            </div>
+          </td>
+          <td class="px-2 py-2.5 text-center text-slate-500">{{ s.played }}</td>
+          <td class="px-2 py-2.5 text-center text-slate-500">{{ s.won }}</td>
+          <td class="px-2 py-2.5 text-center text-slate-500">{{ s.lost }}</td>
+          <td class="px-2 py-2.5 text-center font-black text-slate-950">{{ s.points }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="px-4 py-2.5 border-t border-slate-100 text-center">
+      <a href="{{ url('/standings') }}" class="text-xs text-cyan-700 hover:underline font-bold">順位表を詳しく見る →</a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>

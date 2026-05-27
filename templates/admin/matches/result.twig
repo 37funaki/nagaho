@@ -1,0 +1,335 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}試合結果入力{% endblock %}
+{% block content %}
+
+<div class="mb-4">
+  <a href="{{ admin_base }}/matches" class="text-cyan-700 text-sm hover:underline">← 試合一覧</a>
+  <h1 class="text-xl font-black text-slate-950 mt-1.5">結果入力</h1>
+  <p class="text-slate-400 text-sm mt-0.5">第{{ match.round }}節 · {{ match.match_date|date('Y/m/d') }}</p>
+</div>
+
+{% if errors %}
+<div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-4">
+  <p class="font-bold mb-1">入力内容にエラーがあります。</p>
+  <ul class="list-disc list-inside space-y-0.5">
+    {% for key, msg in errors %}<li>{{ msg }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form method="POST" action="{{ admin_base }}/matches/{{ match.id }}/result" id="result-form"
+  x-data="resultApp({{ match.team_a_id }}, {{ match.team_b_id }}, {{ all_players|json_encode }},
+    {{ goal_events|json_encode }}, {{ foul_events|json_encode }}, {{ ps_events|json_encode }},
+    {{ helper_players|json_encode }})">
+  {{ csrf_field()|raw }}
+
+  {# ===== スコアボード（sticky） ===== #}
+  <div class="sticky top-16 z-20 bg-white border border-slate-200 rounded-[10px] px-4 py-3 mb-4 shadow-sm">
+    <div class="flex items-center justify-between gap-2">
+
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-10 h-10 rounded-[8px] flex items-center justify-center text-white text-xs font-black shrink-0 shadow-sm"
+          style="background: linear-gradient(135deg, {{ team_a.color_code }}, {{ team_a.color_code_2 ?: (team_a.color_code ~ '88') }})">{{ team_a.short_name }}</div>
+        <div class="min-w-0">
+          <div class="text-xs text-slate-400 truncate">{{ team_a.name }}</div>
+          <div class="text-2xl font-black text-slate-950 tabular-nums leading-tight" x-text="scoreA()"></div>
+        </div>
+      </div>
+
+      <div class="text-slate-300 text-lg font-bold shrink-0">–</div>
+
+      <div class="flex items-center gap-2 min-w-0 flex-row-reverse">
+        <div class="w-10 h-10 rounded-[8px] flex items-center justify-center text-white text-xs font-black shrink-0 shadow-sm"
+          style="background: linear-gradient(135deg, {{ team_b.color_code }}, {{ team_b.color_code_2 ?: (team_b.color_code ~ '88') }})">{{ team_b.short_name }}</div>
+        <div class="min-w-0 text-right">
+          <div class="text-xs text-slate-400 truncate">{{ team_b.name }}</div>
+          <div class="text-2xl font-black text-slate-950 tabular-nums leading-tight" x-text="scoreB()"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {# ===== 前半 / 後半 セクション ===== #}
+  {% for period in [1, 2] %}
+  {% set periodLabel = period == 1 ? '前半' : '後半' %}
+  {% set accentColor = period == 1 ? 'bg-cyan-500' : 'bg-blue-500' %}
+  {% set btnColor = period == 1 ? 'bg-cyan-50 border-cyan-200 text-cyan-700 hover:bg-cyan-100' : 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100' %}
+
+  <div class="bg-white border border-slate-200 rounded-[10px] mb-3 overflow-hidden shadow-sm">
+    <div class="px-4 py-3 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+      <span class="w-1.5 h-5 {{ accentColor }} rounded-full"></span>
+      <h2 class="font-black text-slate-950">{{ periodLabel }}</h2>
+    </div>
+
+    {# ゴール #}
+    <div class="px-4 pt-3 pb-1">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-[0.1em]">ゴール</span>
+        <button type="button" @click="addGoal({{ period }})"
+          class="border {{ btnColor }} text-xs font-bold px-3 py-1.5 rounded-[6px] transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          ゴール追加
+        </button>
+      </div>
+
+      <div class="space-y-2 mb-3">
+        <template x-for="item in goalsInPeriod({{ period }})" :key="item._key">
+          <div class="bg-slate-50 border border-slate-200 rounded-[8px] p-3 space-y-2">
+            <input type="hidden" :name="'goals[' + item.flatIdx + '][period]'" value="{{ period }}">
+
+            <div class="flex gap-2">
+              <select :name="'goals[' + item.flatIdx + '][scoring_team_id]'"
+                x-model="goals[item.flatIdx].scoring_team_id"
+                x-effect="$el.value = goals[item.flatIdx].scoring_team_id"
+                @change="goals[item.flatIdx].scorer_id = ''; goals[item.flatIdx].assister_id = ''"
+                class="w-24 shrink-0 bg-white border border-slate-300 text-slate-950 rounded-[6px] px-2 py-2 text-sm focus:outline-none focus:border-cyan-400">
+                <option value="" :selected="goals[item.flatIdx].scoring_team_id === ''">チーム</option>
+                <option :value="String(teamAId)" :selected="goals[item.flatIdx].scoring_team_id === String(teamAId)">{{ team_a.short_name }}</option>
+                <option :value="String(teamBId)" :selected="goals[item.flatIdx].scoring_team_id === String(teamBId)">{{ team_b.short_name }}</option>
+              </select>
+              <select :name="'goals[' + item.flatIdx + '][scorer_id]'"
+                x-model="goals[item.flatIdx].scorer_id"
+                x-effect="$el.value = goals[item.flatIdx].scorer_id"
+                class="flex-1 bg-white border border-slate-300 text-slate-950 rounded-[6px] px-2 py-2 text-sm focus:outline-none focus:border-cyan-400">
+                <option value="" :selected="goals[item.flatIdx].scorer_id === ''">得点者 *</option>
+                <template x-for="p in filteredPlayers(goals[item.flatIdx].scoring_team_id)" :key="p.id">
+                  <option :value="String(p.id)"
+                    :selected="String(p.id) === goals[item.flatIdx].scorer_id"
+                    x-text="(p.number ? '#'+p.number+' ' : '') + p.name + (isHelperForTeam(p, goals[item.flatIdx].scoring_team_id) ? '（' + p.home_team_short + '） 助' : '')"></option>
+                </template>
+              </select>
+              <button type="button" @click="removeGoal(item.flatIdx)"
+                class="text-red-400 hover:text-red-500 p-1.5 rounded-[6px] hover:bg-red-50 transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <select :name="'goals[' + item.flatIdx + '][assister_id]'"
+              x-model="goals[item.flatIdx].assister_id"
+              x-effect="$el.value = goals[item.flatIdx].assister_id"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[6px] px-2 py-2 text-sm focus:outline-none focus:border-cyan-400">
+              <option value="" :selected="goals[item.flatIdx].assister_id === ''">アシスト（なし）</option>
+              <template x-for="p in filteredPlayers(goals[item.flatIdx].scoring_team_id)" :key="p.id">
+                <option :value="String(p.id)"
+                  :selected="String(p.id) === goals[item.flatIdx].assister_id"
+                  :disabled="String(p.id) === String(goals[item.flatIdx].scorer_id)"
+                  x-text="(p.number ? '#'+p.number+' ' : '') + p.name + (isHelperForTeam(p, goals[item.flatIdx].scoring_team_id) ? '（' + p.home_team_short + '） 助' : '')"></option>
+              </template>
+            </select>
+          </div>
+        </template>
+        <div x-show="goalsInPeriod({{ period }}).length === 0" class="text-center text-slate-400 text-xs py-3">
+          {{ periodLabel }}のゴールなし
+        </div>
+      </div>
+    </div>
+
+    {# PSシュート #}
+    <div class="px-4 pb-1 border-t border-slate-100 pt-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-[0.1em]">PSシュート</span>
+        <button type="button" @click="addPs({{ period }})"
+          class="border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 text-xs font-bold px-3 py-1.5 rounded-[6px] transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          PS追加
+        </button>
+      </div>
+
+      <div class="space-y-2 mb-3">
+        <template x-for="item in psInPeriod({{ period }})" :key="item._key">
+          <div class="flex gap-2 items-center">
+            <input type="hidden" :name="'ps[' + item.flatIdx + '][period]'" value="{{ period }}">
+            <select :name="'ps[' + item.flatIdx + '][team_id]'" x-model="psEvents[item.flatIdx].team_id"
+              x-effect="$el.value = psEvents[item.flatIdx].team_id"
+              @change="psEvents[item.flatIdx].player_id = ''"
+              class="w-24 shrink-0 bg-white border border-slate-300 text-slate-950 rounded-[6px] px-2 py-2 text-sm focus:outline-none focus:border-cyan-400">
+              <option value="" :selected="psEvents[item.flatIdx].team_id === ''">チーム</option>
+              <option :value="String(teamAId)" :selected="psEvents[item.flatIdx].team_id === String(teamAId)">{{ team_a.short_name }}</option>
+              <option :value="String(teamBId)" :selected="psEvents[item.flatIdx].team_id === String(teamBId)">{{ team_b.short_name }}</option>
+            </select>
+            <select :name="'ps[' + item.flatIdx + '][player_id]'" x-model="psEvents[item.flatIdx].player_id"
+              x-effect="$el.value = psEvents[item.flatIdx].player_id"
+              class="flex-1 bg-white border border-slate-300 text-slate-950 rounded-[6px] px-2 py-2 text-sm focus:outline-none focus:border-cyan-400">
+              <option value="" :selected="psEvents[item.flatIdx].player_id === ''">選手</option>
+              <template x-for="p in filteredPlayers(psEvents[item.flatIdx].team_id)" :key="p.id">
+                <option :value="String(p.id)"
+                  :selected="String(p.id) === psEvents[item.flatIdx].player_id"
+                  x-text="(p.number ? '#'+p.number+' ' : '') + p.name + (isHelperForTeam(p, psEvents[item.flatIdx].team_id) ? '（' + p.home_team_short + '） 助' : '')"></option>
+              </template>
+            </select>
+            <select :name="'ps[' + item.flatIdx + '][result]'" x-model="psEvents[item.flatIdx].result"
+              x-effect="$el.value = psEvents[item.flatIdx].result"
+              class="w-16 shrink-0 bg-white border border-slate-300 text-slate-950 rounded-[6px] px-2 py-2 text-sm focus:outline-none focus:border-cyan-400">
+              <option value="success" :selected="psEvents[item.flatIdx].result === 'success'">○</option>
+              <option value="failure" :selected="psEvents[item.flatIdx].result === 'failure'">✕</option>
+            </select>
+            <button type="button" @click="removePs(item.flatIdx)"
+              class="text-red-400 hover:text-red-500 p-1.5 rounded-[6px] hover:bg-red-50 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </template>
+        <div x-show="psInPeriod({{ period }}).length === 0" class="text-center text-slate-400 text-xs py-2">
+          {{ periodLabel }}のPSなし
+        </div>
+      </div>
+    </div>
+
+    {# ファール #}
+    <div class="px-4 pb-3 border-t border-slate-100 pt-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-[0.1em]">ファール</span>
+        <button type="button" @click="addFoul({{ period }})"
+          class="border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-bold px-3 py-1.5 rounded-[6px] transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          ファール追加
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <template x-for="item in foulsInPeriod({{ period }})" :key="item._key">
+          <div class="flex gap-2 items-center">
+            <input type="hidden" :name="'fouls[' + item.flatIdx + '][period]'" value="{{ period }}">
+            <select :name="'fouls[' + item.flatIdx + '][team_id]'"
+              x-model="fouls[item.flatIdx].team_id"
+              x-effect="$el.value = fouls[item.flatIdx].team_id"
+              class="w-24 shrink-0 bg-white border border-slate-300 text-slate-950 rounded-[6px] px-2 py-2 text-sm focus:outline-none focus:border-cyan-400">
+              <option value="" :selected="fouls[item.flatIdx].team_id === ''">チーム</option>
+              <option :value="String(teamAId)" :selected="fouls[item.flatIdx].team_id === String(teamAId)">{{ team_a.short_name }}</option>
+              <option :value="String(teamBId)" :selected="fouls[item.flatIdx].team_id === String(teamBId)">{{ team_b.short_name }}</option>
+            </select>
+            <input type="text"
+              :name="'fouls[' + item.flatIdx + '][description]'"
+              x-model="fouls[item.flatIdx].description"
+              placeholder="ファール内容（自由記入）"
+              class="flex-1 bg-white border border-slate-300 text-slate-950 rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400">
+            <button type="button" @click="removeFoul(item.flatIdx)"
+              class="text-red-400 hover:text-red-500 p-1.5 rounded-[6px] hover:bg-red-50 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </template>
+        <div x-show="foulsInPeriod({{ period }}).length === 0" class="text-center text-slate-400 text-xs py-2">
+          {{ periodLabel }}のファールなし
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {# ===== 備考 ===== #}
+  <div class="bg-white border border-slate-200 rounded-[10px] shadow-sm p-4 mb-3">
+    <label class="block text-xs font-bold text-slate-500 uppercase tracking-[0.1em] mb-2">備考</label>
+    <input type="text" name="note" value="{{ match.note }}"
+      placeholder="例：3ピリ終了時に選手退場、オウンゴール など"
+      class="w-full bg-slate-50 border border-slate-200 text-slate-950 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-400 focus:bg-white transition">
+    <p class="text-slate-400 text-xs mt-1.5">入力した場合のみ試合結果ページに表示されます。</p>
+  </div>
+
+  {# ===== 保存ボタン ===== #}
+  <div class="sticky bottom-0 bg-white border-t border-slate-200 -mx-4 px-4 py-3 flex gap-3 md:static md:bg-transparent md:border-none md:mx-0 md:px-0 md:pt-2">
+    <button type="submit" name="publish" value="1"
+      class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-[8px] text-sm transition shadow-md">
+      確定（公開）
+    </button>
+    <button type="submit"
+      class="flex-1 md:flex-none bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-3 rounded-[8px] text-sm transition">
+      下書き保存
+    </button>
+    <a href="{{ admin_base }}/matches" class="hidden md:block text-slate-500 hover:text-slate-950 px-4 py-3 text-sm transition">キャンセル</a>
+  </div>
+</form>
+
+<script>
+function resultApp(teamAId, teamBId, allPlayers, rawGoals, rawFouls, rawPs, helperPlayers) {
+  return {
+    teamAId: String(teamAId),
+    teamBId: String(teamBId),
+    allPlayers,
+    helperPlayers: (helperPlayers || []),
+    _k: 0,
+
+    goals: rawGoals.filter(g => g.event_type !== 'ps_goal').map((g, i) => ({
+      _key: i,
+      period: String(g.period ?? 1),
+      scoring_team_id: String(g.scoring_team_id ?? ''),
+      scorer_id: String(g.scorer_id ?? ''),
+      assister_id: String(g.assister_id ?? ''),
+    })),
+
+    fouls: rawFouls.map((f, i) => ({
+      _key: 1000 + i,
+      period: String(f.period ?? 1),
+      team_id: String(f.team_id ?? ''),
+      description: f.description ?? '',
+    })),
+
+    psEvents: rawPs.map((ps, i) => ({
+      _key: 5000 + i,
+      period: String(ps.period ?? 1),
+      team_id: String(ps.team_id ?? ''),
+      player_id: String(ps.player_id ?? ''),
+      result: ps.result ?? 'success',
+    })),
+
+    filteredPlayers(teamId) {
+      if (!teamId) return [];
+      const own     = this.allPlayers.filter(p => String(p.team_id) === String(teamId));
+      const helpers = this.helperPlayers.filter(p => String(p.team_id) !== String(teamId));
+      return [...own, ...helpers];
+    },
+    isHelperForTeam(player, teamId) {
+      return player.is_helper && String(player.team_id) !== String(teamId);
+    },
+
+    // ── Goals ──
+    goalsInPeriod(period) {
+      return this.goals
+        .map((g, idx) => ({ ...g, flatIdx: idx }))
+        .filter(g => g.period === String(period));
+    },
+    addGoal(period) {
+      this.goals.push({ _key: ++this._k, period: String(period), scoring_team_id: '', scorer_id: '', assister_id: '' });
+    },
+    removeGoal(flatIdx) { this.goals.splice(flatIdx, 1); },
+
+    // ── Fouls ──
+    foulsInPeriod(period) {
+      return this.fouls
+        .map((f, idx) => ({ ...f, flatIdx: idx }))
+        .filter(f => f.period === String(period));
+    },
+    addFoul(period) {
+      this.fouls.push({ _key: ++this._k + 2000, period: String(period), team_id: '', description: '' });
+    },
+    removeFoul(flatIdx) { this.fouls.splice(flatIdx, 1); },
+
+    // ── PS ──
+    psInPeriod(period) {
+      return this.psEvents
+        .map((ps, idx) => ({ ...ps, flatIdx: idx }))
+        .filter(ps => ps.period === String(period));
+    },
+    addPs(period) {
+      this.psEvents.push({ _key: ++this._k + 9000, period: String(period), team_id: '', player_id: '', result: 'success' });
+    },
+    removePs(flatIdx) { this.psEvents.splice(flatIdx, 1); },
+
+    // ── Score calc ──
+    scoreA() {
+      let s = 0;
+      this.goals.forEach(g => { if (g.scorer_id && String(g.scoring_team_id) === this.teamAId) s++; });
+      this.psEvents.forEach(ps => { if (ps.result === 'success' && ps.player_id && String(ps.team_id) === this.teamAId) s++; });
+      return s;
+    },
+    scoreB() {
+      let s = 0;
+      this.goals.forEach(g => { if (g.scorer_id && String(g.scoring_team_id) === this.teamBId) s++; });
+      this.psEvents.forEach(ps => { if (ps.result === 'success' && ps.player_id && String(ps.team_id) === this.teamBId) s++; });
+      return s;
+    },
+  };
+}
+</script>
+
+{% endblock %}

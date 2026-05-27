@@ -1,0 +1,27 @@
+{
+  "slug": "2018-2019",
+  "title": "2018-2019シーズン　試合結果",
+  "url": "https://nagaho-akita.com/2603",
+  "date": "2019-03-11T18:17:06+00:00",
+  "eyecatch": "images/sa1.jpg",
+  "images": [
+    {
+      "file": "images/sa1.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/sa1.jpg"
+    },
+    {
+      "file": "images/jpm2.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/jpm2.jpg"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "pdfs/33th-11team-seiseki.cleaned完了.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/33th-11team-seiseki.cleaned完了.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2018-2019"
+}

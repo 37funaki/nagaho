@@ -1,0 +1,634 @@
+import React, { useState, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+// --- Icons (Inline SVGs) ---
+const IconCalendar = ({ className = "" }) => (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className}>
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+    <line x1="16" y1="2" x2="16" y2="6" />
+    <line x1="8" y1="2" x2="8" y2="6" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+</svg>
+);
+
+const IconChevronDown = ({ className = "" }) => (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className}>
+    <polyline points="6 9 12 15 18 9" />
+</svg>
+);
+
+const IconGoal = ({ className = "" }) => (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className}>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="3" />
+</svg>
+);
+
+const IconFoul = ({ className = "" }) => (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className}>
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+    <line x1="12" y1="9" x2="12" y2="13" />
+    <line x1="12" y1="17" x2="12.01" y2="17" />
+</svg>
+);
+
+const IconTarget = ({ className = "" }) => (
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={className}>
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="6" />
+    <circle cx="12" cy="12" r="2" />
+</svg>
+);
+
+// --- Mock Data ---
+const SEASONS = ["2024-2025", "2023-2024", "2022-2023"];
+const MATCHDAYS = ["すべて", "第11節", "第12節", "第13節", "第14節"];
+
+const MOCK_MATCHES = [
+{
+id: "m1",
+date: "2025-02-09",
+matchday: "第11節",
+matchNumber: "第1試合",
+status: "FINISHED",
+home: { name: "にゃんこ☆スターズ", short: "NYA", score: 3 },
+away: { name: "ゼイカーズ", short: "ZEI", score: 1 },
+details: {
+homeGoals: [
+{ period: "前半", scorer: "佐々木", assist: "高橋" },
+{ period: "前半", scorer: "高橋", assist: null },
+{ period: "後半", scorer: "佐々木", assist: "伊藤" }
+],
+awayGoals: [
+{ period: "前半", scorer: "伊藤(朋)", assist: "大友" }
+],
+homeFouls: [
+{
+period: "後半",
+player: "山田",
+reason: "インターフェア",
+ps: { taker: "伊藤(朋)", isGoal: false }
+}
+],
+awayFouls: []
+}
+},
+{
+id: "m2",
+date: "2025-02-09",
+matchday: "第11節",
+matchNumber: "第2試合",
+status: "FINISHED",
+home: { name: "X.JP", short: "XJP", score: 2 },
+away: { name: "J.P.Montblanc", short: "JPM", score: 2 },
+details: {
+homeGoals: [
+{ period: "前半", scorer: "船木", assist: "山田" },
+{ period: "後半", scorer: "山田", assist: null }
+],
+awayGoals: [
+{ period: "前半", scorer: "J監督", assist: "優作" },
+{ period: "後半", scorer: "優作", assist: "土井" }
+],
+homeFouls: [],
+awayFouls: [
+{
+period: "後半",
+player: "J監督",
+reason: "トリッピング",
+ps: { taker: "船木", isGoal: false }
+}
+],
+ps: "PS戦: X.JP 1 - 2 J.P.Montblanc"
+}
+},
+{
+id: "m3",
+date: "2025-02-09",
+matchday: "第11節",
+matchNumber: "第3試合",
+status: "FINISHED",
+home: { name: "シャットアウト", short: "SHT", score: 1 },
+away: { name: "トライ＆エラーズ", short: "TRI", score: 0 },
+details: {
+homeGoals: [
+{ period: "後半", scorer: "鈴木", assist: "佐藤" }
+],
+awayGoals: [],
+homeFouls: [
+{
+period: "前半",
+player: "高橋",
+reason: "ハイスティック",
+ps: { taker: "菊地", isGoal: false }
+}
+],
+awayFouls: [
+{
+period: "前半",
+player: "菊地",
+reason: "フッキング",
+ps: { taker: "佐藤", isGoal: false }
+}
+]
+}
+},
+{
+id: "m4",
+date: "2025-02-16",
+matchday: "第12節",
+matchNumber: "第1試合",
+status: "SCHEDULED",
+home: { name: "家族計画", short: "KZK", score: null },
+away: { name: "にゃんこ☆スターズ", short: "NYA", score: null },
+details: null
+},
+{
+id: "m5",
+date: "2025-02-16",
+matchday: "第12節",
+matchNumber: "第2試合",
+status: "SCHEDULED",
+home: { name: "ペンギンズ", short: "PEN", score: null },
+away: { name: "金酔ぅ倶楽部", short: "KIN", score: null },
+details: null
+}
+];
+
+const MOCK_STANDINGS = [
+{ rank: 1, name: "にゃんこ☆スターズ", pts: 24, w: 8, d: 0, l: 2 },
+{ rank: 2, name: "シャットアウト", pts: 21, w: 7, d: 0, l: 3 },
+{ rank: 3, name: "J.P.Montblanc", pts: 18, w: 5, d: 2, l: 3 },
+{ rank: 4, name: "トライ＆エラーズ", pts: 16, w: 5, d: 1, l: 4 },
+{ rank: 5, name: "ゼイカーズ", pts: 15, w: 5, d: 0, l: 5 },
+{ rank: 6, name: "X.JP", pts: 11, w: 3, d: 2, l: 5 },
+];
+
+// --- Components ---
+
+const SurfaceCard = ({ children, className = "" }) => (
+<div className={`rounded-[20px] border border-white/40 bg-white/70 shadow-[0_8px_32px_rgba(0,0,0,0.04)] backdrop-blur-md
+    ${className}`}>
+    {children}
+</div>
+);
+
+const GoalList = ({ goals, align = "left" }) => {
+if (!goals || goals.length === 0) return <div className={`text-[13px] text-slate-400 py-1 ${align==='right'
+    ? 'text-right' : '' }`}>-</div>;
+return (
+<ul className="space-y-2">
+    {goals.map((g, i) => (
+    <li key={i} className={`flex items-start gap-2 text-[13px] text-slate-700 ${align==='right'
+        ? 'flex-row-reverse text-right' : '' }`}>
+        <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold leading-none ${g.period==='前半'
+            ? 'bg-cyan-50 text-cyan-600' : 'bg-indigo-50 text-indigo-600' }`}>
+            {g.period}
+        </span>
+        <div className="leading-tight">
+            <span className="font-bold">{g.scorer}</span>
+            {g.assist && <span className={`text-[11px] text-slate-500 ${align==='right' ? 'mr-1' : 'ml-1' }`}>(A:
+                {g.assist})</span>}
+        </div>
+    </li>
+    ))}
+</ul>
+);
+};
+
+const FoulList = ({ fouls, align = "left" }) => {
+if (!fouls || fouls.length === 0) return <div className={`text-[13px] text-slate-400 py-1 ${align==='right'
+    ? 'text-right' : '' }`}>-</div>;
+return (
+<ul className="space-y-2">
+    {fouls.map((f, i) => (
+    <li key={i} className={`flex items-start gap-2 text-[13px] text-slate-700 ${align==='right'
+        ? 'flex-row-reverse text-right' : '' }`}>
+        <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold leading-none ${f.period==='前半'
+            ? 'bg-cyan-50 text-cyan-600' : 'bg-indigo-50 text-indigo-600' }`}>
+            {f.period}
+        </span>
+        <div className="leading-tight">
+            <span className="font-bold">{f.player}</span>
+            <span className={`text-[11px] text-rose-500 ${align==='right' ? 'mr-1' : 'ml-1' }`}>({f.reason})</span>
+        </div>
+    </li>
+    ))}
+</ul>
+);
+};
+
+const PSList = ({ opponentFouls, align = "left" }) => {
+const psEvents = opponentFouls?.filter(f => f.ps) || [];
+if (psEvents.length === 0) return null;
+
+return (
+<ul className="space-y-2">
+    {psEvents.map((f, i) => (
+    <li key={i} className={`flex items-start gap-2 text-[13px] text-slate-700 ${align==='right'
+        ? 'flex-row-reverse text-right' : '' }`}>
+        <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold leading-none ${f.period==='前半'
+            ? 'bg-cyan-50 text-cyan-600' : 'bg-indigo-50 text-indigo-600' }`}>
+            {f.period}
+        </span>
+        <div className={`leading-tight flex flex-col ${align==='right' ? 'items-end' : 'items-start' } gap-0.5`}>
+            <div className={`flex items-center gap-1.5 ${align==='right' ? 'flex-row-reverse' : '' }`}>
+                <span className="font-bold">{f.ps.taker}</span>
+                {f.ps.isGoal ? (
+                <span
+                    className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-black text-emerald-600">◯</span>
+                ) : (
+                <span
+                    className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-200 text-[10px] font-black text-slate-500">✕</span>
+                )}
+            </div>
+            <span className="text-[11px] text-slate-500">
+                (相手の{f.reason}により)
+            </span>
+        </div>
+    </li>
+    ))}
+</ul>
+);
+};
+
+const MatchCard = ({ match }) => {
+const [isExpanded, setIsExpanded] = useState(false);
+const isFinished = match.status === "FINISHED";
+
+const homeWon = isFinished && match.home.score > match.away.score;
+const awayWon = isFinished && match.away.score > match.home.score;
+const isDraw = isFinished && match.home.score === match.away.score;
+
+return (
+<motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+    className="overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+    {/* 常に表示されるヘッダー部分 */}
+    <div className="flex cursor-pointer items-stretch p-4 md:p-5" onClick={()=> isFinished &&
+        setIsExpanded(!isExpanded)}
+        >
+        {/* 左側: 時間とステータス */}
+        <div className="flex w-20 flex-col items-center justify-center border-r border-slate-100 pr-4 md:w-24 md:pr-5">
+            <span className="whitespace-nowrap text-[15px] font-black tracking-tighter text-slate-800 md:text-[17px]">
+                {match.matchNumber}
+            </span>
+            {isFinished ? (
+            <span className="mt-1 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">試合終了</span>
+            ) : (
+            <span className="mt-1 rounded bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-cyan-600">試合前</span>
+            )}
+        </div>
+
+        {/* 中央: スコアとチーム */}
+        <div className="flex flex-1 items-center justify-between px-4 md:px-8">
+            {/* Home Team */}
+            <div className={`flex flex-1 flex-col items-end gap-1 md:flex-row md:items-center md:justify-end md:gap-3
+                ${homeWon ? 'font-bold' : '' }`}>
+                <span className={`text-[14px] md:text-[16px] ${homeWon ? 'text-slate-900' : 'text-slate-600' }`}>
+                    {match.home.name}
+                </span>
+                <div
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-400 md:h-10 md:w-10 md:text-[13px]">
+                    {match.home.short}
+                </div>
+            </div>
+
+            {/* Score */}
+            <div className="mx-4 flex flex-col items-center justify-center px-2 md:mx-6 md:px-4">
+                {isFinished ? (
+                <div className="flex items-center gap-2 md:gap-3">
+                    <span className={`text-[28px] tabular-nums tracking-tighter md:text-[36px] ${homeWon
+                        ? 'font-black text-cyan-600' : 'font-semibold text-slate-800' }`}>
+                        {match.home.score}
+                    </span>
+                    <span className="text-slate-300">-</span>
+                    <span className={`text-[28px] tabular-nums tracking-tighter md:text-[36px] ${awayWon
+                        ? 'font-black text-cyan-600' : 'font-semibold text-slate-800' }`}>
+                        {match.away.score}
+                    </span>
+                </div>
+                ) : (
+                <span className="text-[24px] font-bold text-slate-300 md:text-[28px]">vs</span>
+                )}
+            </div>
+
+            {/* Away Team */}
+            <div className={`flex flex-1 flex-col items-start gap-1 md:flex-row-reverse md:items-center md:justify-end
+                md:gap-3 ${awayWon ? 'font-bold' : '' }`}>
+                <span className={`text-[14px] md:text-[16px] ${awayWon ? 'text-slate-900' : 'text-slate-600' }`}>
+                    {match.away.name}
+                </span>
+                <div
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-400 md:h-10 md:w-10 md:text-[13px]">
+                    {match.away.short}
+                </div>
+            </div>
+        </div>
+
+        {/* 右側: 展開アイコン */}
+        {isFinished && (
+        <div className="flex items-center pl-2 md:pl-4">
+            <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} className="text-slate-400">
+                <IconChevronDown className="h-5 w-5" />
+            </motion.div>
+        </div>
+        )}
+    </div>
+
+    {/* 展開される詳細部分 */}
+    <AnimatePresence>
+        {isExpanded && match.details && (
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto" , opacity: 1 }} exit={{ height: 0,
+            opacity: 0 }} className="border-t border-slate-100 bg-slate-50/50">
+            <div className="p-4 md:p-6">
+                {match.details.ps && (
+                <div className="mb-4 text-center text-[13px] font-bold text-slate-700">
+                    {match.details.ps}
+                </div>
+                )}
+
+                <div className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm md:p-6">
+                    <div className="flex flex-col gap-6 md:flex-row md:gap-0">
+
+                        {/* Home Side */}
+                        <div className="flex-1 md:pr-6">
+                            <div className="mb-4 border-b border-slate-100 pb-2 text-[14px] font-black text-slate-800">
+                                {match.home.name}
+                            </div>
+
+                            <div className="space-y-5">
+                                <div>
+                                    <div
+                                        className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                                        <IconGoal className="h-3.5 w-3.5" /> GOALS
+                                    </div>
+                                    <GoalList goals={match.details.homeGoals} />
+                                </div>
+
+                                {match.details.awayFouls?.some(f => f.ps) && (
+                                <div>
+                                    <div
+                                        className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                                        <IconTarget className="h-3.5 w-3.5" /> PENALTY SHOTS
+                                    </div>
+                                    <PSList opponentFouls={match.details.awayFouls} />
+                                </div>
+                                )}
+
+                                <div>
+                                    <div
+                                        className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                                        <IconFoul className="h-3.5 w-3.5" /> FOULS
+                                    </div>
+                                    <FoulList fouls={match.details.homeFouls} />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Divider */}
+                        <div className="hidden w-px bg-slate-100 md:block"></div>
+
+                        {/* Away Side */}
+                        <div className="flex-1 md:pl-6">
+                            <div
+                                className="mb-4 border-b border-slate-100 pb-2 text-[14px] font-black text-slate-800 md:text-right">
+                                {match.away.name}
+                            </div>
+
+                            <div className="space-y-5">
+                                <div className="md:text-right">
+                                    <div
+                                        className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-400 md:justify-end">
+                                        <IconGoal className="h-3.5 w-3.5" /> GOALS
+                                    </div>
+                                    <GoalList goals={match.details.awayGoals} align="right" />
+                                </div>
+
+                                {match.details.homeFouls?.some(f => f.ps) && (
+                                <div className="md:text-right">
+                                    <div
+                                        className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-400 md:justify-end">
+                                        <IconTarget className="h-3.5 w-3.5" /> PENALTY SHOTS
+                                    </div>
+                                    <PSList opponentFouls={match.details.homeFouls} align="right" />
+                                </div>
+                                )}
+
+                                <div className="md:text-right">
+                                    <div
+                                        className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-400 md:justify-end">
+                                        <IconFoul className="h-3.5 w-3.5" /> FOULS
+                                    </div>
+                                    <FoulList fouls={match.details.awayFouls} align="right" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </motion.div>
+        )}
+    </AnimatePresence>
+</motion.div>
+);
+};
+
+// --- Main Page Component ---
+export default function MatchResultsPage() {
+const [selectedSeason, setSelectedSeason] = useState(SEASONS[0]);
+const [selectedMatchday, setSelectedMatchday] = useState(MATCHDAYS[0]);
+
+// 日付でグループ化
+const groupedMatches = useMemo(() => {
+let filtered = MOCK_MATCHES;
+if (selectedMatchday !== "すべて") {
+filtered = filtered.filter(m => m.matchday === selectedMatchday);
+}
+
+return filtered.reduce((acc, match) => {
+if (!acc[match.date]) {
+acc[match.date] = [];
+}
+acc[match.date].push(match);
+return acc;
+}, {});
+}, [selectedMatchday]);
+
+return (
+<div className="min-h-screen bg-[#f8fafc] font-sans text-slate-900 selection:bg-cyan-200">
+    {/* 簡易Navbar (トンマナ合わせ) */}
+    <nav
+        className="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-slate-200/50 bg-white/80 px-4 backdrop-blur-md md:px-8">
+        <div className="flex items-center gap-3">
+            <div
+                className="flex h-8 w-8 items-center justify-center rounded bg-slate-900 text-white font-black leading-none">
+                N
+            </div>
+            <span className="text-[15px] font-black tracking-tight text-slate-900">
+                秋田県ながぐつホッケー連盟
+            </span>
+        </div>
+        <div className="hidden space-x-6 md:flex">
+            {["ニュース", "試合結果", "順位表", "チーム", "ながホとは"].map((item, i) => (
+            <span key={item} className={`text-[13px] font-bold ${i===1 ? 'text-cyan-600'
+                : 'text-slate-500 hover:text-slate-900 cursor-pointer' }`}>
+                {item}
+            </span>
+            ))}
+        </div>
+    </nav>
+
+    <main className="mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-12">
+        {/* Page Header */}
+        <div className="mb-10">
+            <h1 className="text-[32px] font-black tracking-[-0.04em] md:text-[48px]">
+                MATCH RESULTS
+                <span className="ml-4 text-[16px] font-bold text-slate-400 tracking-normal align-middle">
+                    試合結果・日程
+                </span>
+            </h1>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+            {/* Main Content Area */}
+            <div className="space-y-6">
+
+                {/* Filters */}
+                <SurfaceCard
+                    className="p-4 flex flex-col sm:flex-row justify-between items-center gap-4 sticky top-20 z-40">
+                    <div
+                        className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0 scrollbar-hide">
+                        {MATCHDAYS.map(day => (
+                        <button key={day} onClick={()=> setSelectedMatchday(day)}
+                            className={`whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-bold transition-all ${
+                            selectedMatchday === day
+                            ? 'bg-slate-900 text-white shadow-md'
+                            : 'bg-transparent text-slate-500 hover:bg-slate-100'
+                            }`}
+                            >
+                            {day}
+                        </button>
+                        ))}
+                    </div>
+
+                    <div className="relative w-full sm:w-48">
+                        <select value={selectedSeason} onChange={(e)=> setSelectedSeason(e.target.value)}
+                            className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2
+                            pr-10 text-[13px] font-bold text-slate-700 outline-none focus:border-cyan-500 focus:ring-1
+                            focus:ring-cyan-500"
+                            >
+                            {SEASONS.map(season => (
+                            <option key={season} value={season}>{season} シーズン</option>
+                            ))}
+                        </select>
+                        <IconChevronDown
+                            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    </div>
+                </SurfaceCard>
+
+                {/* Match List */}
+                <div className="space-y-10">
+                    {Object.keys(groupedMatches).length === 0 ? (
+                    <div className="py-20 text-center text-slate-500">
+                        該当する試合データがありません。
+                    </div>
+                    ) : (
+                    Object.entries(groupedMatches).map(([date, matches]) => {
+                    const dateObj = new Date(date);
+                    const formattedDate = `${dateObj.getFullYear()}年${dateObj.getMonth() + 1}月${dateObj.getDate()}日`;
+                    const dayOfWeek = ["日", "月", "火", "水", "木", "金", "土"][dateObj.getDay()];
+
+                    return (
+                    <section key={date}>
+                        <h3
+                            className="mb-4 flex items-center gap-2 text-[18px] font-black tracking-tight text-slate-800">
+                            <span
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-slate-600">
+                                <IconCalendar className="h-4 w-4" />
+                            </span>
+                            {formattedDate} ({dayOfWeek})
+                            <span className="ml-2 text-[14px] font-bold text-cyan-600">{matches[0].matchday}</span>
+                        </h3>
+                        <div className="space-y-3">
+                            {matches.map(match => (
+                            <MatchCard key={match.id} match={match} />
+                            ))}
+                        </div>
+                    </section>
+                    );
+                    })
+                    )}
+                </div>
+            </div>
+
+            {/* Sidebar */}
+            <aside className="space-y-6 lg:sticky lg:top-20 lg:h-fit">
+
+                {/* Standings Preview */}
+                <SurfaceCard className="overflow-hidden">
+                    <div className="bg-slate-900 p-4">
+                        <h3 className="text-[14px] font-bold uppercase tracking-widest text-white/90">
+                            Current Standings
+                        </h3>
+                    </div>
+                    <div className="p-0">
+                        <table className="w-full text-left text-[13px]">
+                            <thead className="bg-slate-50 text-[11px] font-bold text-slate-400 uppercase">
+                                <tr>
+                                    <th className="py-3 px-4">順位</th>
+                                    <th className="py-3 px-2">チーム</th>
+                                    <th className="py-3 px-4 text-center">Pts</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {MOCK_STANDINGS.map((team, idx) => (
+                                <tr key={team.name} className="transition-colors hover:bg-slate-50/50">
+                                    <td className="py-3 px-4 font-bold">
+                                        <span className={`flex h-6 w-6 items-center justify-center rounded-full
+                                            ${idx===0 ? 'bg-amber-100 text-amber-700' : 'text-slate-500' }`}>
+                                            {team.rank}
+                                        </span>
+                                    </td>
+                                    <td className="py-3 px-2 font-bold text-slate-800">{team.name}</td>
+                                    <td className="py-3 px-4 text-center font-black text-cyan-700">{team.pts}</td>
+                                </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        <div className="p-3 border-t border-slate-100 bg-slate-50/50 text-center">
+                            <button className="text-[12px] font-bold text-cyan-600 hover:text-cyan-800">
+                                順位表の詳細を見る →
+                            </button>
+                        </div>
+                    </div>
+                </SurfaceCard>
+
+                {/* Information Banner */}
+                <div className="rounded-[20px] bg-gradient-to-br from-cyan-600 to-blue-800 p-6 text-white shadow-lg">
+                    <div className="mb-2 text-[11px] font-bold uppercase tracking-widest opacity-80">
+                        Next Event
+                    </div>
+                    <h3 className="mb-2 text-[20px] font-black leading-tight">
+                        第22回全日本<br />長ぐつアイスホッケー<br />選手権大会
+                    </h3>
+                    <p className="mb-4 text-[13px] opacity-90">
+                        2026年 釧路町にて開催予定。秋田からの代表チームを応援しよう！
+                    </p>
+                    <button
+                        className="w-full rounded-full bg-white py-2 text-[13px] font-bold text-cyan-800 transition-colors hover:bg-slate-100">
+                        大会詳細へ
+                    </button>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+</div>
+);
+}

@@ -1,0 +1,56 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}シーズン管理{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-black text-slate-950">シーズン管理</h1>
+  {% if has_role('admin', 'editor') %}
+  <a href="{{ admin_base }}/seasons/create" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition">+ シーズン追加</a>
+  {% endif %}
+</div>
+
+{% if flash.success %}<div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-4">{{ flash.success }}</div>{% endif %}
+{% if flash.error %}  <div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-4">{{ flash.error }}</div>{% endif %}
+
+<div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-sm">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-slate-400 text-xs bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+        <th class="px-5 py-3 text-left">シーズン名</th>
+        <th class="px-4 py-3 text-left">期間</th>
+        <th class="px-4 py-3 text-center">状態</th>
+        <th class="px-4 py-3 text-right">操作</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for s in seasons %}
+      <tr class="hover:bg-slate-50 transition">
+        <td class="px-5 py-4 font-semibold text-slate-950">{{ s.name }}</td>
+        <td class="px-4 py-4 text-slate-500 text-xs">{{ s.start_date|date('Y/m/d') }} ～ {{ s.end_date|date('Y/m/d') }}</td>
+        <td class="px-4 py-4 text-center">
+          {% if s.is_active %}
+          <span class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">表示中</span>
+          {% else %}
+          <span class="text-slate-400 text-xs">非表示</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-4 text-right">
+          {% if has_role('admin', 'editor') %}
+          <a href="{{ admin_base }}/seasons/{{ s.id }}/edit" class="text-cyan-700 hover:underline text-xs mr-3">編集</a>
+          {% endif %}
+          {% if has_role('admin') %}
+          <form method="POST" action="{{ admin_base }}/seasons/{{ s.id }}" class="inline" onsubmit="return confirm('削除しますか？関連する試合データもすべて削除されます。')">
+            {{ csrf_field()|raw }}
+            <input type="hidden" name="_method" value="DELETE">
+            <button type="submit" class="text-red-500 hover:underline text-xs">削除</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="px-5 py-10 text-center text-slate-400">シーズンがありません</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

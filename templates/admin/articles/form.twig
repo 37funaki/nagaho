@@ -1,0 +1,399 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}{% if article and article.id %}記事編集{% else %}記事追加{% endif %} | マガジン{% endblock %}
+{% block content %}
+
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<style>
+  .ql-toolbar.ql-snow { background: #f8fafc; border-color: #cbd5e1; border-radius: 8px 8px 0 0; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+  .ql-container.ql-snow { background: #fff; border-color: #cbd5e1; border-radius: 0 0 8px 8px; min-height: 360px; }
+  .ql-editor { color: #0f172a; font-size: 14px; min-height: 360px; }
+  .ql-editor.ql-blank::before { color: #94a3b8; font-style: normal; }
+  .ql-snow .ql-stroke { stroke: #64748b; }
+  .ql-snow .ql-fill, .ql-snow .ql-stroke.ql-fill { fill: #64748b; }
+  .ql-snow .ql-picker { color: #64748b; }
+  .ql-snow .ql-picker-options { background: #fff; border-color: #e2e8f0; }
+  .ql-snow .ql-picker-item:hover, .ql-snow .ql-picker-item.ql-selected { color: #0891b2; }
+  .ql-snow .ql-tooltip { background: #fff; border-color: #e2e8f0; color: #0f172a; box-shadow: 0 4px 16px rgba(15,23,42,0.1); }
+  .ql-snow .ql-tooltip input[type=text] { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+  .ql-snow .ql-active .ql-stroke { stroke: #0891b2; }
+  .ql-snow .ql-active .ql-fill { fill: #0891b2; }
+  .ql-snow button:hover .ql-stroke, .ql-snow .ql-picker-label:hover .ql-stroke { stroke: #0891b2; }
+</style>
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <a href="{{ admin_base }}/articles" class="text-cyan-700 text-sm hover:underline">← 記事一覧</a>
+    <h1 class="text-2xl font-black text-slate-950 mt-2">{% if article and article.id %}記事編集{% else %}記事追加{% endif %}</h1>
+  </div>
+</div>
+
+<form method="POST"
+  action="{{ article and article.id ? admin_base ~ '/articles/' ~ article.id : admin_base ~ '/articles' }}"
+  enctype="multipart/form-data"
+  id="article-form"
+  x-data="{
+    tab: 'main',
+    editorMode: 'visual',
+    switchEditor(mode) {
+      if (mode === this.editorMode) return;
+      if (mode === 'code') {
+        window._articleEditorToCode && window._articleEditorToCode();
+      } else {
+        window._articleEditorToVisual && window._articleEditorToVisual();
+      }
+      this.editorMode = mode;
+    }
+  }">
+  {{ csrf_field()|raw }}
+
+  {# タブ #}
+  <div class="flex gap-1 mb-6 border-b border-slate-200">
+    <button type="button" @click="tab = 'main'"
+      :class="tab === 'main' ? 'border-b-2 border-cyan-600 text-cyan-700' : 'text-slate-400 hover:text-slate-950'"
+      class="px-5 py-2.5 text-sm font-medium -mb-px transition">本文</button>
+    <button type="button" @click="tab = 'seo'"
+      :class="tab === 'seo' ? 'border-b-2 border-cyan-600 text-cyan-700' : 'text-slate-400 hover:text-slate-950'"
+      class="px-5 py-2.5 text-sm font-medium -mb-px transition">SEO / OGP</button>
+  </div>
+
+  {# ===== 本文タブ ===== #}
+  <div x-show="tab === 'main'" class="space-y-6">
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-5">
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">タイトル <span class="text-red-500">*</span></label>
+          <input type="text" name="title" id="article-title" value="{{ article.title ?? '' }}" required
+            class="w-full bg-white border {% if errors.title %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          {% if errors.title %}<p class="text-red-500 text-xs mt-1">{{ errors.title }}</p>{% endif %}
+        </div>
+
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">スラッグ <span class="text-red-500">*</span></label>
+          <input type="text" name="slug" id="article-slug" value="{{ article.slug ?? '' }}" required
+            class="w-full bg-white border {% if errors.slug %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-cyan-400 transition"
+            placeholder="article-title-here">
+          {% if errors.slug %}<p class="text-red-500 text-xs mt-1">{{ errors.slug }}</p>{% endif %}
+          <p class="text-slate-400 text-xs mt-1">英小文字・数字・ハイフンのみ（公開URL: /magazine/スラッグ）</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-slate-700 text-sm font-medium">本文</label>
+            <div class="flex items-center gap-0.5 bg-slate-100 rounded-[8px] p-0.5">
+              <button type="button" @click="switchEditor('visual')"
+                :class="editorMode === 'visual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
+                class="flex items-center gap-1.5 px-3 py-1 rounded-[6px] text-xs font-bold transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                ビジュアル
+              </button>
+              <button type="button" @click="switchEditor('code')"
+                :class="editorMode === 'code' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
+                class="flex items-center gap-1.5 px-3 py-1 rounded-[6px] text-xs font-bold transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                コード
+              </button>
+            </div>
+          </div>
+          <div x-show="editorMode === 'visual'">
+            <div id="article-editor"></div>
+          </div>
+          <div x-show="editorMode === 'code'" x-cloak>
+            <textarea id="article-code-editor"
+              style="font-family: 'Menlo', 'Monaco', 'Consolas', monospace; font-size: 12px; line-height: 1.6; tab-size: 2;"
+              class="w-full min-h-[360px] bg-slate-950 text-emerald-300 border border-slate-700 rounded-[8px] px-4 py-3 focus:outline-none focus:border-cyan-500 resize-y"
+              placeholder="HTMLを直接入力..."></textarea>
+          </div>
+          <input type="hidden" name="body" id="article-body-hidden">
+          <input type="hidden" name="body_delta" id="article-body-delta-hidden">
+        </div>
+
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">抜粋</label>
+          <textarea name="excerpt" rows="3"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="記事の概要（省略するとbodyの先頭から自動生成）">{{ article.excerpt ?? '' }}</textarea>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 space-y-4 shadow-sm">
+          <div>
+            <label class="block text-slate-700 text-sm font-medium mb-1.5">ステータス</label>
+            <select name="status" id="status-select"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+              <option value="draft"     {% if (article.status ?? 'draft') == 'draft'     %}selected{% endif %}>下書き</option>
+              <option value="published" {% if (article.status ?? '') == 'published' %}selected{% endif %}>公開</option>
+            </select>
+          </div>
+          <div id="published-at-box" class="{% if (article.status ?? 'draft') != 'published' %}hidden{% endif %}">
+            <label class="block text-slate-700 text-sm font-medium mb-1.5">公開日時</label>
+            <input type="datetime-local" name="published_at"
+              value="{{ article.published_at ? article.published_at|date('Y-m-d\\TH:i') : '' }}"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          </div>
+          <div>
+            <label class="block text-slate-700 text-sm font-medium mb-1.5">カテゴリ</label>
+            <select name="category_id"
+              class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+              <option value="">カテゴリなし</option>
+              {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if (article.category_id ?? '') == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-[10px] p-4 shadow-sm"
+          x-data="eyecatchPicker('{{ article.eyecatch_url ?? '' }}')">
+          <label class="block text-slate-700 text-sm font-medium mb-2">アイキャッチ画像</label>
+
+          {# プレビュー #}
+          <div x-show="currentUrl" class="relative mb-2">
+            <img :src="currentUrl" alt="" class="w-full h-32 rounded-[8px] object-cover border border-slate-200">
+            <button type="button" @click="currentUrl = ''; fileCleared = true"
+              class="absolute top-1 right-1 w-6 h-6 bg-slate-950/60 hover:bg-slate-950 text-white rounded-full text-xs flex items-center justify-center transition">✕</button>
+          </div>
+
+          {# ライブラリ選択済みURL #}
+          <input type="hidden" name="eyecatch_url" :value="fileCleared ? '' : currentUrl">
+
+          {# ファイル直接アップロード #}
+          <input type="file" name="eyecatch" accept="image/*"
+            @change="currentUrl = ''"
+            class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-[8px] file:border-0 file:bg-slate-100 file:text-slate-600 hover:file:bg-slate-200 transition w-full mb-2">
+
+          {# メディアライブラリから選択 #}
+          <button type="button" @click="openPicker()"
+            class="w-full text-xs font-bold text-cyan-700 border border-cyan-200 bg-cyan-50 hover:bg-cyan-100 px-3 py-2 rounded-[8px] transition flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            メディアライブラリから選択
+          </button>
+
+          {# ピッカーモーダル #}
+          <div x-show="pickerOpen" x-cloak
+            class="fixed inset-0 z-50 flex flex-col bg-slate-950/50 backdrop-blur-sm"
+            @keydown.escape.window="pickerOpen = false">
+            <div class="flex items-center justify-between bg-white px-6 py-4 border-b border-slate-200 shadow-sm flex-shrink-0">
+              <h3 class="text-slate-950 font-bold text-lg">メディアライブラリ</h3>
+              <button type="button" @click="pickerOpen = false" class="text-slate-400 hover:text-slate-950 transition p-1">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6">
+              <div x-show="pickerLoading" class="flex items-center justify-center py-16 text-slate-400">
+                <svg class="w-6 h-6 animate-spin mr-2" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
+                </svg>
+                読み込み中...
+              </div>
+              <div x-show="!pickerLoading && pickerItems.length === 0" class="py-16 text-center text-slate-400">
+                画像がありません。先にメディアライブラリにアップロードしてください。
+              </div>
+              <div x-show="!pickerLoading" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
+                <template x-for="item in pickerItems" :key="item.id">
+                  <button type="button" @click="selectMedia(item)"
+                    :class="currentUrl === item.public_url ? 'ring-2 ring-cyan-500 border-cyan-400' : 'border-slate-200 hover:border-cyan-300'"
+                    class="aspect-square bg-slate-100 rounded-[8px] overflow-hidden border-2 transition-all group relative">
+                    <img :src="item.thumb_url || item.public_url" :alt="item.alt_text || item.original_filename"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                    <div x-show="currentUrl === item.public_url"
+                      class="absolute inset-0 bg-cyan-600/20 flex items-center justify-center">
+                      <svg class="w-8 h-8 text-cyan-600 drop-shadow" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <div class="absolute bottom-0 inset-x-0 bg-slate-950/60 text-white text-[9px] px-1 py-0.5 truncate opacity-0 group-hover:opacity-100 transition">
+                      <span x-text="item.original_filename"></span>
+                    </div>
+                  </button>
+                </template>
+              </div>
+            </div>
+            <div class="bg-white border-t border-slate-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+              <span class="text-slate-400 text-sm" x-text="pickerItems.length + '枚の画像'"></span>
+              <div class="flex gap-3">
+                <button type="button" @click="pickerOpen = false"
+                  class="text-slate-500 hover:text-slate-950 px-4 py-2 text-sm transition">キャンセル</button>
+                <a href="{{ admin_base }}/media" target="_blank"
+                  class="text-cyan-700 hover:underline px-4 py-2 text-sm">メディアライブラリを開く ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">
+        {% if article and article.id %}更新{% else %}登録{% endif %}
+      </button>
+      <a href="{{ admin_base }}/articles" class="text-slate-500 hover:text-slate-950 px-4 py-2.5 text-sm transition">キャンセル</a>
+    </div>
+  </div>
+
+  {# ===== SEO / OGP タブ ===== #}
+  <div x-show="tab === 'seo'" x-cloak class="space-y-6 max-w-2xl">
+    <div class="bg-white border border-slate-200 rounded-[10px] p-5 space-y-5 shadow-sm">
+      <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em]">SEO メタタグ</h2>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">meta title</label>
+        <input type="text" name="meta_title" value="{{ article.meta_title ?? '' }}"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+          placeholder="省略するとタイトルがそのまま使われます">
+        <p class="text-slate-400 text-xs mt-1">推奨: 〜60文字</p>
+      </div>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">meta description</label>
+        <textarea name="meta_description" rows="3"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+          placeholder="省略すると抜粋が使われます">{{ article.meta_description ?? '' }}</textarea>
+        <p class="text-slate-400 text-xs mt-1">推奨: 〜160文字</p>
+      </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-[10px] p-5 space-y-5 shadow-sm">
+      <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em]">OGP / SNS シェア</h2>
+      <div>
+        <label class="block text-slate-700 text-sm font-medium mb-1.5">OG 画像 URL</label>
+        <input type="text" name="og_image_url" value="{{ article.og_image_url ?? '' }}"
+          class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-cyan-400 transition"
+          placeholder="省略するとアイキャッチ画像が使われます">
+      </div>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">
+        {% if article and article.id %}更新{% else %}登録{% endif %}
+      </button>
+      <a href="{{ admin_base }}/articles" class="text-slate-500 hover:text-slate-950 px-4 py-2.5 text-sm transition">キャンセル</a>
+    </div>
+  </div>
+</form>
+
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script src="{{ asset('js/quill-editor.js') }}"></script>
+<script src="{{ asset('js/quill-image-tools.js') }}"></script>
+<style>
+  #article-code-editor::-webkit-scrollbar { width: 6px; height: 6px; }
+  #article-code-editor::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+  #article-code-editor::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  /* Tab key support */
+</style>
+<script>
+function eyecatchPicker(initialUrl) {
+  return {
+    currentUrl: initialUrl || '',
+    fileCleared: false,
+    pickerOpen: false,
+    pickerLoading: false,
+    pickerItems: [],
+
+    async openPicker() {
+      this.pickerOpen = true;
+      if (this.pickerItems.length === 0) {
+        this.pickerLoading = true;
+        try {
+          const res = await fetch('{{ admin_base }}/media/api?type=image');
+          const data = await res.json();
+          this.pickerItems = data.items || [];
+        } catch (e) {
+          console.error(e);
+        } finally {
+          this.pickerLoading = false;
+        }
+      }
+    },
+
+    selectMedia(item) {
+      this.currentUrl = item.public_url;
+      this.fileCleared = false;
+      this.pickerOpen = false;
+      // ファイルインプットをリセット
+      const fileInput = this.$el.querySelector('input[type="file"][name="eyecatch"]');
+      if (fileInput) fileInput.value = '';
+    },
+  };
+}
+
+(function() {
+  var quill = initQuillEditor({
+    editorId:      'article-editor',
+    formId:        null,             // submit は下で独自管理
+    hiddenBodyId:  'article-body-hidden',
+    hiddenDeltaId: 'article-body-delta-hidden',
+    adminBase:     '{{ admin_base }}',
+    initialDelta:  {{ article.body_delta ? article.body_delta|json_encode|raw : 'null' }},
+    initialBody:   {{ article.body ? article.body|json_encode|raw : 'null' }},
+    placeholder:   '本文を入力...',
+  });
+
+  initQuillImageTools(quill);
+
+  var codeEditor = document.getElementById('article-code-editor');
+  var _editorMode = 'visual';
+
+  // ── エディタモード切り替え ──────────────────────────────────────
+  window._articleEditorToCode = function() {
+    var html = quill.root.innerHTML;
+    codeEditor.value = (html === '<p><br></p>') ? '' : html;
+    _editorMode = 'code';
+  };
+
+  window._articleEditorToVisual = function() {
+    var html = codeEditor.value.trim();
+    quill.root.innerHTML = '';
+    if (html) {
+      quill.clipboard.dangerouslyPasteHTML(html);
+    } else {
+      quill.setText('');
+    }
+    _editorMode = 'visual';
+  };
+
+  // Tab キーでインデント挿入（コードエディタ）
+  codeEditor.addEventListener('keydown', function(e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var start = this.selectionStart;
+      var end   = this.selectionEnd;
+      this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
+      this.selectionStart = this.selectionEnd = start + 2;
+    }
+  });
+
+  // ── フォーム送信：アクティブなエディタから hidden inputs へ同期 ──
+  var form = document.getElementById('article-form');
+  form.addEventListener('submit', function() {
+    var bodyEl  = document.getElementById('article-body-hidden');
+    var deltaEl = document.getElementById('article-body-delta-hidden');
+
+    if (_editorMode === 'code') {
+      bodyEl.value  = codeEditor.value.trim();
+      deltaEl.value = '';
+    } else {
+      var html = quill.root.innerHTML;
+      bodyEl.value  = (html === '<p><br></p>') ? '' : html;
+      deltaEl.value = JSON.stringify(quill.getContents());
+    }
+  });
+
+  // ── ステータス切り替え ──────────────────────────────────────────
+  document.getElementById('status-select').addEventListener('change', function() {
+    document.getElementById('published-at-box').classList.toggle('hidden', this.value !== 'published');
+  });
+
+  // ── タイトル → スラッグ自動生成（新規のみ） ─────────────────────
+  {% if not (article and article.id) %}
+  document.getElementById('article-title').addEventListener('blur', function() {
+    var slugField = document.getElementById('article-slug');
+    if (slugField.value) return;
+    slugField.value = this.value
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9\-]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  });
+  {% endif %}
+})();
+</script>
+{% endblock %}

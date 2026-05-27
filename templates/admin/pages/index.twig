@@ -1,0 +1,137 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}ページ管理{% endblock %}
+{% block content %}
+
+<div x-data="pagesSortable()" x-init="init()">
+
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-black text-slate-950">固定ページ管理</h1>
+    {% if has_role('admin', 'editor') %}
+    <a href="{{ admin_base }}/pages/create"
+      class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition">
+      + ページ追加
+    </a>
+    {% endif %}
+  </div>
+
+  {% if flash.success %}
+  <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-4">{{ flash.success }}</div>
+  {% endif %}
+  {% if flash.error %}
+  <div class="bg-red-50 border border-red-200 text-red-700 rounded-[8px] px-4 py-3 text-sm mb-4">{{ flash.error }}</div>
+  {% endif %}
+
+  <p class="text-slate-400 text-xs mb-4">
+    <svg class="w-3.5 h-3.5 inline -mt-0.5 mr-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h8"/></svg>
+    ドラッグ&ドロップで並び順を変更できます。
+  </p>
+
+  <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-sm">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-slate-400 text-xs bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+          <th class="px-3 py-3 w-8"></th>
+          <th class="px-4 py-3 text-left">タイトル</th>
+          <th class="px-4 py-3 text-left">スラッグ</th>
+          <th class="px-3 py-3 text-center">テンプレート</th>
+          <th class="px-3 py-3 text-center">状態</th>
+          <th class="px-3 py-3 text-center">更新日</th>
+          <th class="px-4 py-3 text-right">操作</th>
+        </tr>
+      </thead>
+      <tbody id="pages-sortable" class="divide-y divide-slate-100">
+        {% for p in pages %}
+        <tr class="hover:bg-slate-50 transition" data-id="{{ p.id }}">
+          <td class="px-3 py-4 cursor-grab text-slate-300 hover:text-slate-500 transition sortable-handle" title="ドラッグして並び替え">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </td>
+          <td class="px-4 py-4">
+            <div class="flex items-center gap-2">
+              {% if p.parent_id %}<span class="text-slate-300 text-xs">└</span>{% endif %}
+              <span class="text-slate-950 font-semibold">{{ p.title }}</span>
+            </div>
+          </td>
+          <td class="px-4 py-4">
+            <a href="{{ app_url }}/{{ p.slug }}{% if p.status == 'draft' %}?preview=1{% endif %}"
+              target="_blank"
+              class="text-cyan-600 hover:underline font-mono text-xs">
+              /{{ p.slug }}
+              {% if p.status == 'draft' %}<span class="text-slate-400 ml-1">↗ preview</span>{% endif %}
+            </a>
+          </td>
+          <td class="px-3 py-4 text-center">
+            {% if p.template == 'generic' %}
+            <span class="text-xs font-bold px-2 py-1 rounded-[4px] bg-cyan-50 text-cyan-700">汎用</span>
+            {% else %}
+            <span class="text-xs font-bold px-2 py-1 rounded-[4px] bg-violet-50 text-violet-700">自由</span>
+            {% endif %}
+          </td>
+          <td class="px-3 py-4 text-center">
+            {% if p.status == 'published' %}
+            <span class="text-xs font-bold px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">公開中</span>
+            {% else %}
+            <span class="text-xs font-bold px-2 py-1 rounded-full bg-amber-50 text-amber-700">下書き</span>
+            {% endif %}
+          </td>
+          <td class="px-3 py-4 text-center text-slate-400 text-xs">{{ p.updated_at|date('m/d H:i') }}</td>
+          <td class="px-4 py-4 text-right">
+            {% if has_role('admin', 'editor') %}
+            <a href="{{ admin_base }}/pages/{{ p.id }}/edit" class="text-cyan-700 hover:underline text-xs mr-2">編集</a>
+            {# 複製 #}
+            <form method="POST" action="{{ admin_base }}/pages/{{ p.id }}" class="inline">
+              {{ csrf_field()|raw }}
+              <input type="hidden" name="_method" value="DUPLICATE">
+              <button type="submit" class="text-slate-400 hover:text-slate-700 text-xs mr-2" title="複製">複製</button>
+            </form>
+            {% endif %}
+            {% if has_role('admin') %}
+            <form method="POST" action="{{ admin_base }}/pages/{{ p.id }}" class="inline"
+              onsubmit="return confirm('「{{ p.title }}」を削除しますか？')">
+              {{ csrf_field()|raw }}
+              <input type="hidden" name="_method" value="DELETE">
+              <button type="submit" class="text-red-500 hover:underline text-xs">削除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="px-5 py-12 text-center text-slate-400">
+          ページがありません。
+          <a href="{{ admin_base }}/pages/create" class="text-cyan-700 hover:underline ml-1">作成する →</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# Sortable.js #}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+function pagesSortable() {
+  return {
+    csrfToken: '{{ csrf_token() }}',
+
+    init() {
+      const el = document.getElementById('pages-sortable');
+      if (!el) return;
+
+      Sortable.create(el, {
+        handle: '.sortable-handle',
+        animation: 150,
+        ghostClass: 'bg-cyan-50',
+        onEnd: () => {
+          const order = [...el.querySelectorAll('tr[data-id]')].map(r => r.dataset.id);
+          fetch('{{ admin_base }}/pages/reorder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ _csrf_token: this.csrfToken, order }),
+          }).catch(console.error);
+        },
+      });
+    },
+  };
+}
+</script>
+
+{% endblock %}

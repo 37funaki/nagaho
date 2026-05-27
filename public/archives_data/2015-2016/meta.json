@@ -1,0 +1,36 @@
+{
+  "slug": "2015-2016",
+  "title": "2015-2016シーズン 試合結果",
+  "url": "https://nagaho-akita.com/2285",
+  "date": "2016-03-15T09:28:08+00:00",
+  "eyecatch": null,
+  "images": [],
+  "pdfs": [
+    {
+      "file": "pdfs/11team-seiseki-1.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2016/03/11team-seiseki-1.pdf"
+    },
+    {
+      "file": "pdfs/30th-002goal.xls.pdf",
+      "label": "得点ランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2016/03/30th-002goal.xls.pdf"
+    },
+    {
+      "file": "pdfs/30th-003assist.pdf",
+      "label": "アシストランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2016/03/30th-003assist.pdf"
+    },
+    {
+      "file": "pdfs/30th-004psshot.pdf",
+      "label": "PSランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2016/03/30th-004psshot.pdf"
+    },
+    {
+      "file": "pdfs/30th-005fair-p.pdf",
+      "label": "フェアプレーランキング",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2016/03/30th-005fair-p.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2015-2016"
+}

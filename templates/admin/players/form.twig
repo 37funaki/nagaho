@@ -1,0 +1,158 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}{% if player and player.id %}選手編集{% else %}選手追加{% endif %}{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <a href="{{ admin_base }}/players" class="text-cyan-700 text-sm hover:underline">← 選手一覧</a>
+  <h1 class="text-2xl font-black text-slate-950 mt-2">{% if player and player.id %}選手編集{% else %}選手追加{% endif %}</h1>
+</div>
+
+<form method="POST" action="{{ player and player.id ? admin_base ~ '/players/' ~ player.id : admin_base ~ '/players' }}"
+  class="max-w-xl bg-white border border-slate-200 rounded-[10px] p-6 space-y-6 shadow-sm">
+  {{ csrf_field()|raw }}
+
+  {# ===== 基本情報 ===== #}
+  <div>
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] mb-4 flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>基本情報<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">選手名 <span class="text-red-500">*</span></label>
+          <input type="text" name="name" value="{{ player.name ?? '' }}" required
+            class="w-full bg-white border {% if errors.name %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+          {% if errors.name %}<p class="text-red-500 text-xs mt-1">{{ errors.name }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">ふりがな</label>
+          <input type="text" name="name_kana" value="{{ player.name_kana ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+        </div>
+      </div>
+
+      {# 累計オフセット（移行前の通算成績） #}
+      <div class="bg-amber-50 border border-amber-200 rounded-[8px] p-4">
+        <p class="text-amber-700 text-xs font-bold mb-3">移行前通算成績（初期値）<span class="font-normal ml-1">— 今後のゴール・アシストはここに自動加算されます</span></p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 text-xs font-medium mb-1">通算ゴール数</label>
+            <input type="number" name="career_goals_offset" min="0"
+              value="{{ player.career_goals_offset ?? 0 }}"
+              class="w-full bg-white border border-amber-300 text-slate-950 rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-slate-700 text-xs font-medium mb-1">通算アシスト数</label>
+            <input type="number" name="career_assists_offset" min="0"
+              value="{{ player.career_assists_offset ?? 0 }}"
+              class="w-full bg-white border border-amber-300 text-slate-950 rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">性別 <span class="text-red-500">*</span></label>
+          <select name="gender"
+            class="w-full bg-white border {% if errors.gender %}border-red-400{% else %}border-slate-300{% endif %} text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+            <option value="male"   {% if (player.gender ?? 'male') == 'male'   %}selected{% endif %}>男性</option>
+            <option value="female" {% if (player.gender ?? '') == 'female' %}selected{% endif %}>女性</option>
+            <option value="other"  {% if (player.gender ?? '') == 'other'  %}selected{% endif %}>その他</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">生年（任意）</label>
+          <input type="number" name="birth_year" value="{{ player.birth_year ?? '' }}" min="1950" max="2020"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="1990">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ===== シーズン所属 ===== #}
+  <div>
+    <h2 class="text-slate-400 text-xs font-bold uppercase tracking-[0.16em] mb-4 flex items-center gap-2">
+      <span class="h-px flex-1 bg-slate-200"></span>シーズン所属・ポジション<span class="h-px flex-1 bg-slate-200"></span>
+    </h2>
+
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">シーズン</label>
+          <select name="season_id" id="season-select"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+            <option value="">選択しない</option>
+            {% for s in seasons %}
+            {% set sel_season = player.season_id ?? (season_player.season_id ?? '') %}
+            <option value="{{ s.id }}"
+              {% if sel_season and sel_season == s.id %}selected
+              {% elseif not sel_season and s.is_active %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">所属チーム</label>
+          <select name="team_id"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+            <option value="">選択しない</option>
+            {% for t in teams %}
+            {% set sel_team = player.team_id ?? (season_player.team_id ?? '') %}
+            <option value="{{ t.id }}" {% if sel_team and sel_team == t.id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      {# 助っ人フラグ #}
+      <label class="flex items-center gap-3 cursor-pointer select-none bg-orange-50 border border-orange-200 rounded-[8px] px-4 py-3">
+        <input type="checkbox" name="is_helper" value="1"
+          {% set cur_helper = player.is_helper ?? (season_player.is_helper ?? 0) %}
+          {% if cur_helper == 1 %}checked{% endif %}
+          class="w-4 h-4 rounded accent-orange-500">
+        <div>
+          <span class="text-sm font-bold text-orange-700">助っ人</span>
+          <span class="text-xs text-orange-500 ml-2">チェックを入れると、他チームの試合でもゴール・アシスト・PSで選択可能になります</span>
+        </div>
+      </label>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">背番号</label>
+          <input type="text" name="number"
+            value="{{ player.number ?? (season_player.number ?? '') }}" maxlength="5"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-cyan-400 transition"
+            placeholder="07">
+        </div>
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">ポジション</label>
+          <select name="position"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition">
+            <option value="">未設定</option>
+            {% set cur_pos = player.position ?? (season_player.position ?? '') %}
+            <option value="C"     {% if cur_pos == 'C'     %}selected{% endif %}>C（キャプテン）</option>
+            <option value="FW"    {% if cur_pos == 'FW'    %}selected{% endif %}>FW（フォワード）</option>
+            <option value="DF"    {% if cur_pos == 'DF'    %}selected{% endif %}>DF（ディフェンス）</option>
+            <option value="GK"    {% if cur_pos == 'GK'    %}selected{% endif %}>GK（ゴールキーパー）</option>
+            <option value="other" {% if cur_pos == 'other' %}selected{% endif %}>その他</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-700 text-sm font-medium mb-1.5">役割</label>
+          <input type="text" name="role"
+            value="{{ player.role ?? (season_player.role ?? '') }}" maxlength="50"
+            class="w-full bg-white border border-slate-300 text-slate-950 rounded-[8px] px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="代表・キャプテン">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">
+      {% if player and player.id %}更新{% else %}登録{% endif %}
+    </button>
+    <a href="{{ admin_base }}/players" class="text-slate-500 hover:text-slate-950 px-4 py-2.5 text-sm transition">キャンセル</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+Options -Indexes
+RewriteEngine On
+RewriteBase /mina_claude/public/
+
+# uploads ディレクトリは直接アクセス許可
+RewriteRule ^uploads/ - [L]
+
+# assets ディレクトリは直接アクセス許可
+RewriteRule ^assets/ - [L]
+
+# admin/ 以下は admin/index.php へ
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^admin(/.*)?$ admin/index.php [QSA,L]
+
+# それ以外は index.php へ
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]

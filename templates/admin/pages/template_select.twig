@@ -1,0 +1,57 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}テンプレートを選択 | ページ管理{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <a href="{{ admin_base }}/pages" class="text-cyan-700 text-sm hover:underline">← ページ一覧</a>
+  <h1 class="text-2xl font-black text-slate-950 mt-2">テンプレートを選択</h1>
+  <p class="text-slate-500 text-sm mt-1">ページの種類を選んでください。作成後も変更できます。</p>
+</div>
+
+<div class="grid sm:grid-cols-2 gap-5 max-w-3xl">
+
+  {# 汎用テンプレート #}
+  <a href="{{ admin_base }}/pages/new?template=generic"
+    class="group bg-white border-2 border-slate-200 hover:border-cyan-400 rounded-[14px] p-6 shadow-sm hover:shadow-md transition-all block">
+    <div class="w-12 h-12 bg-gradient-to-br from-cyan-50 to-cyan-100 rounded-[10px] flex items-center justify-center mb-4 group-hover:from-cyan-100 group-hover:to-cyan-200 transition">
+      <svg class="w-6 h-6 text-cyan-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+    </div>
+    <h2 class="text-slate-950 font-bold text-lg mb-1 group-hover:text-cyan-700 transition">汎用テンプレート</h2>
+    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+      FVエリア（画像）＋タイトル＋本文（Quillエディタ）の標準構成。<br>
+      「ながほとは？」「連盟概要」などに最適。
+    </p>
+    <ul class="text-xs text-slate-400 space-y-1">
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span>FVヒーロー画像</li>
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span>Quillリッチテキストエディタ</li>
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span>FAQスキーマ自動生成</li>
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span>パンくず自動生成</li>
+    </ul>
+  </a>
+
+  {# 自由テンプレート #}
+  <a href="{{ admin_base }}/pages/new?template=free"
+    class="group bg-white border-2 border-slate-200 hover:border-violet-400 rounded-[14px] p-6 shadow-sm hover:shadow-md transition-all block">
+    <div class="w-12 h-12 bg-gradient-to-br from-violet-50 to-violet-100 rounded-[10px] flex items-center justify-center mb-4 group-hover:from-violet-100 group-hover:to-violet-200 transition">
+      <svg class="w-6 h-6 text-violet-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+      </svg>
+    </div>
+    <h2 class="text-slate-950 font-bold text-lg mb-1 group-hover:text-violet-700 transition">自由テンプレート</h2>
+    <p class="text-slate-500 text-sm leading-relaxed mb-4">
+      HTMLを直接記述できる完全カスタムレイアウト。<br>
+      特設ランディングページや大会告知ページに最適。
+    </p>
+    <ul class="text-xs text-slate-400 space-y-1">
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-400 flex-shrink-0"></span>CodeMirrorシンタックスハイライト</li>
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-400 flex-shrink-0"></span>Tailwind CSS・Alpine.js 使用可</li>
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-400 flex-shrink-0"></span>インラインCSS・JS 制限なし</li>
+      <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-violet-400 flex-shrink-0"></span>ブラウザでリアルタイムプレビュー</li>
+    </ul>
+  </a>
+
+</div>
+
+{% endblock %}

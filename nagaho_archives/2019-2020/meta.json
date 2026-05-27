@@ -1,0 +1,27 @@
+{
+  "slug": "2019-2020",
+  "title": "2019-2020シーズン　試合結果",
+  "url": "https://nagaho-akita.com/3217",
+  "date": "2020-10-04T21:32:30+00:00",
+  "eyecatch": "images/2997.jpg",
+  "images": [
+    {
+      "file": "images/2997.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2020/03/2997.jpg"
+    },
+    {
+      "file": "images/HR.jpg",
+      "alt": "",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2020/03/HR.jpg"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "pdfs/34th-11team-seiseki.cleaned_20200301.pdf",
+      "label": "対戦成績表",
+      "src": "https://nagaho-akita.com/renew/wp-content/uploads/2020/03/34th-11team-seiseki.cleaned_20200301.pdf"
+    }
+  ],
+  "folder": "nagaho_archives/2019-2020"
+}

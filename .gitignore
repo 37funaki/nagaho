@@ -1,0 +1,10 @@
+.aidesigner/*
+!.aidesigner/.gitkeep
+/vendor/
+/var/
+.env
+.DS_Store
+public/uploads/*
+!public/uploads/.gitkeep
+.claude/
+.agents/

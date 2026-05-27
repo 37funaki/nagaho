@@ -1,0 +1,265 @@
+{% extends 'public/layout.twig' %}
+{% block title %}ランキング | {{ site_title }}{% endblock %}
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
+
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-700 mb-2">Rankings</div>
+    <h1 class="text-4xl font-black text-slate-950 tracking-[-0.04em]">ランキング</h1>
+    {% if season %}<p class="text-slate-500 mt-2">{{ season.name }}</p>{% endif %}
+  </div>
+
+  {# シーズン切り替え #}
+  {% if seasons|length > 1 %}
+  <div class="mb-8 flex flex-wrap gap-2">
+    {% for s in seasons %}
+    <a href="{{ url('/ranking?season_id=' ~ s.id) }}"
+      class="px-4 py-2 rounded-[10px] text-sm font-bold transition hover:-translate-y-0.5
+        {% if season and season.id == s.id %}bg-slate-950 text-white shadow-md{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+      {{ s.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="grid md:grid-cols-2 gap-8">
+
+    {# 得点ランキング #}
+    <div>
+      <h2 class="text-slate-950 font-bold text-xl mb-4 flex items-center gap-2">
+        <span class="w-1 h-6 bg-cyan-500 rounded-full"></span>得点ランキング
+      </h2>
+      {% include 'public/_ranking_table.twig' with {'items': scorers, 'value_key': 'goals', 'value_label': 'G', 'color': 'text-cyan-700'} %}
+    </div>
+
+    {# アシストランキング #}
+    <div>
+      <h2 class="text-slate-950 font-bold text-xl mb-4 flex items-center gap-2">
+        <span class="w-1 h-6 bg-violet-500 rounded-full"></span>アシストランキング
+      </h2>
+      {% include 'public/_ranking_table.twig' with {'items': assisters, 'value_key': 'assists', 'value_label': 'A', 'color': 'text-violet-600'} %}
+    </div>
+
+    {# PSランキング #}
+    <div>
+      <h2 class="text-slate-950 font-bold text-xl mb-4 flex items-center gap-2">
+        <span class="w-1 h-6 bg-emerald-500 rounded-full"></span>PSランキング
+        <span class="text-slate-400 text-sm font-normal">(最低{{ ps_min_attempts }}回以上)</span>
+      </h2>
+      {% if ps %}
+      {% set grps = [] %}{% set cur = null %}
+      {% for p in ps %}
+        {% if cur is null or p.rank != cur.rank %}
+          {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+          {% set cur = {rank: p.rank, rate: p.success_rate, players: [p]} %}
+        {% else %}
+          {% set cur = cur|merge({players: cur.players|merge([p])}) %}
+        {% endif %}
+      {% endfor %}
+      {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+      <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
+        <table class="w-full text-sm">
+          <thead><tr class="text-slate-400 text-[11px] bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+            <th class="px-4 py-2.5 text-center w-8">#</th>
+            <th class="px-4 py-2.5 text-left">選手</th>
+            <th class="px-3 py-2.5 text-center">試行</th>
+            <th class="px-3 py-2.5 text-center">成功</th>
+            <th class="px-3 py-2.5 text-center text-emerald-600 font-bold">成功率</th>
+          </tr></thead>
+          <tbody>
+          {% for group in grps %}
+          <tr class="border-t border-slate-100 hover:bg-slate-50 transition">
+            <td class="px-4 py-3 text-center align-top {% if group.rank == 1 %}text-amber-500 font-black{% elseif group.rank <= 3 %}text-cyan-700 font-bold{% else %}text-slate-400{% endif %}">{{ group.rank }}</td>
+            <td class="px-4 py-3">
+              {% for p in group.players %}
+              <div class="{% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">
+                <a href="{{ url('/players/' ~ p.id) }}" class="text-slate-950 hover:text-cyan-700 transition font-semibold">{{ p.name }}{% if p.team_short %}<span class="text-slate-400 font-normal text-xs ml-0.5">（{{ p.team_short }}）</span>{% endif %}</a>
+              </div>
+              {% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top text-slate-500">
+              {% for p in group.players %}<div class="{% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ p.attempts }}</div>{% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top text-emerald-600 font-bold">
+              {% for p in group.players %}<div class="{% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ p.successes }}</div>{% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top font-black text-xl text-emerald-600 tabular-nums">{{ group.rate }}%</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="bg-white border border-slate-200 rounded-[10px] p-8 text-center text-slate-400">データなし（最低{{ ps_min_attempts }}回以上の選手がいません）</div>{% endif %}
+    </div>
+
+    {# レディースランキング #}
+    {% if ladies %}
+    <div>
+      <h2 class="text-slate-950 font-bold text-xl mb-4 flex items-center gap-2">
+        <span class="w-1 h-6 bg-pink-500 rounded-full"></span>レディースランキング
+        <span class="text-slate-400 text-sm font-normal">上位3位</span>
+      </h2>
+      {% set grps = [] %}{% set cur = null %}
+      {% for p in ladies %}
+        {% if cur is null or p.rank != cur.rank %}
+          {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+          {% set cur = {rank: p.rank, pts: p.ladies_points, players: [p]} %}
+        {% else %}
+          {% set cur = cur|merge({players: cur.players|merge([p])}) %}
+        {% endif %}
+      {% endfor %}
+      {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+      <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
+        <table class="w-full text-sm">
+          <thead><tr class="text-slate-400 text-[11px] bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+            <th class="px-4 py-2.5 text-center w-8">#</th>
+            <th class="px-4 py-2.5 text-left">選手</th>
+            <th class="px-3 py-2.5 text-center text-cyan-700">G</th>
+            <th class="px-3 py-2.5 text-center text-violet-600">A</th>
+            <th class="px-3 py-2.5 text-center text-pink-500 font-bold">Pts</th>
+          </tr></thead>
+          <tbody>
+          {% for group in grps %}
+          <tr class="border-t border-slate-100 hover:bg-slate-50 transition">
+            <td class="px-4 py-3 text-center align-top {% if group.rank == 1 %}text-amber-500 font-black{% elseif group.rank <= 3 %}text-cyan-700 font-bold{% else %}text-slate-400{% endif %}">{{ group.rank }}</td>
+            <td class="px-4 py-3">
+              {% for p in group.players %}
+              <div class="{% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">
+                <a href="{{ url('/players/' ~ p.id) }}" class="text-slate-950 hover:text-cyan-700 transition font-semibold">{{ p.name }}{% if p.team_short %}<span class="text-slate-400 font-normal text-xs ml-0.5">（{{ p.team_short }}）</span>{% endif %}</a>
+              </div>
+              {% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top text-cyan-700 font-bold">
+              {% for p in group.players %}<div class="{% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ p.goals }}</div>{% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top text-violet-600 font-bold">
+              {% for p in group.players %}<div class="{% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ p.assists }}</div>{% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top font-black text-2xl text-pink-500 tabular-nums">{{ group.pts }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    {# DFランキング #}
+    {% if df_ranking %}
+    <div>
+      <h2 class="text-slate-950 font-bold text-xl mb-4 flex items-center gap-2">
+        <span class="w-1 h-6 bg-sky-500 rounded-full"></span>DFランキング
+        <span class="text-slate-400 text-sm font-normal">失点の少ないチーム</span>
+      </h2>
+      <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[340px]">
+          <thead><tr class="text-slate-400 text-[11px] bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+            <th class="px-4 py-2.5 text-center w-8">#</th>
+            <th class="px-4 py-2.5 text-left">チーム</th>
+            <th class="px-3 py-2.5 text-center">試合</th>
+            <th class="px-3 py-2.5 text-center text-cyan-700">得点</th>
+            <th class="px-3 py-2.5 text-center text-sky-600 font-bold">失点</th>
+          </tr></thead>
+          <tbody>
+          {% set grps = [] %}{% set cur = null %}
+          {% for t in df_ranking %}
+            {% if cur is null or t.rank != cur.rank %}
+              {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+              {% set cur = {rank: t.rank, teams: [t]} %}
+            {% else %}
+              {% set cur = cur|merge({teams: cur.teams|merge([t])}) %}
+            {% endif %}
+          {% endfor %}
+          {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+          {% for group in grps %}
+          <tr class="border-t border-slate-100 hover:bg-slate-50 transition">
+            <td class="px-4 py-3 text-center align-top {% if group.rank == 1 %}text-amber-500 font-black{% elseif group.rank <= 3 %}text-cyan-700 font-bold{% else %}text-slate-400{% endif %}">{{ group.rank }}</td>
+            <td class="px-4 py-3 align-top">
+              {% for t in group.teams %}
+              <div class="flex items-center gap-2 min-h-[28px] {% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">
+                {% if t.team_logo_path %}
+                <img src="{{ url(t.team_logo_path) }}" alt="{{ t.team_short }}" class="w-6 h-6 object-contain rounded-sm shrink-0">
+                {% else %}
+                <div class="w-6 h-6 rounded-[4px] flex items-center justify-center text-white text-[8px] font-black shrink-0"
+                  style="background: {{ t.team_color }}">{{ t.team_short }}</div>
+                {% endif %}
+                <span class="font-semibold text-slate-950">{{ t.team_name }}</span>
+              </div>
+              {% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top text-slate-500">
+              {% for t in group.teams %}<div class="min-h-[28px] flex items-center justify-center {% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ t.played }}</div>{% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top text-cyan-700 font-bold">
+              {% for t in group.teams %}<div class="min-h-[28px] flex items-center justify-center {% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ t.goals_for }}</div>{% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top font-black text-xl text-sky-600 tabular-nums">
+              {% for t in group.teams %}<div class="min-h-[28px] flex items-center justify-center {% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ t.goals_against }}</div>{% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# フェアプレーランキング #}
+    {% if fair_play_ranking %}
+    <div>
+      <h2 class="text-slate-950 font-bold text-xl mb-4 flex items-center gap-2">
+        <span class="w-1 h-6 bg-emerald-500 rounded-full"></span>フェアプレーランキング
+        <span class="text-slate-400 text-sm font-normal">ファール数の少ないチーム</span>
+      </h2>
+      <div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.05)]">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[300px]">
+          <thead><tr class="text-slate-400 text-[11px] bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+            <th class="px-4 py-2.5 text-center w-8">#</th>
+            <th class="px-4 py-2.5 text-left">チーム</th>
+            <th class="px-3 py-2.5 text-center text-emerald-600 font-bold">ファール数</th>
+          </tr></thead>
+          <tbody>
+          {% set grps = [] %}{% set cur = null %}
+          {% for t in fair_play_ranking %}
+            {% if cur is null or t.rank != cur.rank %}
+              {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+              {% set cur = {rank: t.rank, teams: [t]} %}
+            {% else %}
+              {% set cur = cur|merge({teams: cur.teams|merge([t])}) %}
+            {% endif %}
+          {% endfor %}
+          {% if cur is not null %}{% set grps = grps|merge([cur]) %}{% endif %}
+          {% for group in grps %}
+          <tr class="border-t border-slate-100 hover:bg-slate-50 transition">
+            <td class="px-4 py-3 text-center align-top {% if group.rank == 1 %}text-amber-500 font-black{% elseif group.rank <= 3 %}text-cyan-700 font-bold{% else %}text-slate-400{% endif %}">{{ group.rank }}</td>
+            <td class="px-4 py-3 align-top">
+              {% for t in group.teams %}
+              <div class="flex items-center gap-2 min-h-[28px] {% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">
+                {% if t.team_logo_path %}
+                <img src="{{ url(t.team_logo_path) }}" alt="{{ t.team_short }}" class="w-6 h-6 object-contain rounded-sm shrink-0">
+                {% else %}
+                <div class="w-6 h-6 rounded-[4px] flex items-center justify-center text-white text-[8px] font-black shrink-0"
+                  style="background: {{ t.team_color }}">{{ t.team_short }}</div>
+                {% endif %}
+                <span class="font-semibold text-slate-950">{{ t.team_name }}</span>
+              </div>
+              {% endfor %}
+            </td>
+            <td class="px-3 py-3 text-center align-top font-black text-xl text-emerald-600 tabular-nums">
+              {% for t in group.teams %}<div class="min-h-[28px] flex items-center justify-center {% if not loop.first %}mt-2 pt-2 border-t border-slate-100{% endif %}">{{ t.fouls }}</div>{% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

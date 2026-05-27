@@ -1,0 +1,129 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}選手管理{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-black text-slate-950">選手管理</h1>
+  <div class="flex items-center gap-2">
+    <a href="{{ admin_base }}/players/export?season_id={{ active_season }}"
+      class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-[8px] text-sm transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      全選手CSV出力
+    </a>
+    <a href="{{ admin_base }}/players/export?season_id={{ active_season }}&team_id={{ active_team }}"
+      class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-[8px] text-sm transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      このチームのみ
+    </a>
+    {% if has_role('admin', 'editor') %}
+    <a href="{{ admin_base }}/players/create" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition">+ 選手追加</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if flash.success %}<div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-4">{{ flash.success }}</div>{% endif %}
+
+{# シーズン・チーム切り替え #}
+<div class="flex flex-wrap gap-3 mb-6">
+  <div>
+    <label class="block text-slate-400 text-xs mb-1">シーズン</label>
+    <form method="GET" id="season-form">
+      <select name="season_id" onchange="this.form.submit()"
+        class="bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400">
+        {% for s in seasons %}
+        <option value="{{ s.id }}" {% if active_season == s.id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  {% if teams %}
+  <div>
+    <label class="block text-slate-400 text-xs mb-1">チーム</label>
+    <div class="flex flex-wrap gap-2">
+      {% for t in teams %}
+      <a href="{{ admin_base }}/players?season_id={{ active_season }}&team_id={{ t.id }}"
+        class="flex items-center gap-2 px-3 py-2 rounded-[8px] text-sm font-medium transition
+          {% if active_team == t.id %}text-white{% else %}text-slate-600 bg-white border border-slate-200 hover:bg-slate-50{% endif %}"
+        {% if active_team == t.id %}style="background: linear-gradient(135deg, {{ t.color_code }}, {{ t.color_code_2 ?: (t.color_code ~ '99') }})"{% endif %}>
+        <div class="w-5 h-5 rounded-[4px] flex items-center justify-center text-white text-[9px] font-black" style="background: {{ t.color_code }}">{{ t.short_name|slice(0,1) }}</div>
+        {{ t.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{# 選択中チーム見出し #}
+{% set current_team = teams|filter(t => t.id == active_team)|first %}
+{% if current_team %}
+<div class="flex items-center justify-between mb-4">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 rounded-[6px] flex items-center justify-center text-white text-xs font-black shadow-sm" style="background: linear-gradient(135deg, {{ current_team.color_code }}, {{ current_team.color_code }}99)">{{ current_team.short_name }}</div>
+    <h2 class="text-slate-950 font-bold">{{ current_team.name }}</h2>
+    <span class="text-slate-400 text-sm">{{ players|length }}名</span>
+  </div>
+  {% if has_role('admin', 'editor') %}
+  <a href="{{ admin_base }}/players/create?season_id={{ active_season }}&team_id={{ active_team }}" class="text-cyan-700 text-sm hover:underline">+ このチームに選手追加</a>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="bg-white border border-slate-200 rounded-[10px] overflow-hidden shadow-sm">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-slate-400 text-xs bg-slate-50 border-b border-slate-200 uppercase tracking-[0.08em]">
+        <th class="px-4 py-3 text-center w-12">#</th>
+        <th class="px-4 py-3 text-left">選手名</th>
+        <th class="px-3 py-3 text-center">ポジション</th>
+        <th class="px-3 py-3 text-left">役割</th>
+        <th class="px-3 py-3 text-center">性別</th>
+        <th class="px-4 py-3 text-right">操作</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for p in players %}
+      <tr class="hover:bg-slate-50 transition">
+        <td class="px-4 py-3 text-center text-slate-400 font-mono text-xs font-bold">{{ p.number ?? '-' }}</td>
+        <td class="px-4 py-3">
+          <div class="text-slate-950 font-semibold">{{ p.name }}</div>
+          {% if p.name_kana %}<div class="text-slate-400 text-xs">{{ p.name_kana }}</div>{% endif %}
+        </td>
+        <td class="px-3 py-3 text-center">
+          {% if p.position %}
+          <span class="text-xs font-bold px-2 py-1 rounded-[4px] bg-slate-100 text-slate-600">{{ p.position }}</span>
+          {% else %}
+          <span class="text-slate-300 text-xs">-</span>
+          {% endif %}
+        </td>
+        <td class="px-3 py-3 text-slate-500 text-xs">{{ p.role ?? '' }}</td>
+        <td class="px-3 py-3 text-center text-xs font-bold">
+          {% if p.gender == 'male' %}<span class="text-blue-500">男</span>
+          {% elseif p.gender == 'female' %}<span class="text-pink-500">女</span>
+          {% else %}<span class="text-slate-400">他</span>{% endif %}
+        </td>
+        <td class="px-4 py-3 text-right">
+          {% if has_role('admin', 'editor') %}
+          <a href="{{ admin_base }}/players/{{ p.id }}/edit?season_id={{ active_season }}&team_id={{ active_team }}" class="text-cyan-700 hover:underline text-xs mr-3">編集</a>
+          {% endif %}
+          {% if has_role('admin') %}
+          <form method="POST" action="{{ admin_base }}/players/{{ p.id }}" class="inline" onsubmit="return confirm('削除しますか？')">
+            {{ csrf_field()|raw }}
+            <input type="hidden" name="_method" value="DELETE">
+            <input type="hidden" name="season_id" value="{{ active_season }}">
+            <input type="hidden" name="team_id"   value="{{ active_team }}">
+            <button type="submit" class="text-red-500 hover:underline text-xs">削除</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">
+        {% if current_team %}このチームに選手がいません{% else %}チームを選択してください{% endif %}
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

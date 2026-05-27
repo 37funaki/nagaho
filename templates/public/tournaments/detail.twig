@@ -1,0 +1,197 @@
+{% extends 'public/layout.twig' %}
+{% block title %}{{ tournament.title }} | 大会情報 | {{ site_title }}{% endblock %}
+{% block description %}{{ meta_desc }}{% endblock %}
+
+{% block head %}
+<meta property="og:title"       content="{{ tournament.title }} | {{ site_title }}">
+<meta property="og:description" content="{{ meta_desc }}">
+<meta property="og:type"        content="article">
+<meta property="og:url"         content="{{ canonical }}">
+{% if og_image %}
+<meta property="og:image"       content="{{ og_image }}">
+{% endif %}
+<meta name="twitter:card"       content="summary_large_image">
+<link rel="canonical"           href="{{ canonical }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
+<style>
+.prose-light{font-family:"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN",Arial,"Noto Sans JP",Meiryo,sans-serif;color:#08131a}
+.prose-light h1,.prose-light h2,.prose-light h3,.prose-light h4{color:#08131a;font-weight:900;margin-top:1.5em;margin-bottom:.5em;font-family:"Hiragino Kaku Gothic ProN",Arial,"Noto Sans JP",Meiryo,sans-serif}
+.prose-light h2{font-size:28px}
+.prose-light h3{font-size:22px}
+.prose-light h4{font-size:18px}
+@media(max-width:640px){
+  .prose-light h2{font-size:22px}
+  .prose-light h3{font-size:18px}
+  .prose-light h4{font-size:15px}
+}
+.prose-light p{color:#08131a;line-height:1.7;margin-bottom:1em}
+.prose-light a{color:#0e7490;text-decoration:underline}
+.prose-light ul,.prose-light ol{color:#08131a;padding-left:1.5em;margin-bottom:1em}
+.prose-light li{margin-bottom:.25em}
+.prose-light strong{color:#08131a}
+.prose-light img{max-width:100%;border-radius:8px;margin:1em 0}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-[800px] mx-auto px-4 md:px-6 py-12">
+
+  {# パンくず #}
+  <nav class="text-xs text-slate-400 mb-4 flex items-center gap-1.5">
+    <a href="{{ url('/') }}" class="hover:text-cyan-700 transition">ホーム</a>
+    <span>›</span>
+    <a href="{{ url('/tournaments/') }}" class="hover:text-cyan-700 transition">大会情報</a>
+    <span>›</span>
+    <span class="text-slate-600 truncate max-w-[200px]">{{ tournament.title }}</span>
+  </nav>
+
+  {# コンテンツカード #}
+  <div class="bg-white rounded-[16px] shadow-sm border border-slate-100 p-6 md:p-8">
+
+  {# アイキャッチ #}
+  {% if tournament.eyecatch_url %}
+  <div class="mb-6 rounded-[12px] overflow-hidden aspect-video">
+    <img src="{{ tournament.eyecatch_url }}" alt="{{ tournament.title }}"
+      class="w-full h-full object-cover">
+  </div>
+  {% endif %}
+
+  {# ヘッダー #}
+  <div class="mb-8">
+    <div class="flex items-center gap-2.5 mb-2">
+      <span class="text-sm font-bold text-cyan-700">{{ date_label }}</span>
+      {% if tournament.tournament_status == 'ended' %}
+      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">終了</span>
+      {% elseif tournament.tournament_status == 'entry_open' %}
+      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-600">エントリー受付中</span>
+      {% else %}
+      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700">開催予定</span>
+      {% endif %}
+    </div>
+    <h1 class="text-3xl md:text-4xl font-black text-slate-950 tracking-[-0.04em] leading-tight mb-4">{{ tournament.title }}</h1>
+
+    {# 基本情報グリッド #}
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      {% if tournament.venue_name %}
+      <div class="bg-slate-50 rounded-[8px] px-4 py-3">
+        <dt class="text-[10px] font-bold tracking-[0.18em] uppercase text-slate-400 mb-0.5">会場</dt>
+        <dd class="text-slate-950 font-semibold">{{ tournament.venue_name }}</dd>
+        {% if tournament.venue_address %}
+        <dd class="text-slate-400 text-xs mt-0.5">{{ tournament.venue_address }}</dd>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if tournament.format_note %}
+      <div class="bg-slate-50 rounded-[8px] px-4 py-3">
+        <dt class="text-[10px] font-bold tracking-[0.18em] uppercase text-slate-400 mb-0.5">大会形式</dt>
+        <dd class="text-slate-950 font-semibold">{{ tournament.format_note }}</dd>
+      </div>
+      {% endif %}
+      {% if tournament.rank1 or tournament.rank2 or tournament.rank3 %}
+      <div class="bg-slate-50 rounded-[8px] px-4 py-3 sm:col-span-2">
+        <dt class="text-[10px] font-bold tracking-[0.18em] uppercase text-slate-400 mb-2">結果</dt>
+        <dd class="flex flex-wrap gap-4">
+          {% if tournament.rank1 %}
+          <span class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-amber-400 text-white text-xs font-black flex items-center justify-center">1</span>
+            <span class="font-bold text-slate-950">{{ tournament.rank1 }}</span>
+          </span>
+          {% endif %}
+          {% if tournament.rank2 %}
+          <span class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-black flex items-center justify-center">2</span>
+            <span class="font-semibold text-slate-700">{{ tournament.rank2 }}</span>
+          </span>
+          {% endif %}
+          {% if tournament.rank3 %}
+          <span class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded-full bg-amber-700 text-white text-xs font-black flex items-center justify-center">3</span>
+            <span class="font-semibold text-slate-700">{{ tournament.rank3 }}</span>
+          </span>
+          {% endif %}
+        </dd>
+      </div>
+      {% endif %}
+    </dl>
+  </div>
+
+  {# 本文 #}
+  {% if tournament.description %}
+  <div class="prose-light mb-10">
+    {{ tournament.description|raw }}
+  </div>
+  {% endif %}
+
+  {# 資料リンク #}
+  {% if documents %}
+  <div class="mb-10">
+    <h2 class="text-lg font-black text-slate-950 mb-3 flex items-center gap-2">
+      <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      関連資料
+    </h2>
+    <div class="space-y-2">
+      {% for doc in documents %}
+      <a href="{{ doc.url }}" target="_blank" rel="noopener"
+        class="flex items-center gap-3 bg-white border border-slate-200 rounded-[8px] px-4 py-3 hover:bg-slate-50 hover:border-cyan-300 transition group">
+        <svg class="w-5 h-5 text-cyan-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+        <span class="text-slate-950 font-semibold text-sm group-hover:text-cyan-700 transition flex-1">{{ doc.label }}</span>
+        <svg class="w-4 h-4 text-slate-300 group-hover:text-cyan-500 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+        </svg>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# 写真ギャラリー #}
+  {% if photos %}
+  <div class="mb-10">
+    <h2 class="text-lg font-black text-slate-950 mb-3 flex items-center gap-2">
+      <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+      フォトギャラリー
+    </h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      {% for photo in photos %}
+      <a href="{{ photo.public_url }}" class="glightbox"
+        data-gallery="tournament-gallery"
+        data-description="{{ photo.caption }}"
+        data-title="{{ photo.caption }}">
+        <div class="aspect-square overflow-hidden rounded-[8px] bg-slate-100">
+          <img src="{{ photo.public_url }}" alt="{{ photo.caption ?: photo.original_filename }}"
+            class="w-full h-full object-cover hover:scale-105 transition duration-300">
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# 戻るリンク #}
+  <div class="pt-6 border-t border-slate-200">
+    <a href="{{ url('/tournaments/') }}"
+      class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-950 transition font-medium">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      大会情報一覧へ戻る
+    </a>
+  </div>
+
+  </div>{# /コンテンツカード #}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
+});
+</script>
+{% endblock %}

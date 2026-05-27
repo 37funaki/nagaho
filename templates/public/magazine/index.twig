@@ -1,0 +1,105 @@
+{% extends 'public/layout.twig' %}
+{% block title %}マガジン | {{ site_title }}{% endblock %}
+{% block description %}秋田県ながぐつアイスホッケー連盟 公式マガジン。試合レポート・選手インタビュー・連盟からの情報をお届け{% endblock %}
+
+{% block content %}
+<div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
+
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-700 mb-2">Magazine</div>
+    <h1 class="text-4xl font-black text-slate-950 tracking-[-0.04em]">マガジン</h1>
+    <p class="text-slate-400 text-sm mt-2">試合レポート・選手情報・連盟からの最新情報</p>
+  </div>
+
+  <div class="flex gap-8 items-start">
+
+    {# ===== メインコンテンツ ===== #}
+    <div class="flex-1 min-w-0">
+
+      {# カテゴリタブ #}
+      {% if categories %}
+      <div class="flex flex-wrap gap-2 mb-6">
+        <a href="{{ url('/magazine') }}"
+          class="px-4 py-1.5 rounded-full text-sm font-bold transition
+            {% if not current_cat %}bg-slate-950 text-white shadow{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+          すべて
+        </a>
+        {% for cat in categories %}
+        <a href="{{ url('/magazine') }}?category={{ cat.slug }}"
+          class="px-4 py-1.5 rounded-full text-sm font-bold transition
+            {% if current_cat == cat.slug %}bg-slate-950 text-white shadow{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+          {{ cat.name }}
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {# 記事グリッド #}
+      {% if articles %}
+      <div class="grid sm:grid-cols-2 gap-5">
+        {% for article in articles %}
+        <a href="{{ url('/magazine/' ~ article.slug) }}"
+          class="group bg-white border border-slate-200 rounded-[10px] overflow-hidden hover:shadow-[0_18px_50px_rgba(15,23,42,0.12)] hover:-translate-y-1 transition flex flex-col">
+          {% if article.eyecatch_url %}
+          <div class="aspect-video overflow-hidden">
+            <img src="{{ article.eyecatch_url }}" alt="{{ article.title }}"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+          </div>
+          {% else %}
+          <div class="aspect-video bg-gradient-to-br from-cyan-50 to-blue-100 flex items-center justify-center">
+            <span class="text-cyan-200 text-4xl font-black">N</span>
+          </div>
+          {% endif %}
+          <div class="p-4 flex flex-col flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              {% if article.category_name %}
+              <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-100">{{ article.category_name }}</span>
+              {% endif %}
+              <time class="text-slate-400 text-xs ml-auto">{{ article.published_at|date('Y/m/d') }}</time>
+            </div>
+            <h2 class="text-slate-950 font-bold text-base leading-snug group-hover:text-cyan-700 transition mb-2">{{ article.title }}</h2>
+            {% if article.excerpt %}
+            <p class="text-slate-400 text-sm line-clamp-3 flex-1">{{ article.excerpt }}</p>
+            {% endif %}
+            <div class="mt-3 text-cyan-700 text-xs font-bold">続きを読む →</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      {# ページネーション #}
+      {% if total_pages > 1 %}
+      <div class="flex justify-center gap-2 mt-10">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}{% if current_cat %}&category={{ current_cat }}{% endif %}"
+          class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-[8px] text-sm font-medium transition">← 前へ</a>
+        {% endif %}
+        {% for p in 1..total_pages %}
+        <a href="?page={{ p }}{% if current_cat %}&category={{ current_cat }}{% endif %}"
+          class="px-4 py-2 rounded-[8px] text-sm font-bold transition
+            {% if p == page %}bg-slate-950 text-white{% else %}bg-white border border-slate-200 hover:bg-slate-50 text-slate-700{% endif %}">{{ p }}</a>
+        {% endfor %}
+        {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}{% if current_cat %}&category={{ current_cat }}{% endif %}"
+          class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-[8px] text-sm font-medium transition">次へ →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="bg-white border border-slate-200 rounded-[10px] p-16 text-center text-slate-400">
+        <p>記事がありません</p>
+      </div>
+      {% endif %}
+
+    </div>{# /main #}
+
+    {# ===== サイドバー ===== #}
+    <aside class="w-64 shrink-0 hidden md:block">
+      {% include 'public/_sidebar.twig' %}
+    </aside>
+
+  </div>
+
+</div>
+{% endblock %}
