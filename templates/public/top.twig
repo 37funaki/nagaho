@@ -1,5 +1,54 @@
 {% extends 'public/layout.twig' %}
-{% block title %}{{ site_title }}{% endblock %}
+{% block title %}{{ site_name }} | 秋田のながぐつアイスホッケーリーグ 公式サイト{% endblock %}
+{% block description %}秋田県ながぐつアイスホッケー連盟の公式サイト。長靴で楽しむ秋田のアイスホッケーリーグ。順位表・試合結果・選手ランキングをリアルタイム更新。毎週日曜開催・初心者歓迎。{% endblock %}
+
+{% block seo %}
+<link rel="canonical" href="{{ site_url ~ url('/') }}">
+<meta property="og:type"         content="website">
+<meta property="og:site_name"    content="{{ site_name }}">
+<meta property="og:locale"       content="ja_JP">
+<meta property="og:title"        content="{{ site_name }} | 秋田のながぐつアイスホッケーリーグ 公式サイト">
+<meta property="og:description"  content="秋田県ながぐつアイスホッケー連盟の公式サイト。長靴で楽しむ秋田のアイスホッケーリーグ。順位表・試合結果・選手ランキングをリアルタイム更新。">
+<meta property="og:url"          content="{{ site_url ~ url('/') }}">
+<meta property="og:image"        content="{{ site_logo_url }}">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="{{ site_name }} | 秋田のながぐつアイスホッケーリーグ 公式サイト">
+<meta name="twitter:description" content="秋田県ながぐつアイスホッケー連盟の公式サイト。長靴で楽しむ秋田のアイスホッケーリーグ。">
+<meta name="twitter:image"       content="{{ site_logo_url }}">
+{% endblock %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "ながぐつアイスホッケーとは何ですか？",
+      "acceptedAnswer": { "@type": "Answer", "text": "ながぐつアイスホッケーは、スケート靴ではなく長靴（ながぐつ）を履いてアイスホッケーを楽しむ秋田県発祥のスポーツです。特別な技術が不要で、初心者でも気軽に参加できるのが特徴です。" }
+    },
+    {
+      "@type": "Question",
+      "name": "ながぐつアイスホッケーはいつ・どこで開催されますか？",
+      "acceptedAnswer": { "@type": "Answer", "text": "秋田県立スケート場（秋田市新屋町字砂奴寄2-2）にて、毎年11月〜3月の毎週日曜日・午前8時から10時まで開催しています。" }
+    },
+    {
+      "@type": "Question",
+      "name": "ながぐつアイスホッケーに参加・見学したいのですが？",
+      "acceptedAnswer": { "@type": "Answer", "text": "初心者・未経験者も大歓迎です。お問い合わせページからご連絡いただくか、試合当日に秋田県立スケート場へお越しください。現在約10チーム・180人以上が活動しています。" }
+    },
+    {
+      "@type": "Question",
+      "name": "リーグ戦の結果・順位はどこで確認できますか？",
+      "acceptedAnswer": { "@type": "Answer", "text": "このサイトの「試合結果」ページで最新の試合結果を、「順位表」ページでリーグ順位を確認できます。選手の個人ランキングも掲載しています。" }
+    }
+  ]
+}
+</script>
+{% endblock %}
 
 {% block head %}
 <style>

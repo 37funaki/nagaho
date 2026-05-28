@@ -2,6 +2,21 @@
 {% block title %}お知らせ | {{ site_title }}{% endblock %}
 {% block description %}秋田県ながぐつアイスホッケー連盟からのお知らせ・重要なご案内{% endblock %}
 
+{% block seo %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:type"        content="website">
+<meta property="og:site_name"   content="{{ site_name }}">
+<meta property="og:locale"      content="ja_JP">
+<meta property="og:title"       content="お知らせ | {{ site_title }}">
+<meta property="og:description" content="{{ block('description') }}">
+<meta property="og:url"         content="{{ canonical_url }}">
+<meta property="og:image"       content="{{ site_logo_url }}">
+<meta name="twitter:card"       content="summary_large_image">
+<meta name="twitter:title"      content="お知らせ | {{ site_title }}">
+<meta name="twitter:description" content="{{ block('description') }}">
+<meta name="twitter:image"      content="{{ site_logo_url }}">
+{% endblock %}
+
 {% block content %}
 <div class="max-w-[960px] mx-auto px-4 md:px-6 py-12">
 

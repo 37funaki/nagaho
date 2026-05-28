@@ -1,5 +1,36 @@
 {% extends 'public/layout.twig' %}
-{% block title %}{{ team.name }} | {{ site_title }}{% endblock %}
+{% block title %}{{ team.name }} | チーム | {{ site_title }}{% endblock %}
+{% block description %}{{ team.description ?: team.name ~ 'の選手一覧・試合成績。秋田県ながぐつアイスホッケー連盟。' }}{% endblock %}
+
+{% block seo %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:type"        content="website">
+<meta property="og:site_name"   content="{{ site_name }}">
+<meta property="og:locale"      content="ja_JP">
+<meta property="og:title"       content="{{ team.name }} | チーム | {{ site_title }}">
+<meta property="og:description" content="{{ block('description') }}">
+<meta property="og:url"         content="{{ canonical_url }}">
+<meta property="og:image"       content="{{ team.logo_path ? site_url ~ url(team.logo_path) : site_logo_url }}">
+<meta name="twitter:card"       content="summary">
+<meta name="twitter:title"      content="{{ team.name }} | {{ site_title }}">
+<meta name="twitter:description" content="{{ block('description') }}">
+<meta name="twitter:image"      content="{{ team.logo_path ? site_url ~ url(team.logo_path) : site_logo_url }}">
+{% endblock %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SportsTeam",
+  "name": "{{ team.name|e('js') }}",
+  "sport": "Ice Hockey",
+  "memberOf": { "@id": "{{ site_url }}/#organization" },
+  "url": "{{ canonical_url }}"{% if team.logo_path %},
+  "logo": "{{ site_url ~ url(team.logo_path) }}"{% endif %}
+}
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="max-w-[960px] mx-auto px-4 md:px-6 py-10">
   <a href="{{ url('/teams') }}" class="text-ice text-sm hover:underline mb-6 block">← チーム一覧へ</a>

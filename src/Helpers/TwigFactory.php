@@ -27,6 +27,22 @@ class TwigFactory
         $twig->addGlobal('app_url',   $config['url']);
         $twig->addGlobal('site_title', '秋田県ながぐつアイスホッケー連盟'); // DB値で上書き可能なデフォルト
 
+        // SEO: canonical URL / site URL（動的生成）
+        $scheme      = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host        = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $requestPath = strtok($_SERVER['REQUEST_URI'] ?? '/', '?'); // クエリストリング除去
+        $appUrl      = rtrim($config['url'] ?? '', '/');
+        // site_url = スキーム+ホスト+ポートのみ（base_path を含まない）
+        if ($appUrl) {
+            $parsed  = parse_url($appUrl);
+            $siteUrl = $parsed['scheme'] . '://' . $parsed['host']
+                . (isset($parsed['port']) ? ':' . $parsed['port'] : '');
+        } else {
+            $siteUrl = $scheme . '://' . $host;
+        }
+        $twig->addGlobal('site_url',      $siteUrl);
+        $twig->addGlobal('canonical_url', $siteUrl . $requestPath);
+
         // url() ヘルパー関数
         $basePath = $config['base_path'];
         $twig->addFunction(new TwigFunction('url', function (string $path = '') use ($basePath): string {

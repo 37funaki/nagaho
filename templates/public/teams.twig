@@ -1,5 +1,21 @@
 {% extends 'public/layout.twig' %}
-{% block title %}TEAMS | {{ site_title }}{% endblock %}
+{% block title %}チーム一覧 | {{ site_title }}{% endblock %}
+{% block description %}秋田県ながぐつアイスホッケー連盟に参加する全チームの一覧。チームカラー・選手情報・戦績を掲載。{% endblock %}
+
+{% block seo %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:type"        content="website">
+<meta property="og:site_name"   content="{{ site_name }}">
+<meta property="og:locale"      content="ja_JP">
+<meta property="og:title"       content="チーム一覧 | {{ site_title }}">
+<meta property="og:description" content="{{ block('description') }}">
+<meta property="og:url"         content="{{ canonical_url }}">
+<meta property="og:image"       content="{{ site_logo_url }}">
+<meta name="twitter:card"       content="summary_large_image">
+<meta name="twitter:title"      content="チーム一覧 | {{ site_title }}">
+<meta name="twitter:description" content="{{ block('description') }}">
+<meta name="twitter:image"      content="{{ site_logo_url }}">
+{% endblock %}
 
 {% block head %}
 <style>

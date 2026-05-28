@@ -1,5 +1,21 @@
 {% extends 'public/layout.twig' %}
 {% block title %}試合結果 | {{ site_title }}{% endblock %}
+{% block description %}秋田県ながぐつアイスホッケー連盟の試合結果一覧。スコア・得点イベント・PS結果まで詳細掲載。{% endblock %}
+
+{% block seo %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:type"        content="website">
+<meta property="og:site_name"   content="{{ site_name }}">
+<meta property="og:locale"      content="ja_JP">
+<meta property="og:title"       content="試合結果 | {{ site_title }}">
+<meta property="og:description" content="{{ block('description') }}">
+<meta property="og:url"         content="{{ canonical_url }}">
+<meta property="og:image"       content="{{ site_logo_url }}">
+<meta name="twitter:card"       content="summary_large_image">
+<meta name="twitter:title"      content="試合結果 | {{ site_title }}">
+<meta name="twitter:description" content="{{ block('description') }}">
+<meta name="twitter:image"      content="{{ site_logo_url }}">
+{% endblock %}
 
 {% block head %}
 <style>

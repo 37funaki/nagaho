@@ -4,11 +4,87 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block title %}{{ site_title }}{% endblock %}</title>
-<meta name="description" content="{% block description %}秋田県ながぐつアイスホッケー連盟 公式リーグ戦情報サイト{% endblock %}">
+<meta name="description" content="{% block description %}秋田県ながぐつアイスホッケー連盟の公式サイト。リーグ戦順位表・試合結果・選手ランキング・お知らせを掲載。秋田市で毎週日曜開催、初心者歓迎。{% endblock %}">
+<meta name="robots" content="{% block robots %}index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1{% endblock %}">
 {% if site_logo_url %}
 <link rel="icon" href="{{ site_logo_url }}">
 <link rel="apple-touch-icon" href="{{ site_logo_url }}">
 {% endif %}
+
+{# ─── SEO / OGP（各ページで {% block seo %} をオーバーライド可能） ─── #}
+{% block seo %}
+<link rel="canonical" href="{{ canonical_url }}">
+<meta property="og:type"        content="website">
+<meta property="og:site_name"   content="{{ site_name }}">
+<meta property="og:locale"      content="ja_JP">
+<meta property="og:title"       content="{{ block('title')|striptags }}">
+<meta property="og:description" content="{{ block('description') }}">
+<meta property="og:url"         content="{{ canonical_url }}">
+<meta property="og:image"       content="{{ site_logo_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="{{ block('title')|striptags }}">
+<meta name="twitter:description" content="{{ block('description') }}">
+<meta name="twitter:image"       content="{{ site_logo_url }}">
+{% endblock %}
+
+{# ─── 全ページ共通 JSON-LD: WebSite + SportsOrganization ─── #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ site_url }}/#website",
+      "url": "{{ site_url }}/",
+      "name": "{{ site_name }}",
+      "description": "秋田県ながぐつアイスホッケー連盟の公式サイト。リーグ戦情報・試合結果・選手情報。",
+      "inLanguage": "ja-JP",
+      "publisher": { "@id": "{{ site_url }}/#organization" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": { "@type": "EntryPoint", "urlTemplate": "{{ site_url ~ url('/news') }}?q={search_term_string}" },
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "SportsOrganization",
+      "@id": "{{ site_url }}/#organization",
+      "name": "{{ site_name }}",
+      "alternateName": ["ながぐつアイスホッケー連盟", "NAGAHO", "秋田ながぐつホッケー"],
+      "url": "{{ site_url }}/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "{{ site_logo_url }}",
+        "width": 512,
+        "height": 512
+      },
+      "sport": "Ice Hockey",
+      "description": "秋田県ながぐつアイスホッケー連盟は、秋田県内で活動するアイスホッケーリーグ。長靴（ながぐつ）でプレーするユニークな競技で、初心者からベテランまで幅広いメンバーが参加。",
+      "location": {
+        "@type": "SportsActivityLocation",
+        "name": "秋田県立スケート場",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "新屋町字砂奴寄2-2",
+          "addressLocality": "秋田市",
+          "addressRegion": "秋田県",
+          "postalCode": "010-0974",
+          "addressCountry": "JP"
+        }
+      },
+      "sameAs": [
+        "https://www.instagram.com/nagaho.akita/",
+        "https://www.youtube.com/user/AKITANAGAHO/videos"
+      ]
+    }
+  ]
+}
+</script>
+{# ─── ページ固有 JSON-LD（各テンプレートで追加） ─── #}
+{% block json_ld %}{% endblock %}
+
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
