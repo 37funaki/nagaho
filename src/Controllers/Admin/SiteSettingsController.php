@@ -18,7 +18,7 @@ class SiteSettingsController
 
     public function index(): void
     {
-        AuthMiddleware::requireRole(['admin', 'editor'], $this->config['base_path'] . '/admin/login');
+        AuthMiddleware::requireRole(['admin'], $this->config['base_path'] . '/admin/login');
 
         $rows = $this->db->select('settings', ['key', 'value'], [
             'key' => ['site_title', 'site_name', 'site_subtitle', 'site_logo_url'],
@@ -33,7 +33,7 @@ class SiteSettingsController
 
     public function update(): void
     {
-        AuthMiddleware::requireRole(['admin', 'editor'], $this->config['base_path'] . '/admin/login');
+        AuthMiddleware::requireRole(['admin'], $this->config['base_path'] . '/admin/login');
         AuthMiddleware::verifyCsrf();
 
         $siteTitle    = trim($_POST['site_title']    ?? '');

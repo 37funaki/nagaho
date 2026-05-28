@@ -11,6 +11,16 @@
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
       日程コピー
     </button>
+    <a href="{{ admin_base }}/matches/export/{{ active_season }}"
+      class="bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-4 py-2 rounded-[8px] text-sm transition flex items-center gap-1.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      CSV出力
+    </a>
+    <button type="button" onclick="document.getElementById('importModal').classList.remove('hidden')"
+      class="bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-bold px-4 py-2 rounded-[8px] text-sm transition flex items-center gap-1.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l4-4m0 0l4 4m-4-4v12"/></svg>
+      CSVインポート
+    </button>
     <a href="{{ admin_base }}/matches/create"
       class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-4 py-2 rounded-[8px] text-sm transition flex items-center gap-1.5">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -323,6 +333,55 @@
           class="px-5 py-2 text-sm font-bold rounded-[8px] transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
           <span x-text="preview.length ? preview.length + '試合をコピー' : 'コピー'"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{# ===== CSVインポートモーダル ===== #}
+{% if has_role('admin', 'editor') %}
+<div id="importModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="document.getElementById('importModal').classList.add('hidden')"></div>
+  <div class="relative bg-white rounded-[16px] shadow-2xl w-full max-w-md p-6 z-10">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-black text-slate-950">CSVインポート</h2>
+      <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')"
+        class="text-slate-400 hover:text-slate-700 p-1 rounded-[6px] hover:bg-slate-100 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="bg-blue-50 border border-blue-200 rounded-[8px] px-4 py-3 text-sm text-blue-700 mb-5 space-y-1">
+      <p class="font-bold">インポートの仕様</p>
+      <ul class="list-disc list-inside text-xs space-y-0.5 text-blue-600">
+        <li>「CSV出力」で取得したファイルをそのまま使用してください</li>
+        <li>更新対象: スコア・ステータスのみ（チーム・日時は変更不可）</li>
+        <li>ステータス: <code class="bg-blue-100 px-1 rounded">scheduled</code> / <code class="bg-blue-100 px-1 rounded">draft</code> / <code class="bg-blue-100 px-1 rounded">confirmed</code></li>
+        <li>スコアを空欄にすると、ステータスのみ更新されます</li>
+      </ul>
+    </div>
+
+    <form method="POST" action="{{ admin_base }}/matches/import" enctype="multipart/form-data">
+      {{ csrf_field()|raw }}
+      <input type="hidden" name="season_id" value="{{ active_season }}">
+
+      <div class="mb-5">
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">CSVファイルを選択</label>
+        <input type="file" name="csv_file" accept=".csv,text/csv" required
+          class="block w-full text-sm text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-[6px] file:border file:border-slate-300 file:text-xs file:font-bold file:bg-white hover:file:bg-slate-50 file:cursor-pointer cursor-pointer">
+      </div>
+
+      <div class="flex gap-3 justify-end">
+        <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')"
+          class="px-4 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-[8px] hover:bg-slate-50 transition">
+          キャンセル
+        </button>
+        <button type="submit"
+          class="px-5 py-2 text-sm font-bold bg-cyan-600 hover:bg-cyan-500 text-white rounded-[8px] transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l4-4m0 0l4 4m-4-4v12"/></svg>
+          インポート実行
         </button>
       </div>
     </form>

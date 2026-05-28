@@ -18,7 +18,7 @@ class SiteVideoController
 
     private function requireEditor(): void
     {
-        AuthMiddleware::requireRole(['admin', 'editor'], $this->config['base_path'] . '/admin/login');
+        AuthMiddleware::requireRole(['admin'], $this->config['base_path'] . '/admin/login');
     }
 
     public function index(): void

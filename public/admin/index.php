@@ -176,6 +176,14 @@ $router->post('/matches/copy-from-date', function () use ($db, $twig, $config) {
     $ctrl = new \App\Controllers\Admin\MatchController($db, $twig, $config, new \App\Services\ValidationService($db));
     $ctrl->copyFromDate();
 });
+$router->get('/matches/export/(\d+)', function (string $seasonId) use ($db, $twig, $config) {
+    $ctrl = new \App\Controllers\Admin\MatchController($db, $twig, $config, new \App\Services\ValidationService($db));
+    $ctrl->export((int)$seasonId);
+});
+$router->post('/matches/import', function () use ($db, $twig, $config) {
+    $ctrl = new \App\Controllers\Admin\MatchController($db, $twig, $config, new \App\Services\ValidationService($db));
+    $ctrl->importProcess();
+});
 $router->get('/matches/players-for-team', function () use ($db, $twig, $config) {
     $ctrl = new \App\Controllers\Admin\MatchController($db, $twig, $config, new \App\Services\ValidationService($db));
     $ctrl->playersForTeam();

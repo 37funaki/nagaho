@@ -484,6 +484,169 @@ class MatchController
         exit;
     }
 
+    /** 試合結果CSVエクスポート */
+    public function export(int $seasonId): void
+    {
+        AuthMiddleware::requireLogin($this->config['base_path'] . '/admin/login');
+
+        $season = $this->db->get('seasons', ['id', 'name'], ['id' => $seasonId]);
+        if (!$season) {
+            http_response_code(404);
+            echo 'シーズンが見つかりません。';
+            exit;
+        }
+
+        $matches = $this->db->select('matches', [
+            '[>]teams(team_a)' => ['team_a_id' => 'id'],
+            '[>]teams(team_b)' => ['team_b_id' => 'id'],
+        ], [
+            'matches.id',
+            'matches.round',
+            'matches.match_date',
+            'matches.match_time',
+            'matches.team_a_id',
+            'team_a.name(team_a_name)',
+            'matches.team_b_id',
+            'team_b.name(team_b_name)',
+            'matches.team_a_score',
+            'matches.team_b_score',
+            'matches.status',
+        ], [
+            'matches.season_id' => $seasonId,
+            'ORDER' => ['matches.round' => 'ASC', 'matches.match_date' => 'ASC', 'matches.id' => 'ASC'],
+        ]) ?: [];
+
+        $filename = 'matches_' . preg_replace('/[^\w\-]/', '_', $season['name']) . '_' . date('Ymd') . '.csv';
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $out = fopen('php://output', 'w');
+        // BOM for Excel
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['試合ID', '節', '試合日', '開始時刻', 'チームA_ID', 'チームA', 'チームB_ID', 'チームB', 'チームAスコア', 'チームBスコア', 'ステータス(scheduled/draft/confirmed)']);
+
+        foreach ($matches as $m) {
+            fputcsv($out, [
+                $m['id'],
+                $m['round'],
+                $m['match_date'],
+                $m['match_time'] ?? '',
+                $m['team_a_id'],
+                $m['team_a_name'],
+                $m['team_b_id'],
+                $m['team_b_name'],
+                $m['team_a_score'] ?? '',
+                $m['team_b_score'] ?? '',
+                $m['status'],
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    /** 試合結果CSVインポート処理 */
+    public function importProcess(): void
+    {
+        $this->requireEditor();
+        AuthMiddleware::verifyCsrf();
+
+        $seasonId = (int)($_POST['season_id'] ?? 0);
+        $redirectUrl = $this->config['base_path'] . '/admin/matches?season_id=' . $seasonId;
+
+        if (!isset($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+            $_SESSION['flash']['error'] = 'ファイルのアップロードに失敗しました。';
+            header('Location: ' . $redirectUrl);
+            exit;
+        }
+
+        $tmp = $_FILES['csv_file']['tmp_name'];
+        $handle = fopen($tmp, 'r');
+        if (!$handle) {
+            $_SESSION['flash']['error'] = 'ファイルを読み込めませんでした。';
+            header('Location: ' . $redirectUrl);
+            exit;
+        }
+
+        // BOM除去
+        $bom = fread($handle, 3);
+        if ($bom !== "\xEF\xBB\xBF") {
+            rewind($handle);
+        }
+
+        // ヘッダー行スキップ
+        $header = fgetcsv($handle);
+        if (!$header) {
+            fclose($handle);
+            $_SESSION['flash']['error'] = 'CSVのヘッダーが読み込めませんでした。';
+            header('Location: ' . $redirectUrl);
+            exit;
+        }
+
+        // シーズンに属する試合IDセットを取得（不正な試合IDの更新を防ぐ）
+        $validIds = array_column(
+            $this->db->select('matches', ['id'], ['season_id' => $seasonId]) ?: [],
+            'id'
+        );
+        $validIds = array_flip(array_map('intval', $validIds));
+
+        $updated = 0;
+        $skipped = 0;
+        $errors  = [];
+        $lineNum = 1;
+
+        while (($row = fgetcsv($handle)) !== false) {
+            $lineNum++;
+            if (count($row) < 11) { $skipped++; continue; }
+
+            $matchId   = (int)$row[0];
+            $scoreA    = trim($row[8]);
+            $scoreB    = trim($row[9]);
+            $status    = trim($row[10]);
+
+            if ($matchId <= 0 || !isset($validIds[$matchId])) {
+                $errors[] = "{$lineNum}行目: 試合ID {$matchId} はこのシーズンに存在しません。";
+                $skipped++;
+                continue;
+            }
+
+            if (!in_array($status, ['scheduled', 'draft', 'confirmed'], true)) {
+                $errors[] = "{$lineNum}行目: ステータス「{$status}」は無効です（scheduled/draft/confirmed）。";
+                $skipped++;
+                continue;
+            }
+
+            $updateData = ['status' => $status];
+            if ($scoreA !== '' && $scoreB !== '') {
+                if (!ctype_digit($scoreA) || !ctype_digit($scoreB)) {
+                    $errors[] = "{$lineNum}行目: スコアは0以上の整数で入力してください。";
+                    $skipped++;
+                    continue;
+                }
+                $updateData['team_a_score'] = (int)$scoreA;
+                $updateData['team_b_score'] = (int)$scoreB;
+            }
+
+            $this->db->update('matches', $updateData, ['id' => $matchId]);
+            $updated++;
+        }
+        fclose($handle);
+
+        if ($errors) {
+            $_SESSION['flash']['error'] = implode('<br>', array_slice($errors, 0, 5))
+                . (count($errors) > 5 ? '<br>…他 ' . (count($errors) - 5) . ' 件' : '');
+        }
+
+        $msg = "{$updated}件の試合結果を更新しました。";
+        if ($skipped) $msg .= "（{$skipped}件スキップ）";
+        $_SESSION['flash']['success'] = $msg;
+
+        header('Location: ' . $redirectUrl);
+        exit;
+    }
+
     /** AJAX: チームの選手一覧返却 */
     public function playersForTeam(): void
     {

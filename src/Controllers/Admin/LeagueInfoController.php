@@ -29,7 +29,7 @@ class LeagueInfoController
 
     public function index(): void
     {
-        AuthMiddleware::requireRole(['admin', 'editor'], $this->config['base_path'] . '/admin/login');
+        AuthMiddleware::requireRole(['admin'], $this->config['base_path'] . '/admin/login');
 
         $rows     = $this->db->select('settings', ['key', 'value'], ['key' => self::SETTINGS_KEYS]) ?: [];
         $settings = array_column($rows, 'value', 'key');
@@ -42,7 +42,7 @@ class LeagueInfoController
 
     public function update(): void
     {
-        AuthMiddleware::requireRole(['admin', 'editor'], $this->config['base_path'] . '/admin/login');
+        AuthMiddleware::requireRole(['admin'], $this->config['base_path'] . '/admin/login');
         AuthMiddleware::verifyCsrf();
 
         $textKeys = [

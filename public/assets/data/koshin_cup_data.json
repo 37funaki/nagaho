@@ -1,0 +1,303 @@
+{
+  "tournament": {
+    "name": "弘進ゴム杯 東日本ながぐつホッケー選手権大会",
+    "organizer": "秋田県ながぐつホッケー連盟",
+    "site": "https://nagaho-akita.com/",
+    "history_page": "https://nagaho-akita.com/history/koshin",
+    "schedule_note": "例年3月開催。第1回は東日本大震災の復興祈念大会として開催。2020〜2022年はコロナ禍で中断（第8回2019年→第9回2023年）。",
+    "venue_recent": "秋田県立スケート場（秋田県秋田市新屋町字砂奴寄2-2）",
+    "data_source": "nagaho-akita.com（公式サイト）",
+    "extracted_on": "2026-05-28"
+  },
+  "field_notes": {
+    "year_estimated": "trueの回（第1・7回）は開催年が推定値（信頼度は高い）。第1回は震災復興祈念の初回・年次開催から2012年と推定。第7回は確定済みの第6回(2017)と第8回(2019)に挟まれるため2018年と推定。第2〜6回・第8〜12回はPDF発表日または記事日で確定。",
+    "has_article": "falseの回（第1〜7回）は専用の結果記事が存在せず、history_pageにPDFリンクのみ掲載。記事内画像も無い。",
+    "results": "第1〜7回の順位は『全試合結果（進行表）』PDFの最終試合（決勝）と3位決定戦（３決）から判定して補完した。第8〜12回は記事本文の記載。",
+    "images": "has_articleがfalseの回（第1〜7回）は画像なし（空配列）。第11・12回は本文内に画像が無くアイキャッチ画像のみ。",
+    "url_encoding": "PDF・画像URLの一部に日本語や全角括弧（）が含まれる。実装時はURLエンコードが必要。第6・7回のPDFはhttp（非https）かつ旧パス /page/ を使用。第1〜5回の一部は /data/ 直下。"
+  },
+  "editions": [
+    {
+      "edition": 12,
+      "title": "弘進ゴム杯 第12回東日本ながぐつホッケー選手権大会in秋田",
+      "year": 2026,
+      "year_estimated": false,
+      "event_date": "2026-03-15",
+      "posted_date": "2026-02-13",
+      "has_article": true,
+      "article_url": "https://nagaho-akita.com/5005",
+      "results": {
+        "champion": "ゼイカーズ（秋田県秋田市）",
+        "runner_up": "フドウ・ユナイテッド（山形県鶴岡市）",
+        "third": "ALL IWATE（岩手県滝沢市・花巻市）"
+      },
+      "pdfs": [
+        { "label": "決勝トーナメント結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2026/02/決勝トーナメント結果.pdf" },
+        { "label": "全試合結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2026/02/全試合結果.pdf" },
+        { "label": "開催案内", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2026/02/01_第12回開催案内_HP用個人携帯なし.pdf" },
+        { "label": "開催要項", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2026/02/02_第12回開催要項.pdf" },
+        { "label": "プログラム", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2026/02/（HP用）12th_プログラム.pdf" }
+      ],
+      "images": [
+        { "role": "アイキャッチ", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2026/02/IMG_8182-720x576.jpeg" }
+      ],
+      "notes": "本文内に追加画像なし。"
+    },
+    {
+      "edition": 11,
+      "title": "弘進ゴム杯 第11回東日本ながぐつホッケー選手権大会",
+      "year": 2025,
+      "year_estimated": false,
+      "event_date": "2025-03-16",
+      "posted_date": "2025-03-16",
+      "has_article": true,
+      "article_url": "https://nagaho-akita.com/4864",
+      "results": {
+        "champion": "J.P.Montblanc",
+        "runner_up": "ペンギンズ",
+        "third": "ゼイカーズ"
+      },
+      "pdfs": [
+        { "label": "決勝トーナメント結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2025/03/決勝トーナメント結果.pdf" },
+        { "label": "全試合結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2025/03/全試合結果.pdf" }
+      ],
+      "images": [
+        { "role": "アイキャッチ", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2025/03/IMG_8183-720x576.jpeg" }
+      ],
+      "notes": "本文内に追加画像なし。"
+    },
+    {
+      "edition": 10,
+      "title": "弘進ゴム杯 第10回東日本ながぐつホッケー選手権大会",
+      "year": 2024,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": "2024-03-20",
+      "has_article": true,
+      "article_url": "https://nagaho-akita.com/4664",
+      "results": {
+        "champion": "釧路町選抜",
+        "runner_up": "ペンギンズ",
+        "third": "J.P.Montblanc"
+      },
+      "pdfs": [
+        { "label": "予選の結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2024/01/第10回弘進ゴム杯1次ラウンド-4.pdf" },
+        { "label": "決勝トーナメント結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2024/03/第10回弘進ゴム杯決勝ラウンド-1.pdf" },
+        { "label": "全試合結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2024/01/第10回弘進ゴム杯全試合結果-1.pdf" },
+        { "label": "プログラム", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2024/01/10th_program.HP公開用pdf.pdf" }
+      ],
+      "images": [
+        { "role": "本文画像", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2024/03/IMG_9086.jpeg" },
+        { "role": "本文画像", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2024/03/IMG_9085.jpeg" }
+      ],
+      "notes": ""
+    },
+    {
+      "edition": 9,
+      "title": "弘進ゴム杯 第9回ながぐつホッケー東日本選手権大会",
+      "year": 2023,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": "2023-03-12",
+      "has_article": true,
+      "article_url": "https://nagaho-akita.com/4400",
+      "results": {
+        "champion": "J.P.Montblanc",
+        "runner_up": "釧路町選抜",
+        "third": "ペンギンズ"
+      },
+      "pdfs": [
+        { "label": "決勝トーナメント結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2023/03/9th_tournament（最終結果）-2.pdf" },
+        { "label": "全試合結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2023/03/9th_tournament（進行表）.pdf" },
+        { "label": "一次ラウンド結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2023/03/9th_tournament（1ラウンド）.pdf" }
+      ],
+      "images": [
+        { "role": "本文画像", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2013/12/EC8FD3A4-BEE6-4BBC-818B-4A771EABA0ED.jpeg" }
+      ],
+      "notes": ""
+    },
+    {
+      "edition": 8,
+      "title": "第8回弘進ゴム杯",
+      "year": 2019,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": "2019-03-17",
+      "has_article": true,
+      "article_url": "https://nagaho-akita.com/2579",
+      "results": {
+        "champion": "釧路町選抜",
+        "runner_up": "スイカーズ",
+        "third": "JPMont Blanc"
+      },
+      "pdfs": [
+        { "label": "決勝トーナメント結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/8th-21team_kessyouT.pdf" },
+        { "label": "敗者復活トーナメント結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/8th-21team_haisya.pdf" },
+        { "label": "全試合結果", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/8th-21team_ver4KEKKA2019-1.pdf" }
+      ],
+      "images": [
+        { "role": "優勝", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/953AF5F1-4B61-410E-9A93-F83DD617684F.jpeg" },
+        { "role": "準優勝", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/Photo_19-03-19-09-27-09.855.jpg" },
+        { "role": "第3位", "url": "https://nagaho-akita.com/renew/wp-content/uploads/2019/03/Photo_19-03-19-09-27-06.414.jpg" }
+      ],
+      "notes": "準優勝『スイカーズ』、3位『JPMont Blanc』はいずれも記事本文の表記ママ。"
+    },
+    {
+      "edition": 7,
+      "title": "第7回弘進ゴム杯",
+      "year": 2018,
+      "year_estimated": true,
+      "event_date": null,
+      "posted_date": null,
+      "has_article": false,
+      "article_url": "https://nagaho-akita.com/history/koshin",
+      "results": {
+        "champion": "釧路町選抜（北海道）",
+        "runner_up": "シャットアウト（秋田）",
+        "third": "モンゴリアン・ワッチョ・スクワッド（秋田）"
+      },
+      "pdfs": [
+        { "label": "決勝トーナメント結果", "url": "http://nagaho-akita.com/page/wp-content/uploads/2017/03/7th-kessyou-19team.pdf" },
+        { "label": "敗者復活結果", "url": "http://nagaho-akita.com/page/wp-content/uploads/2017/03/7th-haihuku.pdf" },
+        { "label": "全試合結果", "url": "http://nagaho-akita.com/page/wp-content/uploads/2017/03/7th-19team.pdf" }
+      ],
+      "images": [],
+      "notes": "専用記事・記事内画像なし。順位は全試合結果PDFの決勝(第40試合)・3位決定戦(第39試合)より判定。開催年は前後の回から2018年と推定。"
+    },
+    {
+      "edition": 6,
+      "title": "第6回弘進ゴム杯",
+      "year": 2017,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": null,
+      "has_article": false,
+      "article_url": "https://nagaho-akita.com/history/koshin",
+      "results": {
+        "champion": "双進スラップショット（北海道）",
+        "runner_up": "ペンギンズ（秋田）",
+        "third": "金酔ぅ倶楽部（秋田）"
+      },
+      "pdfs": [
+        { "label": "全試合結果", "url": "http://nagaho-akita.com/page/wp-content/uploads/2017/03/6th-16kessyou-kakusiai-2.pdf" },
+        { "label": "決勝トーナメント表", "url": "http://nagaho-akita.com/page/wp-content/uploads/2017/03/6th-16kessyou-kekka-1.pdf" },
+        { "label": "予選結果", "url": "http://nagaho-akita.com/page/wp-content/uploads/2017/03/6th-16kessyouyosen.pdf" }
+      ],
+      "images": [],
+      "notes": "専用記事・記事内画像なし。順位は全試合結果PDFの決勝(第40試合)・3位決定戦(第39試合)より判定。開催年はPDF記載(2017/3/20発表)で確定。"
+    },
+    {
+      "edition": 5,
+      "title": "第5回弘進ゴム杯",
+      "year": 2016,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": null,
+      "has_article": false,
+      "article_url": "https://nagaho-akita.com/history/koshin",
+      "results": {
+        "champion": "ペンギンズ",
+        "runner_up": "J.P.Montblanc",
+        "third": "双進スラップショット（北海道）"
+      },
+      "pdfs": [
+        { "label": "決勝トーナメント結果", "url": "https://nagaho-akita.com/data/5th-21r_k_kekka.pdf" },
+        { "label": "予選リーグ", "url": "https://nagaho-akita.com/data/5th-21r_yosen_kekka.pdf" },
+        { "label": "全試合結果", "url": "https://nagaho-akita.com/data/5th-21r_k_sinkou.pdf" }
+      ],
+      "images": [],
+      "notes": "専用記事・記事内画像なし。順位は全試合結果PDFの決勝(第42試合)・3位決定戦(第41試合)より判定。開催年はPDF記載(2016/3/13発表)で確定。"
+    },
+    {
+      "edition": 4,
+      "title": "第4回弘進ゴム杯",
+      "year": 2015,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": null,
+      "has_article": false,
+      "article_url": "https://nagaho-akita.com/history/koshin",
+      "results": {
+        "champion": "SANTA（岩手）",
+        "runner_up": "家族計画",
+        "third": "シャットアウト"
+      },
+      "pdfs": [
+        { "label": "大会プログラム", "url": "https://nagaho-akita.com/data/4thakitacup2015.PDF" },
+        { "label": "敗者復活詳細", "url": "https://nagaho-akita.com/data/2015_kousin_haisya.pdf" },
+        { "label": "決勝トーナメント", "url": "https://nagaho-akita.com/data/2015kousin_kt.pdf" },
+        { "label": "試合結果", "url": "https://nagaho-akita.com/data/2015kousin_kekka.pdf" }
+      ],
+      "images": [],
+      "notes": "専用記事・記事内画像なし。順位は試合結果PDFの決勝(第42試合)・3位決定戦(第41試合)より判定。開催年はPDF名・記載で2015年と確定。"
+    },
+    {
+      "edition": 3,
+      "title": "第3回弘進ゴム杯",
+      "year": 2014,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": null,
+      "has_article": false,
+      "article_url": "https://nagaho-akita.com/history/koshin",
+      "results": {
+        "champion": "シャットダウン",
+        "runner_up": "J.P.Montblanc",
+        "third": "SANTA"
+      },
+      "pdfs": [
+        { "label": "予選リーグ", "url": "https://nagaho-akita.com/data/3th-21r.pdf" },
+        { "label": "決勝トーナメント", "url": "https://nagaho-akita.com/data/3th-21r_result.pdf" },
+        { "label": "試合結果", "url": "https://nagaho-akita.com/data/3th-21r_result2.pdf" }
+      ],
+      "images": [],
+      "notes": "専用記事・記事内画像なし。順位は試合結果PDFの決勝(第42試合)・3位決定戦(第41試合)より判定。準優勝はPDF表記『ＪＰＭ』=J.P.Montblanc。開催年はPDF記載(2014/3/16発表)で確定。"
+    },
+    {
+      "edition": 2,
+      "title": "第2回弘進ゴム杯",
+      "year": 2013,
+      "year_estimated": false,
+      "event_date": null,
+      "posted_date": null,
+      "has_article": false,
+      "article_url": "https://nagaho-akita.com/history/koshin",
+      "results": {
+        "champion": "ペンギンズ",
+        "runner_up": "トライ＆エラーズ",
+        "third": "カマッコベイベーズ"
+      },
+      "pdfs": [
+        { "label": "予選リーグ", "url": "https://nagaho-akita.com/data/2th-21r111.pdf" },
+        { "label": "敗者復活トーナメント", "url": "https://nagaho-akita.com/data/2th-haisya.pdf" },
+        { "label": "決勝トーナメント", "url": "https://nagaho-akita.com/data/2th-kessyou.pdf" },
+        { "label": "結果", "url": "https://nagaho-akita.com/data/2th-zensiai.pdf" }
+      ],
+      "images": [],
+      "notes": "専用記事・記事内画像なし。順位は結果PDFの決勝(第42試合)・3位決定戦(第41試合)より判定。開催年はPDF記載(2013/3/18発表)で確定。"
+    },
+    {
+      "edition": 1,
+      "title": "震災復興祈念大会 弘進ゴム杯 第1回ながぐつホッケー選手権大会",
+      "year": 2012,
+      "year_estimated": true,
+      "event_date": null,
+      "posted_date": null,
+      "has_article": false,
+      "article_url": "https://nagaho-akita.com/history/koshin",
+      "results": {
+        "champion": "モンゴリアン・ワッチョ・スクワッド",
+        "runner_up": "シャットアウト",
+        "third": "シャットダウン"
+      },
+      "pdfs": [
+        { "label": "予選リーグ", "url": "https://nagaho-akita.com/data/1th-21r.pdf" },
+        { "label": "敗者復活トーナメント", "url": "https://nagaho-akita.com/data/1th-haisya.pdf" },
+        { "label": "決勝トーナメント", "url": "https://nagaho-akita.com/data/1th-kessyou.pdf" },
+        { "label": "結果", "url": "https://nagaho-akita.com/data/1th-zensiai.pdf" }
+      ],
+      "images": [],
+      "notes": "東日本大震災の復興祈念大会として開催された初回。専用記事・記事内画像なし。順位は結果PDFの決勝(第41試合)・3位決定戦(第40試合)より判定。開催年はPDFに日付記載がなく2012年と推定。"
+    }
+  ]
+}
