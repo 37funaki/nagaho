@@ -1,0 +1,102 @@
+{% extends 'admin/layout.twig' %}
+{% block title %}フッターツール（NAGAHO TOOLS）{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl">
+
+  <div class="mb-8">
+    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-cyan-600 mb-1">Footer</div>
+    <h1 class="text-2xl font-black text-slate-950 mt-1">フッターツール（NAGAHO TOOLS）</h1>
+    <p class="text-slate-400 text-sm mt-1.5">フッターのスポンサー欄の上に表示される「NAGAHO TOOLS」のバナー2枚を管理します。</p>
+  </div>
+
+  {% if flash.success %}
+  <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.success }}</div>
+  {% endif %}
+  {% if flash.error %}
+  <div class="bg-red-50 border border-red-200 text-red-600 rounded-[8px] px-4 py-3 text-sm mb-6">{{ flash.error }}</div>
+  {% endif %}
+
+  {# レイアウト説明 #}
+  <div class="mb-6 bg-slate-50 border border-slate-200 rounded-[10px] p-4">
+    <div class="text-xs font-bold text-slate-500 mb-2">レイアウトイメージ</div>
+    <div class="bg-slate-900 rounded-[8px] p-3 flex flex-col sm:flex-row items-center gap-3">
+      <div class="text-white font-black text-sm tracking-tight shrink-0">NAGAHO TOOLS</div>
+      <div class="grid grid-cols-2 gap-2 flex-1 w-full">
+        <div class="bg-slate-700 rounded-[6px] h-8 flex items-center justify-center text-[10px] font-bold text-slate-300">バナー1</div>
+        <div class="bg-slate-700 rounded-[6px] h-8 flex items-center justify-center text-[10px] font-bold text-slate-300">バナー2</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    {% for i in 1..2 %}
+    {% set s = slots[i] %}
+    <form method="POST" action="{{ admin_base }}/footer-banners/slot/{{ i }}" enctype="multipart/form-data"
+      class="bg-white border border-slate-200 rounded-[10px] shadow-sm overflow-hidden">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+        <div class="font-black text-slate-950">バナー {{ i }}</div>
+        <label class="flex items-center gap-2 cursor-pointer text-sm">
+          <input type="checkbox" name="is_active" value="1" {% if s.is_active %}checked{% endif %}
+            class="w-4 h-4 rounded text-cyan-600 border-slate-300">
+          <span class="font-medium text-slate-700">表示する</span>
+        </label>
+      </div>
+
+      <div class="p-6 space-y-5">
+
+        {# バナー画像 #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">バナー画像</label>
+          {% if s.image_path %}
+          <div class="mb-3 relative inline-block">
+            {% if s.image_path starts with 'http' %}
+            <img src="{{ s.image_path }}" class="h-20 rounded-[8px] object-contain bg-slate-100 border border-slate-200" alt="">
+            {% else %}
+            <img src="{{ url(s.image_path) }}" class="h-20 rounded-[8px] object-contain bg-slate-100 border border-slate-200" alt="">
+            {% endif %}
+            <label class="flex items-center gap-1.5 mt-1.5 text-xs text-slate-400 cursor-pointer">
+              <input type="checkbox" name="_clear_image" value="1" class="w-3.5 h-3.5 rounded">
+              <span>この画像を削除</span>
+            </label>
+          </div>
+          {% endif %}
+          <input type="file" name="image_file" accept="image/*"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 transition file:mr-3 file:py-1 file:px-3 file:rounded-[6px] file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-cyan-700 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 shrink-0">または URL:</span>
+            <input type="url" name="image_url" value="{{ (s.image_path and s.image_path starts with 'http') ? s.image_path : '' }}"
+              class="flex-1 bg-white border border-slate-300 text-slate-700 rounded-[8px] px-3 py-1.5 text-sm focus:outline-none focus:border-cyan-400 transition"
+              placeholder="https://...">
+          </div>
+        </div>
+
+        {# リンク URL #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">リンク先 URL</label>
+          <input type="text" name="link_url" value="{{ s.link_url ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="/news または https://...">
+        </div>
+
+        {# ラベル（代替テキスト） #}
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">ラベル <span class="font-normal text-slate-400">（画像の代替テキスト）</span></label>
+          <input type="text" name="label" value="{{ s.label ?? '' }}"
+            class="w-full bg-white border border-slate-300 text-slate-700 rounded-[8px] px-4 py-2 text-sm focus:outline-none focus:border-cyan-400 transition"
+            placeholder="例：オンラインショップ">
+        </div>
+
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50">
+        <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-2.5 rounded-[8px] text-sm transition">保存</button>
+      </div>
+    </form>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

@@ -350,6 +350,14 @@ $router->post('/top-banners/slot/([1-4])', function (string $slot) use ($db, $tw
     (new \App\Controllers\Admin\TopBannerController($db, $twig, $config))->updateSlot((int)$slot);
 });
 
+// ======== フッターツール（NAGAHO TOOLS）バナー管理 ========
+$router->get('/footer-banners', function () use ($db, $twig, $config) {
+    (new \App\Controllers\Admin\FooterBannerController($db, $twig, $config))->index();
+});
+$router->post('/footer-banners/slot/([1-2])', function (string $slot) use ($db, $twig, $config) {
+    (new \App\Controllers\Admin\FooterBannerController($db, $twig, $config))->updateSlot((int)$slot);
+});
+
 // ======== スポンサー管理 ========
 $router->get('/sponsors', function () use ($db, $twig, $config) {
     (new \App\Controllers\Admin\SponsorController($db, $twig, $config))->index();

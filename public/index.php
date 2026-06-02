@@ -86,6 +86,17 @@ try {
     $twig->addGlobal('sponsors_by_tier', []);
 }
 
+// フッター「NAGAHO TOOLS」バナー（グローバルTwig変数）
+try {
+    $_footerBanners = $db->select('footer_banners', '*', [
+        'is_active' => 1,
+        'ORDER'     => ['slot' => 'ASC'],
+    ]) ?: [];
+    $twig->addGlobal('footer_banners', $_footerBanners);
+} catch (\Exception $_e) {
+    $twig->addGlobal('footer_banners', []);
+}
+
 // ルーター
 $router = new \Bramus\Router\Router();
 $router->setBasePath($config['base_path']);
