@@ -148,7 +148,7 @@ class PlayerController
         $seasons = $this->db->select('seasons', '*', ['ORDER' => ['start_date' => 'DESC']]);
         $teams   = $this->db->select('teams', '*', ['ORDER' => ['name' => 'ASC']]);
 
-        // 現在のシーズン所属を取得（編集時のデフォルト値用）
+        // 現在のシーズン所属を取得（アクティブ優先、なければ最新のシーズン）
         $activeSeason = $this->db->get('seasons', 'id', ['is_active' => 1]);
         $seasonPlayer = $activeSeason
             ? $this->db->get('season_players', '*', [
@@ -156,6 +156,12 @@ class PlayerController
                 'player_id' => $id,
             ])
             : null;
+        if (!$seasonPlayer) {
+            $seasonPlayer = $this->db->get('season_players', '*', [
+                'player_id' => $id,
+                'ORDER'     => ['id' => 'DESC'],
+            ]);
+        }
 
         echo $this->twig->render('admin/players/form.twig', [
             'player'        => $player,

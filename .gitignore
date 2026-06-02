@@ -8,3 +8,16 @@ public/uploads/*
 !public/uploads/.gitkeep
 .claude/
 .agents/
+
+# 機密ファイル（DB接続情報・PHP設定が見えるため公開しない）
+/phpinfo.php
+/public/phpinfo.php
+/public/debug.php
+
+# 本プロジェクト外 / 大容量ディレクトリ（WordPress一式・別アプリ・アーカイブ等）
+/renew/
+/nagaho_dj/
+/data/
+/backup/
+/public/40th/
+/public/hockey-board/

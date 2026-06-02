@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ロリポップ デプロイガイド — ながぐつアイスホッケー連盟</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #263347;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --cyan-dark: #0891b2;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --pink: #f472b6;
+    --code-bg: #0d1117;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── ヘッダー ── */
+  header {
+    background: linear-gradient(135deg, #0c1220 0%, #1a2744 50%, #0c1220 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(34,211,238,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ── レイアウト ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── 警告バナー ── */
+  .alert {
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    border-left: 4px solid;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .alert-critical { background: rgba(248,113,113,0.08); border-color: var(--red); }
+  .alert-warning  { background: rgba(251,191,36,0.08);  border-color: var(--yellow); }
+  .alert-info     { background: rgba(34,211,238,0.08);  border-color: var(--cyan); }
+  .alert-success  { background: rgba(74,222,128,0.08);  border-color: var(--green); }
+  .alert-icon { font-size: 20px; flex-none; line-height: 1.4; }
+  .alert-body strong { display: block; margin-bottom: 4px; font-size: 15px; }
+  .alert-body p, .alert-body li { font-size: 13.5px; color: var(--muted); }
+  .alert-body ul { margin-top: 6px; padding-left: 18px; }
+  .alert-body li { margin-bottom: 3px; }
+
+  /* ── ステップカード ── */
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .step-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface2);
+  }
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--cyan-dark), var(--cyan));
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-none;
+  }
+  .step-header h2 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    flex: 1;
+  }
+  .step-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .badge-critical { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .badge-required { background: rgba(34,211,238,0.12); color: var(--cyan); border: 1px solid rgba(34,211,238,0.25); }
+  .badge-optional { background: rgba(148,163,184,0.1); color: var(--muted); border: 1px solid var(--border); }
+
+  .step-body { padding: 24px 28px; }
+
+  /* ── セクション内見出し ── */
+  h3 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin: 22px 0 10px;
+  }
+  h3:first-child { margin-top: 0; }
+
+  /* ── 手順リスト ── */
+  .proc {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .proc li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .proc-n {
+    min-width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--border);
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-none;
+    margin-top: 1px;
+  }
+  .proc li em { color: var(--yellow); font-style: normal; font-weight: 600; }
+  .proc li strong { color: #fff; }
+
+  /* ── コードブロック ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid #1e2d3d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .code-title {
+    background: #161b22;
+    border-bottom: 1px solid #1e2d3d;
+    padding: 8px 16px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .code-title span { color: var(--cyan); font-weight: 700; }
+  pre {
+    padding: 16px;
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    color: #c9d1d9;
+  }
+  .cm  { color: #8b949e; } /* comment */
+  .kw  { color: #ff7b72; } /* keyword */
+  .st  { color: #a5d6ff; } /* string */
+  .vr  { color: #79c0ff; } /* variable */
+  .fn  { color: #d2a8ff; } /* function */
+  .nm  { color: #e3b341; } /* number/special */
+
+  /* ── ファイルツリー ── */
+  .filetree {
+    background: var(--code-bg);
+    border: 1px solid #1e2d3d;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .ft-dir  { color: var(--cyan); }
+  .ft-file { color: var(--text); }
+  .ft-skip { color: var(--red); text-decoration: line-through; opacity: 0.6; }
+  .ft-new  { color: var(--green); }
+  .ft-note { color: var(--muted); font-size: 11px; margin-left: 8px; }
+
+  /* ── テーブル ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 12px 0;
+  }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(51,65,85,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td code {
+    background: var(--code-bg);
+    border: 1px solid #1e2d3d;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 12px;
+    color: #a5d6ff;
+  }
+  td .ok  { color: var(--green); font-weight: 700; }
+  td .ng  { color: var(--red);   font-weight: 700; }
+  td .warn{ color: var(--yellow); font-weight: 700; }
+
+  /* ── チェックリスト ── */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    padding: 10px 14px;
+    background: rgba(74,222,128,0.04);
+    border: 1px solid rgba(74,222,128,0.15);
+    border-radius: 8px;
+  }
+  .checklist li::before {
+    content: '□';
+    color: var(--green);
+    font-size: 16px;
+    flex-none;
+    line-height: 1.3;
+  }
+
+  /* ── 区切り ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 14px 0;
+  }
+
+  /* ── インラインコード ── */
+  code {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 12.5px;
+    color: #c9d1d9;
+  }
+
+  /* ── 2カラム ── */
+  .cols2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 600px) { .cols2 { grid-template-columns: 1fr; } }
+  .col-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .col-card h4 { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .col-card ul { padding-left: 16px; font-size: 13px; }
+  .col-card li { margin-bottom: 4px; }
+  .col-card .ok-item { color: var(--green); }
+  .col-card .ng-item { color: var(--red); }
+
+  /* ── フッター ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Deployment Guide</div>
+  <h1>ロリポップサーバー デプロイ手順書</h1>
+  <p>秋田県ながぐつアイスホッケー連盟 公式サイト — nagaho-akita.com</p>
+</header>
+
+<div class="container">
+
+  <!-- PHP バージョン警告 -->
+  <div class="alert alert-critical">
+    <div class="alert-icon">🚨</div>
+    <div class="alert-body">
+      <strong>PHP 5.3 は使用不可 — 即座にバージョン変更が必要です</strong>
+      <ul>
+        <li>現在のサーバーPHPバージョン: <strong style="color:var(--red)">5.3</strong>（2013年サポート終了）</li>
+        <li>本サイトの必要バージョン: <strong style="color:var(--green)">PHP 8.2</strong></li>
+        <li>PHP 5.3 では <code>declare(strict_types=1)</code>・名前付き引数・<code>match</code>式・<code>?型</code>宣言など多数のコードが動作しない</li>
+        <li><strong>まず最初にPHPバージョンを変更してください（手順1参照）</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <div class="alert-icon">ℹ️</div>
+    <div class="alert-body">
+      <strong>ロリポップはPHP 8.2に対応しています</strong>
+      <p>ハイスピードプラン・エンタープライズプランでPHP 8.0〜8.3が選択可能。管理画面から切り替えるだけで対応できます。</p>
+    </div>
+  </div>
+
+  <!-- STEP 0 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">0</div>
+      <h2>事前に手元で準備する</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <h3>アップロードから除外するファイル</h3>
+      <div class="filetree">
+mina_claude/<br>
+├── <span class="ft-dir">config/</span>　<span class="ft-note">✅ アップロード</span><br>
+├── <span class="ft-dir">database/</span>　<span class="ft-note">✅ アップロード（SQL実行後は削除推奨）</span><br>
+├── <span class="ft-dir">public/</span>　<span class="ft-note">✅ アップロード</span><br>
+├── <span class="ft-dir">src/</span>　<span class="ft-note">✅ アップロード</span><br>
+├── <span class="ft-dir">templates/</span>　<span class="ft-note">✅ アップロード</span><br>
+├── <span class="ft-dir">vendor/</span>　<span class="ft-note">✅ アップロード（必須・要事前ビルド）</span><br>
+├── <span class="ft-skip">.env</span>　<span class="ft-note">❌ アップロード禁止（本番用を別途作成）</span><br>
+├── <span class="ft-skip">.git/</span>　<span class="ft-note">❌ 不要</span><br>
+├── <span class="ft-skip">var/cache/</span>　<span class="ft-note">❌ Twigキャッシュは再生成される</span><br>
+├── <span class="ft-skip">lolipop_deploy_guide.html</span>　<span class="ft-note">❌ このファイル自体は不要</span><br>
+├── <span class="ft-file">.env.example</span>　<span class="ft-note">参考用（任意）</span><br>
+└── <span class="ft-file">composer.json / composer.lock</span>　<span class="ft-note">✅ アップロード</span><br>
+      </div>
+
+      <h3>vendor/ を本番用にビルド</h3>
+      <div class="alert alert-warning" style="margin:0 0 8px;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <strong>dev依存パッケージを除いてビルドする</strong>
+          <p>手元で以下コマンドを実行してから vendor/ をアップロードしてください。</p>
+        </div>
+      </div>
+      <div class="code-block">
+        <div class="code-title"><span>Terminal</span> — プロジェクトルートで実行</div>
+        <pre><span class="cm"># 本番用ビルド（devパッケージを含めない）</span>
+composer install --no-dev --optimize-autoloader
+
+<span class="cm"># キャッシュも削除しておく</span>
+rm -rf var/cache/*</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <h2>PHPバージョンを 8.2 に変更する</h2>
+      <span class="step-badge badge-critical">最重要</span>
+    </div>
+    <div class="step-body">
+      <div class="alert alert-warning" style="margin-bottom:16px;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <strong>このステップを飛ばすとサイトが一切表示されません</strong>
+          <p>他のステップよりも先に必ずPHPバージョンを変更してください。</p>
+        </div>
+      </div>
+
+      <h3>ロリポップ管理画面での手順</h3>
+      <ul class="proc">
+        <li><span class="proc-n">1</span> <span><strong>ロリポップ管理画面</strong>（<code>lolipop.jp</code>）にログイン</span></li>
+        <li><span class="proc-n">2</span> <span>左メニュー「<em>サーバーの管理・設定</em>」→「<em>PHP設定</em>」をクリック</span></li>
+        <li><span class="proc-n">3</span> <span>ドメイン一覧から <em>nagaho-akita.com</em> を選択（または「全ドメインに適用」）</span></li>
+        <li><span class="proc-n">4</span> <span>PHPバージョンのプルダウンで「<em>PHP 8.2</em>」を選択</span></li>
+        <li><span class="proc-n">5</span> <span>「<em>保存する</em>」ボタンをクリック → 数秒で切り替わる</span></li>
+        <li><span class="proc-n">6</span> <span>ブラウザで <code>phpinfo()</code> を表示して 8.2 になっているか確認（手順6で確認）</span></li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <h3>バージョン比較</h3>
+      <table>
+        <tr>
+          <th>PHP 5.3（変更前）</th>
+          <th>PHP 8.2（変更後）</th>
+        </tr>
+        <tr>
+          <td><span class="ng">✕</span> <code>declare(strict_types=1)</code></td>
+          <td><span class="ok">✓</span> 完全対応</td>
+        </tr>
+        <tr>
+          <td><span class="ng">✕</span> 型宣言 <code>string $x</code> / <code>?int</code></td>
+          <td><span class="ok">✓</span> 完全対応</td>
+        </tr>
+        <tr>
+          <td><span class="ng">✕</span> <code>match</code> 式</td>
+          <td><span class="ok">✓</span> 完全対応</td>
+        </tr>
+        <tr>
+          <td><span class="ng">✕</span> 名前付き引数</td>
+          <td><span class="ok">✓</span> 完全対応</td>
+        </tr>
+        <tr>
+          <td><span class="ng">✕</span> Composer 2.x / Twig 3</td>
+          <td><span class="ok">✓</span> 完全対応</td>
+        </tr>
+        <tr>
+          <td><span class="ng">✕</span> <code>readonly</code> プロパティ</td>
+          <td><span class="ok">✓</span> 完全対応</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <h2>MySQLデータベースを作成する</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <ul class="proc">
+        <li><span class="proc-n">1</span> <span>ロリポップ管理画面 → 「<em>データベース</em>」→「<em>MySQL設定</em>」</span></li>
+        <li><span class="proc-n">2</span> <span>「<em>データベースの追加</em>」をクリック</span></li>
+        <li><span class="proc-n">3</span> <span>データベース名を入力（例: <code>nagaho_db</code>）→「<em>作成する</em>」</span></li>
+        <li><span class="proc-n">4</span> <span>表示される接続情報を<em>必ずメモ</em>する（次のステップで使用）</span></li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <h3>確認・メモすべき接続情報</h3>
+      <table>
+        <tr>
+          <th>項目</th>
+          <th>ロリポップでの値</th>
+          <th>説明</th>
+        </tr>
+        <tr>
+          <td>DBホスト</td>
+          <td><code>mysql○○○.lolipop.jp</code></td>
+          <td>管理画面に表示される専用ホスト名</td>
+        </tr>
+        <tr>
+          <td>DBポート</td>
+          <td><code>3306</code></td>
+          <td>標準ポート（変更不要）</td>
+        </tr>
+        <tr>
+          <td>DB名</td>
+          <td><code>アカウント名_nagaho_db</code> など</td>
+          <td>管理画面に表示される完全なDB名</td>
+        </tr>
+        <tr>
+          <td>ユーザー名</td>
+          <td><code>ロリポップのアカウント名</code></td>
+          <td>管理画面に表示</td>
+        </tr>
+        <tr>
+          <td>パスワード</td>
+          <td>設定したもの</td>
+          <td>作成時に設定したパスワード</td>
+        </tr>
+      </table>
+
+      <div class="alert alert-warning" style="margin-top:14px;margin-bottom:0;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <strong>ロリポップのMySQLホストは <code>localhost</code> ではありません</strong>
+          <p>ローカル（MAMP）では <code>127.0.0.1:8889</code> を使っていましたが、本番では管理画面に表示される <code>mysql○○○.lolipop.jp</code> 形式のホスト名を使います。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <h2>ファイルをFTPでアップロードする</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <h3>FTPクライアントの設定（FileZillaなど）</h3>
+      <table>
+        <tr><th>項目</th><th>値</th></tr>
+        <tr><td>ホスト</td><td><code>ftp.lolipop.jp</code></td></tr>
+        <tr><td>ユーザー名</td><td>ロリポップのFTPユーザー名</td></tr>
+        <tr><td>パスワード</td><td>ロリポップのFTPパスワード</td></tr>
+        <tr><td>ポート</td><td><code>21</code>（FTP）または <code>22</code>（SFTP）</td></tr>
+      </table>
+
+      <div class="divider"></div>
+
+      <h3>アップロード先のディレクトリ構成</h3>
+      <div class="code-block">
+        <div class="code-title"><span>ロリポップ サーバー</span></div>
+        <pre><span class="ft-dir">ロリポップ ドキュメントルート</span>  ← 例: /home/アカウント名/www/nagaho-akita.com/
+├── <span class="ft-dir">config/</span>
+├── <span class="ft-dir">database/</span>
+├── <span class="ft-file">composer.json</span>
+├── <span class="ft-file">composer.lock</span>
+├── <span class="ft-dir">src/</span>
+├── <span class="ft-dir">templates/</span>
+├── <span class="ft-dir">vendor/</span>
+├── <span class="ft-dir">var/</span>　<span class="ft-note">← Twigキャッシュ用（空フォルダごとアップロード）</span>
+├── <span class="ft-new">.env</span>　<span class="ft-note">← 本番用設定ファイル（次のステップで作成）</span>
+└── <span class="ft-dir">public/</span>　<span class="ft-note">← ここをドキュメントルートに設定（下記参照）</span>
+    ├── index.php
+    ├── .htaccess
+    └── <span class="ft-dir">assets/</span></pre>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>ドキュメントルートの設定</h3>
+      <div class="alert alert-info" style="margin-bottom:12px;">
+        <div class="alert-icon">ℹ️</div>
+        <div class="alert-body">
+          <strong>公開ルートは <code>public/</code> ディレクトリに設定する必要があります</strong>
+          <p>ロリポップ管理画面でドメインのドキュメントルートを <code>public/</code> に変更してください。</p>
+        </div>
+      </div>
+      <ul class="proc">
+        <li><span class="proc-n">1</span> <span>ロリポップ管理画面 → 「<em>独自ドメイン設定</em>」または「<em>ドメイン設定</em>」</span></li>
+        <li><span class="proc-n">2</span> <span><em>nagaho-akita.com</em> の設定を開く</span></li>
+        <li><span class="proc-n">3</span> <span>「公開フォルダ」または「ドキュメントルート」を <code>nagaho-akita.com/public</code> に変更</span></li>
+        <li><span class="proc-n">4</span> <span>保存する</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <h2>.env ファイルを本番用に作成する</h2>
+      <span class="step-badge badge-critical">最重要</span>
+    </div>
+    <div class="step-body">
+      <div class="alert alert-critical" style="margin-bottom:16px;">
+        <div class="alert-icon">🔒</div>
+        <div class="alert-body">
+          <strong>ローカルの .env は絶対にアップロードしないこと</strong>
+          <p>本番用の .env は以下の内容で新たに作成してサーバーに置いてください。DBパスワードなどの機密情報が含まれます。</p>
+        </div>
+      </div>
+
+      <h3>本番用 .env の内容</h3>
+      <div class="code-block">
+        <div class="code-title"><span>.env</span> — サーバー上に直接作成（FTPでアップロード）</div>
+        <pre><span class="vr">APP_ENV</span>=production
+<span class="vr">APP_DEBUG</span>=<span class="nm">false</span>
+<span class="vr">APP_URL</span>=<span class="st">https://nagaho-akita.com</span>
+<span class="vr">BASE_PATH</span>=<span class="st"></span>        <span class="cm"># ← 空にする（ドキュメントルート直下なので不要）</span>
+
+<span class="vr">DB_HOST</span>=<span class="st">mysql○○○.lolipop.jp</span>    <span class="cm"># ← 管理画面のホスト名に変更</span>
+<span class="vr">DB_PORT</span>=<span class="nm">3306</span>
+<span class="vr">DB_NAME</span>=<span class="st">アカウント名_nagaho_db</span>    <span class="cm"># ← 管理画面のDB名に変更</span>
+<span class="vr">DB_USER</span>=<span class="st">ロリポップアカウント名</span>    <span class="cm"># ← 管理画面のユーザー名に変更</span>
+<span class="vr">DB_PASS</span>=<span class="st">DBパスワード</span>              <span class="cm"># ← 設定したパスワードに変更</span>
+
+<span class="vr">SESSION_NAME</span>=<span class="st">nagaho_session</span>
+<span class="vr">SESSION_LIFETIME</span>=<span class="nm">7200</span>
+<span class="vr">UPLOAD_MAX_SIZE</span>=<span class="nm">5242880</span>
+<span class="vr">PS_MIN_ATTEMPTS</span>=<span class="nm">2</span>
+<span class="vr">LADIES_RANKING_LIMIT</span>=<span class="nm">3</span></pre>
+      </div>
+
+      <div class="alert alert-warning" style="margin-top:4px;margin-bottom:0;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <strong>BASE_PATH は空にする</strong>
+          <p>ローカルでは <code>/mina_claude/public</code> でしたが、本番ではドメイン直下（ドキュメントルート = <code>public/</code>）なので不要です。空欄のままにしてください。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <h2>データベースをセットアップする</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <h3>phpMyAdminでSQLを実行</h3>
+      <ul class="proc">
+        <li><span class="proc-n">1</span> <span>ロリポップ管理画面 → 「<em>データベース</em>」→「<em>phpMyAdmin</em>」ボタン</span></li>
+        <li><span class="proc-n">2</span> <span>作成したデータベース（<code>アカウント名_nagaho_db</code>）を選択</span></li>
+        <li><span class="proc-n">3</span> <span>上部タブの「<em>インポート</em>」をクリック</span></li>
+        <li><span class="proc-n">4</span> <span>「ファイルを選択」で <code>database/schema.sql</code> を選んで「<em>実行</em>」</span></li>
+        <li><span class="proc-n">5</span> <span>「テーブルが正常に作成されました」を確認</span></li>
+        <li><span class="proc-n">6</span> <span>再び「インポート」から <code>database/seed.sql</code> を選んで「<em>実行</em>」</span></li>
+        <li><span class="proc-n">7</span> <span>左のツリーでテーブルが増えているか確認（<code>users</code>, <code>seasons</code>, <code>teams</code>… など）</span></li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <h3>注意点</h3>
+      <div class="cols2">
+        <div class="col-card">
+          <h4>文字コード</h4>
+          <ul>
+            <li>照合順序: <code>utf8mb4_unicode_ci</code></li>
+            <li>SQLファイルには既に指定済み</li>
+            <li>インポート時の文字コードは <strong>UTF-8</strong> を選択</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <h4>セキュリティ</h4>
+          <ul>
+            <li>SQL実行後は <code>database/</code> フォルダをサーバーから削除することを推奨</li>
+            <li>初期管理者パスワードは本番前に変更済みのはず</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <h2>パーミッション（権限）を設定する</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <h3>書き込みが必要なディレクトリ</h3>
+      <table>
+        <tr><th>ディレクトリ</th><th>推奨パーミッション</th><th>理由</th></tr>
+        <tr>
+          <td><code>public/uploads/</code></td>
+          <td><span class="ok">755 または 775</span></td>
+          <td>画像アップロード先</td>
+        </tr>
+        <tr>
+          <td><code>var/cache/</code></td>
+          <td><span class="ok">755 または 775</span></td>
+          <td>Twigテンプレートキャッシュ</td>
+        </tr>
+        <tr>
+          <td><code>var/</code></td>
+          <td><span class="ok">755</span></td>
+          <td>上記の親ディレクトリ</td>
+        </tr>
+      </table>
+
+      <div class="divider"></div>
+
+      <h3>FTPクライアントでの設定方法（FileZillaの場合）</h3>
+      <ul class="proc">
+        <li><span class="proc-n">1</span> <span>FileZillaで <code>public/uploads/</code> を右クリック</span></li>
+        <li><span class="proc-n">2</span> <span>「<em>属性の変更</em>（chmod）」を選択</span></li>
+        <li><span class="proc-n">3</span> <span>数値に <em>755</em> を入力 → 「<em>サブディレクトリにも適用</em>」にチェック → OK</span></li>
+        <li><span class="proc-n">4</span> <span>同様に <code>var/cache/</code> も 755 に設定</span></li>
+      </ul>
+
+      <div class="alert alert-warning" style="margin-top:14px;margin-bottom:0;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <strong>777 は使わない</strong>
+          <p>共有サーバーで 777 は他ユーザーからの書き込みを許可してしまうため危険です。755 で動作しない場合のみ 775 を試してください。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <h2>.htaccess を確認する</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <p style="color:var(--muted); font-size:14px; margin-bottom:14px;">本番環境ではロリポップで <code>mod_rewrite</code> が有効になっているため、既存の <code>public/.htaccess</code> がそのまま動作するはずです。</p>
+
+      <h3>現在の public/.htaccess の内容確認ポイント</h3>
+      <div class="code-block">
+        <div class="code-title"><span>public/.htaccess</span> — 本番用に確認すべき箇所</div>
+        <pre><span class="kw">Options</span> -Indexes
+<span class="kw">RewriteEngine</span> On
+
+<span class="cm"># ↓ BASE_PATH が空になった本番では RewriteBase / でOK</span>
+<span class="kw">RewriteBase</span> <span class="st">/</span>
+
+<span class="kw">RewriteCond</span> %{REQUEST_FILENAME} !-f
+<span class="kw">RewriteCond</span> %{REQUEST_FILENAME} !-d
+<span class="kw">RewriteRule</span> ^ <span class="fn">index.php</span> [QSA,L]</pre>
+      </div>
+
+      <div class="alert alert-warning" style="margin-bottom:0;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-body">
+          <strong>ローカルの RewriteBase を本番用に変更</strong>
+          <p>ローカルでは <code>RewriteBase /mina_claude/public/</code> になっている場合は、本番では <code>RewriteBase /</code> に変更してください。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">8</div>
+      <h2>SSL（HTTPS）を有効にする</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <ul class="proc">
+        <li><span class="proc-n">1</span> <span>ロリポップ管理画面 → 「<em>セキュリティ</em>」→「<em>独自SSL証明書設定</em>」</span></li>
+        <li><span class="proc-n">2</span> <span><em>nagaho-akita.com</em> を選択 → 「<em>無料SSL（Let's Encrypt）を設定</em>」</span></li>
+        <li><span class="proc-n">3</span> <span>発行完了まで最大5分程度待つ</span></li>
+        <li><span class="proc-n">4</span> <span>「<em>常時SSL化する</em>（HTTPSへのリダイレクト）」をオンにする</span></li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <h3>.htaccess にHTTPSリダイレクトを追加（任意）</h3>
+      <div class="code-block">
+        <div class="code-title"><span>public/.htaccess</span> — 追記する内容</div>
+        <pre><span class="cm"># HTTPS強制リダイレクト</span>
+<span class="kw">RewriteCond</span> %{HTTPS} off
+<span class="kw">RewriteRule</span> ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 9 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">9</div>
+      <h2>動作確認チェックリスト</h2>
+      <span class="step-badge badge-required">REQUIRED</span>
+    </div>
+    <div class="step-body">
+      <ul class="checklist">
+        <li>PHPバージョンが 8.2 になっている（管理画面 or phpinfo()で確認）</li>
+        <li><code>https://nagaho-akita.com/</code> でトップページが表示される</li>
+        <li>ナビゲーション・メニューのリンクが正しく動作する</li>
+        <li><code>https://nagaho-akita.com/standings</code>（順位表）が表示される</li>
+        <li><code>https://nagaho-akita.com/admin/</code> で管理画面にアクセスできる</li>
+        <li>管理画面にログインできる（admin / nagaho_admin1987）</li>
+        <li>ページソースの <code>&lt;link rel="canonical"&gt;</code> が <code>https://nagaho-akita.com/...</code> になっている</li>
+        <li>画像アップロードが正常に動作する（管理画面 → メディア）</li>
+        <li>HTTPでアクセスするとHTTPSにリダイレクトされる</li>
+        <li>ブラウザのURL欄に鍵マーク（SSL）が表示されている</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- トラブルシューティング -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num" style="background:linear-gradient(135deg,#dc2626,#f87171);">!</div>
+      <h2>トラブルシューティング</h2>
+      <span class="step-badge badge-optional">REFERENCE</span>
+    </div>
+    <div class="step-body">
+      <table>
+        <tr>
+          <th>症状</th>
+          <th>原因と対処</th>
+        </tr>
+        <tr>
+          <td>白い画面・500エラー</td>
+          <td>PHPバージョンが古い可能性大。まず手順1でPHPを8.2に変更。<code>APP_DEBUG=true</code>にしてエラー内容を確認。</td>
+        </tr>
+        <tr>
+          <td>404 Not Found（全ページ）</td>
+          <td><code>mod_rewrite</code>が効いていない。<code>.htaccess</code>の<code>RewriteBase</code>を確認。ロリポップ管理画面でRewriteが有効か確認。</td>
+        </tr>
+        <tr>
+          <td>DB接続エラー</td>
+          <td><code>.env</code>の<code>DB_HOST</code>をロリポップ専用ホスト名（<code>mysql○○○.lolipop.jp</code>）に変更。<code>DB_PORT</code>は3306。</td>
+        </tr>
+        <tr>
+          <td>画像がアップロードできない</td>
+          <td><code>public/uploads/</code>のパーミッションを755または775に変更。</td>
+        </tr>
+        <tr>
+          <td>URLのbase_pathが残っている</td>
+          <td><code>.env</code>の<code>BASE_PATH</code>が空になっているか確認。<code>/mina_claude/public</code>が入っていたら削除。</td>
+        </tr>
+        <tr>
+          <td>Twigキャッシュエラー</td>
+          <td><code>var/cache/</code>が存在するか確認。755パーミッションが必要。</td>
+        </tr>
+        <tr>
+          <td>vendorが見つからない</td>
+          <td>手順0の<code>composer install --no-dev</code>を実行してからvendor/をアップロードし直す。</td>
+        </tr>
+        <tr>
+          <td>管理者がログインできない</td>
+          <td>seed.sqlが正常にインポートされているか確認。phpMyAdminで<code>users</code>テーブルを確認。</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<footer>
+  <p>秋田県ながぐつアイスホッケー連盟 — デプロイ手順書 v1.0 — 2026年5月作成</p>
+</footer>
+
+</body>
+</html>

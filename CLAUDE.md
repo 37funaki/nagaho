@@ -232,3 +232,84 @@ SiteVideoController / MediaController
 /Applications/MAMP/Library/bin/mysql -h 127.0.0.1 -P 8889 -uroot -proot < database/schema.sql
 /Applications/MAMP/Library/bin/mysql -h 127.0.0.1 -P 8889 -uroot -proot nagaho_db < database/seed.sql
 ```
+
+---
+
+## 本番環境（ロリポップ）デプロイ情報
+
+### サーバー情報
+| 項目 | 値 |
+|------|-----|
+| サービス | ロリポップ（共有ホスティング） |
+| 本番URL | https://nagaho-akita.com/ |
+| 管理URL | https://nagaho-akita.com/admin/ |
+| FTPルート | `/home/users/1/moo.jp-nagaho/web/` |
+| 本番docroot | `/home/users/1/moo.jp-nagaho/web/public/` |
+| PHPバージョン | 8.2（管理画面で変更済み） |
+
+### 本番 .env（主要差分）
+```
+APP_ENV=production
+APP_DEBUG=false
+BASE_PATH=          ← 空文字（ドメイン直下のため）
+DB_HOST=（ロリポップのMySQLホスト）
+DB_PORT=3306
+DB_NAME=（ロリポップのDB名、アカウント名_xxxx形式）
+DB_USER=（ロリポップのDBユーザー）
+DB_PASS=（ロリポップのDBパスワード）
+```
+
+### .htaccess 使い分け
+- ローカル: `public/.htaccess`（`RewriteBase /mina_claude/public/`）
+- 本番: `public/.htaccess.production` を `.htaccess` にリネームしてアップ（`RewriteBase /`）
+
+**重要**: 本番 .htaccess の admin ルールは `!-d` 条件を外している（ないと `admin/` が404になる）
+
+```apache
+# admin/ 以下は admin/index.php へ（!-d は不要）
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^admin(/.*)?$ admin/index.php [QSA,L]
+```
+
+### デプロイ用SQLファイル（database/）
+| ファイル | 用途 |
+|----------|------|
+| `schema_lolipop.sql` | 本番用スキーマ（CREATE DATABASE/USE なし、30テーブル） |
+| `seed_lolipop.sql` | 初期データ（DELETE→INSERT、FK順序対応） |
+| `data_lolipop.sql` | ローカルデータの全エクスポート（移行時） |
+| `fix_urls_lolipop.sql` | localhost URL → 本番URL一括置換 |
+
+phpMyAdminでインポート時の注意:
+- `TRUNCATE` は使わず `DELETE FROM`（FK制約をphpMyAdminが各文ごとにリセットするため）
+- `CREATE DATABASE`/`USE` 文はロリポップでは権限エラーになるので削除済み
+
+### セッション設定の注意点
+`public/index.php` と `public/admin/index.php` 両方でセッションcookie pathを以下にする：
+```php
+'path' => $sessionConfig['base_path'] ?: '/',
+```
+`BASE_PATH` が空文字のとき `''` のままだとブラウザによってcookieが正しく送られない。
+
+### アーカイブページ（/archives）
+`ArchiveController` は以下2ディレクトリを読む。本番にアップ必須：
+- `nagaho_archives/` → FTPルート直下
+- `public/archives_data/` → docroot直下
+
+### 選手編集の注意
+`PlayerController::edit()` はアクティブシーズンの `season_players` を優先取得し、
+なければ最新レコードにフォールバック（修正済み）。
+これがないとフォームのシーズン・チームが未選択になり、役割等が保存されない。
+
+### 本番で削除すべき一時ファイル
+- `public/debug.php`（DB接続情報が見える）
+- `public/phpinfo.php`（PHP設定が見える）
+
+### よくあるエラーと解決策
+| エラー | 原因 | 解決 |
+|--------|------|------|
+| `declare(strict_types=1)` エラー | PHP文の前に他コードがある | `<?php` の次の行に必ず記載 |
+| `#1044` CREATE DATABASE 拒否 | ロリポップはDB作成権限なし | schema_lolipop.sql を使用 |
+| `#1452` FK制約エラー | 子テーブルへの参照先なし | INSERT順序を親→子に |
+| `#1701` TRUNCATE FK エラー | phpMyAdminはFKチェックを各文リセット | DELETE FROMを子→親順で使用 |
+| admin/ が404 | .htaccess の `!-d` が admin/ をブロック | .htaccess.production を使う |
+| 役割が保存されない | season_player未取得でteam_id=0になる | PlayerController修正済み |

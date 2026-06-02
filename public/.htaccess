@@ -2,6 +2,9 @@ Options -Indexes
 RewriteEngine On
 RewriteBase /mina_claude/public/
 
+# /renew/ はWordPressに直接渡す
+RewriteRule ^renew/ - [L]
+
 # uploads ディレクトリは直接アクセス許可
 RewriteRule ^uploads/ - [L]
 

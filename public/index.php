@@ -1,6 +1,8 @@
 <?php
-
 declare(strict_types=1);
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
+
 
 define('ROOT_DIR', dirname(__DIR__));
 
@@ -11,7 +13,7 @@ $sessionConfig = require ROOT_DIR . '/config/app.php';
 session_name($sessionConfig['session']['name']);
 session_set_cookie_params([
     'lifetime' => $sessionConfig['session']['lifetime'],
-    'path'     => $sessionConfig['base_path'],
+    'path'     => $sessionConfig['base_path'] ?: '/',
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
